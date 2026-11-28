@@ -2492,3 +2492,12 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .lv-verset small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--doux)}
 .lv-verset p{margin:8px 0 6px;font-family:"EB Garamond",Georgia,serif;font-size:20px;line-height:1.35;color:var(--titre)}
 .lv-verset span{font-size:13px;color:var(--doux)}
+/* Tous les livres : les ombres des petites cartes ne sont plus coupées par la bande qui défile, et la pastille du filtre reste dans son rail */
+.lv-rec{padding:6px 14px 18px;margin:4px -14px 0}
+.lv-rec button{box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px -10px rgba(0,0,0,.28)}
+.lv-rep{box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 26px -16px rgba(0,0,0,.3)}
+.lv-seg{overflow:hidden}
+:root[data-dx="sombre"] .lv-rec button,:root[data-dx="sombre"] .lv-rep,:root[data-dx="profond"] .lv-rec button,:root[data-dx="profond"] .lv-rep{box-shadow:none}
+/* pastille des filtres : ombre plus courte et plus douce (elle ne bave plus sur le bord du rail) */
+.seg .seg-ind{box-shadow:0 1px 2px rgba(0,0,0,.08),0 1px 4px -1px rgba(0,0,0,.1)}
+:root[data-dx="sombre"] .seg .seg-ind,:root[data-dx="profond"] .seg .seg-ind{box-shadow:none}

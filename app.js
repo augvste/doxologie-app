@@ -583,15 +583,17 @@ PAGES.chapitres = { onglet: 'bible', haut: 'retour', image: true, rendre(id) {
   const L = livreDe(id) || livreDe('jean'), jean = L.id === 'jean', k = LIVRES.indexOf(L.groupe);
   const psaumes = L.nom === 'Psautier', unite = psaumes ? 'psaumes' : L.n > 1 ? 'chapitres' : 'chapitre';
   const v = lire('lecture', 0), lus = 0, pct = jean ? Math.round(100 * (v + 1) / D.JEAN1.fr.length / L.n) || 1 : 0;
+  /* image du livre : sa couverture si on l'a, sinon l'icône byzantine de son auteur (comme dans la liste des livres) */
+  const IMG = COUV[L.id] || (ICONE_LIVRE[L.id] ? `v/livres/${ICONE_LIVRE[L.id]}.jpg` : null);
   const fl = sv('<path d="M9 6l6 6-6 6"/>', 16);
   const jouer = sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 15);
   /* anneau de progression : part du livre déjà lue */
   const r = 19, per = 2 * Math.PI * r;
   const anneau = `<svg class="ch-anneau" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="${r}"/><circle class="p" cx="23" cy="23" r="${r}" style="stroke-dasharray:${per.toFixed(1)};stroke-dashoffset:${(per * (1 - Math.max(pct, 3) / 100)).toFixed(1)}"/></svg>`;
   return `<section class="ch-tete">
-    ${COUV[L.id] ? `<img class="ch-fond" src="${COUV[L.id]}" alt="">` : `<span class="ch-fond couv-${k % 6}"></span>`}
+    ${IMG ? `<img class="ch-fond" src="${IMG}" alt="">` : `<span class="ch-fond couv-${k % 6}"></span>`}
     <div class="ch-haut">
-      ${COUV[L.id] ? `<span class="ch-couv"><img src="${COUV[L.id]}" alt=""></span>` : `<span class="ch-couv couv-t couv-${k % 6}"><span>${esc(L.nom)}</span></span>`}
+      ${IMG ? `<span class="ch-couv"><img src="${IMG}" alt=""></span>` : `<span class="ch-couv couv-t couv-${k % 6}"><span>${esc(L.nom)}</span></span>`}
       <div class="ch-info"><p class="ch-eb">${esc(L.groupe.t)}</p><h1>${esc(L.nom)}</h1>
         <p class="ch-meta"><span>${L.n} ${unite}</span>${jean ? `<span>·</span><span>${pct} % lu</span>` : ''}</p></div>
     </div>
