@@ -2368,3 +2368,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* en-tête collé des fenêtres : son fond déborde vers le haut, plus aucune fine bande où le contenu passe au-dessus */
 .feuille .tete,.cc-tete{box-shadow:0 -40px 0 0 var(--fond)}
+
+/* sombre : numéros de versets et bulles de commentaires en blanc */
+:root[data-dx="sombre"] .bib-texte .verset sup,:root[data-dx="sombre"] .bib-para .verset sup,:root[data-dx="sombre"] .bib-suite sup,:root[data-dx="sombre"] .v-com{color:#fff}
