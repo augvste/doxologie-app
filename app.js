@@ -854,7 +854,8 @@ PAGES.videos = { onglet: 'aujourdhui', haut: 'fermer', sombre: true, rendre() {
 } };
 
 /* Bible */
-const LANGUES2 = { grc: 'Grec', la: 'Latin', cu: 'Slavon' };
+const I_ROUAGE = '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>';
+const LANGUES2 = { grc: 'Grec', la: 'Latin', cu: 'Slavon', en: 'Anglais' };
 PAGES.bible = { onglet: 'bible', rendre() {
   const B = D.JEAN1, sel = etat.verset, para = etat.bibAff === 'para';
   const L2 = B[etat.langue2] || B.la, nomL2 = LANGUES2[etat.langue2] || 'Latin';
@@ -866,7 +867,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
        <span style="flex:1"></span>
        <button class="ib" style="width:38px;color:#d9b13b" data-act="sauvegardes" aria-label="Versets sauvegardés">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22)}</button>
        <button class="bib-cherche" data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 18)}</button>
-       <button class="ib" style="width:38px;font-family:var(--serif);font-size:22px;font-weight:600" data-act="affichage" aria-label="Affichage du texte">Aa</button>`
+       <button class="ib bib-roue" style="width:38px" data-act="reglages-bible" aria-label="Réglages de la Bible">${I.rouage}</button>`
     : `<button class="btn-gris bib-ref" data-act="deselect"><span class="fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>Jean 1, ${sel + 1}</button>
        <span style="flex:1"></span>
        ${nc ? `<button class="btn-gris bib-com" data-act="commentaires"><span class="bib-com-av"><img src="v/m-cyrille.jpg" alt=""><img src="v/m-chrysostome.jpg" alt=""></span>Commentaires <span class="bib-com-n">${nc}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`
@@ -1180,14 +1181,8 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
 
     <p class="rg-h">Bible</p>
-    <div class="rg-g">
-      ${menu('livre', 'Affichage', 'bibaff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
-      ${menu('lecture', 'Taille du texte', 'bibtaille', [['16', 'Petite'], ['18', 'Normale'], ['21', 'Grande'], ['24', 'Très grande']].concat([16, 18, 21, 24].includes(etat.police) ? [] : [[String(etat.police), 'Personnalisée']]), String(etat.police))}
-      ${menu('lecture', 'Lecture continue', 'bibcont', [['non', 'Désactivée'], ['oui', 'Activée']], etat.continue ? 'oui' : 'non')}
-      ${menu('livre', 'Langue d’origine', 'langue2', [['grc', 'Grec'], ['la', 'Latin'], ['cu', 'Slavon']], etat.langue2)}
-      ${menu('livre', 'Langue du texte', 'bibbil', [['fr', 'Français'], ['bil', 'Français et langue d’origine'], ['la', 'Langue d’origine seule']], etat.latinSeul ? 'la' : etat.bilingue ? 'bil' : 'fr')}
-    </div>
-    <p class="rg-note">En paragraphe, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>
+    <div class="rg-g"><button class="rg-l" data-act="reglages-bible">${ic(I_ROUAGE)}<span class="rg-t">Réglages de la Bible<small>${etat.bibAff === 'para' ? 'En paragraphe' : 'Verset par verset'} · ${LANGUES2[etat.langue2]}${etat.continue ? ' · lecture continue' : ''}</small></span>${ch}</button></div>
+    <p class="rg-note">Aussi accessibles par la roulette, en haut de la Bible.</p>
 
     <p class="rg-h">Apparence</p>
     <div class="rg-g">${menu('theme', 'Thème', 'theme', [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre'], ['profond', 'Noir']], etat.theme)}</div>
@@ -1697,7 +1692,7 @@ function feuilleAffichage() {
     <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">Au commencement était la Parole, et la Parole était avec Dieu.</p>
     <p class="eb gris" style="margin:26px 4px 12px">Langue du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:14px;display:flex;align-items:center;gap:14px"><span style="width:50px;height:50px;border-radius:14px;background:var(--carte);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;color:var(--titre)">Fr</span><span><b style="color:var(--titre);font-size:18px">Français</b><span style="display:block;color:var(--doux);font-size:14px">Seule traduction disponible pour l’instant</span></span></div>
-    <p class="eb gris" style="margin:26px 4px 12px">Langue d’origine</p>
+    <p class="eb gris" style="margin:26px 4px 12px">Seconde langue</p>
     <div class="seg" style="margin:0;border:0">${Object.entries(LANGUES2).map(([l, n]) => `<button data-l2="${l}" aria-pressed="${etat.langue2 === l}" style="color:var(--doux)">${n}</button>`).join('')}</div>
     <p class="eb gris" style="margin:26px 4px 12px">Affichage</p>
     <div class="seg" style="margin:0;border:0"><button data-bil="0" aria-pressed="${!etat.bilingue}" style="color:var(--doux)">Une langue</button><button data-bil="1" aria-pressed="${etat.bilingue}" style="color:var(--doux)">Bilingue</button></div>
@@ -1708,6 +1703,33 @@ function feuilleAffichage() {
       r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte').forEach(v => v.style.fontSize = r.value + 'px'); $$('.lc-texte').forEach(v => v.style.fontSize = (+r.value + 2) + 'px'); };
       $$('[data-l2]', f).forEach(b => b.onclick = () => { etat.langue2 = b.dataset.l2; ecrire('langue2', etat.langue2); $$('[data-l2]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); });
       $$('[data-bil]', f).forEach(b => b.onclick = () => { etat.bilingue = b.dataset.bil === '1'; ecrire('bilingue', etat.bilingue); $$('[data-bil]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); });
+      $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
+    });
+}
+function feuilleReglagesBible() {
+  const seg = (nom, opts, val) => `<div class="seg" style="margin:0;border:0" data-rb="${nom}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${val === v}">${t}</button>`).join('')}</div>`;
+  const tit = t => `<p class="eb gris" style="margin:26px 4px 12px">${t}</p>`;
+  const modeLangue = () => etat.latinSeul ? 'seule' : etat.bilingue ? 'bil' : 'fr';
+  feuille(`${teteFeuille('Bible', 'Réglages', 'de lecture')}
+    <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
+    <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
+    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">Au commencement était la Parole, et la Parole était avec Dieu.</p>
+    ${tit('Affichage')}${seg('aff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
+    ${tit('Seconde langue')}${seg('l2', Object.entries(LANGUES2), etat.langue2)}
+    ${tit('Langue du texte')}${seg('mode', [['fr', 'Français'], ['bil', 'Bilingue'], ['seule', `${LANGUES2[etat.langue2]} seul`]], modeLangue())}
+    ${tit('Lecture')}
+    <div class="param-carte" style="margin:0;background:var(--gris);border:0"><div class="param-ligne" style="padding:14px 18px"><span><b>Lecture continue</b><span class="s" style="font-size:14px">Enchaîner tout le livre sans s’arrêter</span></span><button class="inter" role="switch" aria-checked="${etat.continue}" data-bascule="continue" aria-label="Lecture continue"></button></div></div>
+    <p class="rg-note" style="margin:14px 6px 0">En paragraphe, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>`,
+    f => {
+      const r = $('#taille', f), ap = $('#apercu', f);
+      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte,.bib-suite').forEach(v => v.style.fontSize = r.value + 'px'); };
+      $$('[data-rb]', f).forEach(s => $$('button', s).forEach(b => b.onclick = () => {
+        const v = b.dataset.v, nom = s.dataset.rb;
+        if (nom === 'aff') { etat.bibAff = v; ecrire('bibAff', v); }
+        if (nom === 'l2') { etat.langue2 = v; ecrire('langue2', v); $('[data-rb="mode"] [data-v="seule"]', f).textContent = LANGUES2[v] + ' seul'; }
+        if (nom === 'mode') { etat.bilingue = v !== 'fr'; etat.latinSeul = v === 'seule'; ecrire('bilingue', etat.bilingue); ecrire('latinSeul', etat.latinSeul); }
+        $$('button', s).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre();
+      }));
       $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
     });
 }
@@ -1896,6 +1918,7 @@ function action(a, el) {
   if (a.startsWith('sauv-')) { const f = a.slice(5); if (f === 'favoris') return dire('Favoris : bientôt'); etat.filtreSauv = f; return $('#fe .sv-liste') ? majSauv() : feuilleSauvegardes(); }
   if (a === 'cherche-bible') return feuilleRechercheBible();
   if (a === 'affichage') return feuilleAffichage();
+  if (a === 'reglages-bible') return feuilleReglagesBible();
   if (a === 'commentaires') return feuilleCommentaires();
   if (a.startsWith('com-')) return feuilleCommentaires(+a.slice(4));
   if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');
@@ -2021,6 +2044,28 @@ function rendre(nouvellePage) {
   if (window.dxEcran) window.dxEcran(route.nom, route.p);
   glisserSegCarte();
 }
+/* Sélecteurs à pastille (.seg, .seg2) : la pastille glisse de l'ancien choix vers le nouveau, comme sur la Carte.
+   On retient la dernière position de chaque sélecteur (par ses libellés), même si la page est redessinée. */
+const segPos = new Map(); let segPrevu = false;
+function glisserSegs() {
+  segPrevu = false;
+  const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.seg:not(.seg-carte), .seg2').forEach(s => {
+    const b = s.querySelector('button[aria-pressed="true"]'); if (!b || !s.offsetWidth) return;
+    s.classList.add('seg-anim');
+    let p = s.querySelector(':scope > .seg-ind'); if (!p) { p = document.createElement('i'); p.className = 'seg-ind'; s.prepend(p); }
+    const cle = [...s.querySelectorAll('button')].map(x => x.textContent.trim()).join('|');
+    const fin = { x: b.offsetLeft, w: b.offsetWidth }, avant = segPos.get(cle), deja = p.dataset.x;
+    const poser = (q, anim) => { p.style.transition = anim ? 'transform .42s cubic-bezier(.3,1.25,.4,1), width .42s cubic-bezier(.3,1.25,.4,1)' : 'none'; p.style.transform = `translateX(${q.x}px)`; p.style.width = q.w + 'px'; p.dataset.x = q.x + ',' + q.w; };
+    if (deja === fin.x + ',' + fin.w) return;
+    const depart = deja ? { x: +deja.split(',')[0], w: +deja.split(',')[1] } : avant;
+    if (doux && depart && (depart.x !== fin.x || depart.w !== fin.w)) { poser(depart, false); void p.offsetWidth; poser(fin, true); }
+    else poser(fin, false);
+    segPos.set(cle, fin);
+  });
+}
+new MutationObserver(() => { if (!segPrevu) { segPrevu = true; queueMicrotask(glisserSegs); } })
+  .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
 /* Carte : la pastille grise de l'onglet choisi glisse de l'ancien onglet vers le nouveau */
 let segCarteAvant = null;
 function glisserSegCarte() {
