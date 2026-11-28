@@ -2427,3 +2427,14 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .cal-ico img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
 .cal-nom-d{display:block;margin-bottom:2px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--doux)}
 .cal-ico img,.acc-cal-ico img{object-position:50% 38%}
+
+/* Bible : barre du haut en trois colonnes égales, la capsule « Jean | 1 » est au centre exact de l'écran quelle que soit la largeur des boutons de côté */
+.bib-barre:not(.fixe){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding-left:12px;padding-right:12px}
+.bib-barre:not(.fixe)>span[style]{display:none}
+.bib-barre:not(.fixe)>.bib-retour{justify-self:start}
+.bib-barre:not(.fixe)>.bib-outils{justify-self:end}
+.bib-barre:not(.fixe)>.bc{grid-column:1/-1}
+/* un peu d'air entre la capsule centrale et les outils sur les petits écrans */
+.bib-barre:not(.fixe) .bib-outils button{width:34px}
+.bib-barre:not(.fixe) .bib-ref-btn button:first-child{padding:0 11px 0 15px}
+.bib-barre:not(.fixe) .bib-ref-btn button:last-child{padding:0 11px 0 11px}
