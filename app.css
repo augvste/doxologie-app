@@ -1678,7 +1678,6 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .radio-mini .rm-pause{width:44px;height:44px;border-radius:14px;background:var(--titre);color:var(--fond)}
 #app:has(#surcouche .flottant) .radio-mini{bottom:calc(var(--bas) + 140px)}
 /* sur la carte, les boutons ronds remontent au-dessus du mini lecteur */
-#app:has(.radio-mini) .carte-ctrl{translate:0 -66px;transition:translate .3s}
 
 /* Calendrier : grille dans une carte, fiche du jour choisi, fêtes et carêmes en cartes */
 .cal .titre2{margin:0 0 18px}
@@ -1783,3 +1782,20 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .acc-cal-fl{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--doux)}
 .sec.sec-cal{margin-top:26px}
 .sec-cal+.sec-priere{margin-top:12px}
+
+/* Mini lecteur : un petit carré (ange + égaliseur) ; il ouvre la fenêtre de la radio */
+.radio-mini{left:14px;right:auto;width:52px;height:52px;padding:0;gap:0;border-radius:16px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.55),0 0 0 2px var(--fond);overflow:hidden}
+.rm-carre{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.rm-carre img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rm-carre::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.rm-carre .eg{position:relative;z-index:1;height:16px;color:#fff}
+/* Fenêtre de la radio : la grande carte, qui grandit depuis le petit carré */
+.rm-pop{position:absolute;left:12px;right:12px;bottom:calc(var(--bas) + 74px);z-index:45;border-radius:26px;box-shadow:0 24px 60px -20px rgba(0,0,0,.6);transform-origin:26px 100%;animation:rm-pop .38s cubic-bezier(.2,1.15,.4,1) both}
+.rm-pop.sort{animation:rm-pop-sort .22s ease-in forwards;pointer-events:none}
+@keyframes rm-pop{from{opacity:0;transform:scale(.18)}to{opacity:1;transform:none}}
+@keyframes rm-pop-sort{to{opacity:0;transform:scale(.3)}}
+.rm-pop .radio{margin:0}
+.rm-fermer{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:3}
+.rm-pop .radio-choisir{margin-right:38px}
+@media (prefers-reduced-motion:reduce){.rm-pop,.rm-pop.sort{animation-duration:.01s}}
+.radio-mini .rm-carre{width:100%;height:100%;border-radius:0;background:none;color:#fff;flex:none}

@@ -349,6 +349,17 @@ function carteRadio() {
       <button class="radio-play" data-act="radio" aria-label="${RADIO.joue ? 'Mettre en pause' : 'Écouter le direct'}">${RADIO.joue ? sv('<path d="M8.5 5v14M15.5 5v14"/>', 24) : sv('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', 24)}</button></div>
   </div>`;
 }
+function radioPop() {
+  if ($('#radio-pop')) return fermerRadioPop();
+  const p = document.createElement('div'); p.id = 'radio-pop'; p.className = 'rm-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Radio Doxologie');
+  p.innerHTML = `${carteRadio()}<button class="rm-fermer" data-act="radio-pop-fermer" aria-label="Fermer">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 16)}</button>`;
+  app.appendChild(p); $('.rm-carre')?.setAttribute('aria-expanded', 'true');
+}
+function fermerRadioPop() {
+  const p = $('#radio-pop'); $('.rm-carre')?.setAttribute('aria-expanded', 'false'); if (!p || p.classList.contains('sort')) return;
+  p.classList.add('sort'); setTimeout(() => p.remove(), 220);
+}
+document.addEventListener('pointerdown', e => { if ($('#radio-pop') && !e.target.closest('#radio-pop, .radio-mini, .feuille, .feuille-voile')) fermerRadioPop(); }, true);
 function radioMaj() {
   /* mise à jour sur place (sans recréer la carte : l'image et l'onde restent fluides) */
   $$('.radio').forEach(r => { r.classList.toggle('joue', RADIO.joue); r.classList.toggle('charge', RADIO.charge);
@@ -359,7 +370,7 @@ function radioMaj() {
   let m = $('#radio-mini');
   if (RADIO.joue && !$('#defile .radio')) {   /* (la page qui s'efface ne compte pas) */
     if (!m) { m = document.createElement('div'); m.id = 'radio-mini'; app.appendChild(m); }
-    m.className = 'radio-mini'; m.innerHTML = `<button class="rm-ouvrir" data-act="radio-demande" aria-label="Ouvrir la radio"><span class="rm-pochette"><img src="v/radio-ange.jpg" alt="">${egaliseur}</span><span class="rm-tx"><span class="t">${esc(radioTitreFr())}</span><small>Radio Doxologie · ${RADIO.dem ? 'À la demande' : 'Direct'}</small></span></button><button class="rm-pause" data-act="radio" aria-label="Mettre en pause">${sv('<path d="M8.5 5.5v13M15.5 5.5v13"/>', 18)}</button>`;
+    m.className = 'radio-mini'; m.innerHTML = `<button class="rm-carre" data-act="radio-pop" aria-label="Radio Doxologie" aria-expanded="${!!$('#radio-pop')}"><img src="v/radio-ange.jpg" alt="">${egaliseur}</button>`;
   } else if (m) m.remove();
 }
 async function radioTitre() {
@@ -1577,8 +1588,10 @@ function action(a, el) {
   if (a === 'signaler') return el && el.closest('.signaler') ? bulleSignaler(el) : feuilleSignaler();
   if (a === 'bientot' || a === 'filtre-liste' || a === 'livres') return dire('Bientôt dans l’app');
   if (a === 'radio') return radioBasculer();
-  if (a === 'radio-demande') return feuilleRadio();
-  if (a === 'paroles') return feuilleParoles();
+  if (a === 'radio-pop') return radioPop();
+  if (a === 'radio-pop-fermer') return fermerRadioPop();
+  if (a === 'radio-demande') { fermerRadioPop(); return feuilleRadio(); }
+  if (a === 'paroles') { fermerRadioPop(); return feuilleParoles(); }
   if (a === 'chapitres') return feuilleChapitres();
   if (a === 'filtre-livres') { filtreLivres = el.dataset.f; return rendre(); }
   if (a === 'ouvrir-chap') return el.dataset.livre === 'jean' && el.dataset.chap === '1' ? aller('bible') : dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`);
@@ -1684,7 +1697,7 @@ function chargementTardif(racine) {
 function rendre(nouvellePage) {
   const P = PAGES[route.nom];
   const y = defile.scrollTop;
-  if (nouvellePage) { fermerFeuille(); $$('.voile-modal').forEach(m => m.remove()); }
+  if (nouvellePage) { fermerFeuille(); fermerRadioPop(); $$('.voile-modal').forEach(m => m.remove()); }
   app.classList.toggle('sombre-force', !!P.sombre);
   barreHaut(P); barreOnglets(P.onglet); $('#haut').dataset.page = route.nom;
   defile.style.overflowY = P.plein ? 'hidden' : '';
