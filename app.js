@@ -917,6 +917,24 @@ const FETES_TXT = {
   '2026-09-08': 'Naissance de la Vierge Marie, fille de Joachim et Anne, restés longtemps sans enfant. C’est la première grande fête de l’année liturgique, qui commence le 1ᵉʳ septembre : l’aube du salut.',
   '2026-09-14': 'L’Église rappelle la découverte de la Croix du Christ à Jérusalem par sainte Hélène, au IVᵉ siècle, et son élévation devant le peuple. La Croix, instrument de mort, devient signe de victoire. C’est un jour de jeûne.',
 };
+/* déroulants (<details>) : ouverture et fermeture en douceur (hauteur + fondu du texte) */
+document.addEventListener('click', e => {
+  const s = e.target.closest('details > summary'); if (!s) return;
+  const d = s.parentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  e.preventDefault();
+  if (d._anim) d._anim.cancel();
+  const corps = [...d.children].filter(x => x !== s);
+  const h0 = d.getBoundingClientRect().height, ouvrir = !d.open;
+  if (ouvrir) d.open = true;
+  let h1; if (ouvrir) h1 = d.getBoundingClientRect().height; else { d.open = false; h1 = d.getBoundingClientRect().height; d.open = true; }
+  d.style.overflow = 'hidden';
+  const duree = ouvrir ? 520 : 380, courbe = 'cubic-bezier(.22,.8,.25,1)';
+  d._anim = d.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: duree, easing: courbe });
+  corps.forEach(x => x.animate(ouvrir ? [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: ouvrir ? 480 : 240, delay: ouvrir ? 90 : 0, easing: 'ease-out', fill: 'backwards' }));
+  d._anim.onfinish = () => { if (!ouvrir) d.open = false; d.style.overflow = ''; d._anim = null; };
+  d._anim.oncancel = () => { d.style.overflow = ''; };
+});
 const expFete = (iso, cls = '') => FETES_TXT[iso] ? `<details class="fete-exp ${cls}"><summary><span>Comprendre la fête</span>${sv('<path d="M6 9l6 6 6-6"/>', 14)}</summary><p>${FETES_TXT[iso]}</p></details>` : '';
 const FETES = { '2026-11-21': 'Entrée au Temple de la Très Sainte Mère de Dieu', '2026-12-25': 'Nativité de notre Seigneur Jésus-Christ', '2027-01-06': 'Théophanie de notre Seigneur', '2027-02-02': 'Sainte Rencontre du Seigneur', '2026-09-08': 'Nativité de la Très Sainte Mère de Dieu', '2026-09-14': 'Exaltation de la Sainte Croix' };
 function jeune(d) {
@@ -1490,18 +1508,18 @@ function bulleSignaler(el) {
   petitPopup(`<button class="pp-x" data-ferme aria-label="Fermer">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 15)}</button><p class="b-titre">Signaler <span>· aidez-nous à améliorer l’app</span></p>
     <div class="b-choix">${types.map(([id, l], i) => `<button class="${i ? '' : 'on'}" data-type="${id}">${l}</button>`).join('')}</div>
     <textarea class="b-texte" rows="3" placeholder="Que s’est-il passé ?" aria-label="Description"></textarea>
-    <label class="b-mail" hidden><span class="b-mail-l">Votre e-mail <b class="sig-etoile">*</b> <em>obligatoire pour une idée</em></span><input type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr" aria-label="Votre e-mail (obligatoire)" required></label>
+    <label class="b-mail" hidden><span class="b-mail-l">Votre e-mail <b class="sig-etoile">*</b> <em>obligatoire</em></span><input type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr" aria-label="Votre e-mail (obligatoire)" required></label>
     <div class="b-bas"><label class="b-photo">${sv('<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8"/>', 16)}<span>Capture</span><input type="file" accept="image/*" hidden></label><button class="b-envoyer" disabled>Envoyer</button></div>`,
   (b, fermer) => {
     const choix = $$('.b-choix button', b), t = $('.b-texte', b), ok = $('.b-envoyer', b), ph = $('.b-photo', b);
     const mz = $('.b-mail', b), mi = $('input', mz);
     /* pour une idée, l'e-mail est obligatoire */
-    const idee = () => $('.b-choix .on', b)?.dataset.type === 'idee';
+    const idee = () => ['idee', 'texte'].includes($('.b-choix .on', b)?.dataset.type);
     const verif = () => { ok.disabled = t.value.trim().length < 3 || (idee() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mi.value.trim())); };
     choix.forEach(x => x.onclick = () => {
       choix.forEach(y => y.classList.toggle('on', y === x));
       const montrer = idee(); if (mz.hidden === montrer) { mz.hidden = !montrer; if (montrer) mz.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' }); }
-      t.placeholder = montrer ? 'Votre idée pour l’app…' : 'Que s’est-il passé ?'; verif();
+      const ty = $('.b-choix .on', b)?.dataset.type; t.placeholder = ty === 'idee' ? 'Votre idée pour l’app…' : ty === 'texte' ? 'Où est l’erreur, et que faudrait-il lire ?' : 'Que s’est-il passé ?'; verif();
     });
     t.oninput = verif; mi.oninput = verif;
     $('input', ph).onchange = e => { const n = e.target.files.length; if (n) { ph.classList.add('fait'); $('span', ph).textContent = n > 1 ? n + ' captures' : '1 capture'; } };
@@ -1629,12 +1647,13 @@ function feuilleSignaler() {
     const t = $('#sig-txt', f), ok = $('#sig-ok', f), mail = $('#sig-mail', f);
     /* pour une idée, l'e-mail est obligatoire (pour pouvoir en reparler) */
     const idee = () => $('.sig-choix .on', f)?.dataset.type === 'idee';
-    const verif = () => { const mOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim()); ok.disabled = t.value.trim().length < 3 || (idee() && !mOk); mail.closest('.sig-champ').classList.toggle('sig-requis', idee() && !mOk && mail.value.trim().length > 0); };
+    const requis = () => ['idee', 'texte'].includes($('.sig-choix .on', f)?.dataset.type);
+    const verif = () => { const mOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim()); ok.disabled = t.value.trim().length < 3 || (requis() && !mOk); mail.closest('.sig-champ').classList.toggle('sig-requis', requis() && !mOk && mail.value.trim().length > 0); };
     const majType = () => {
-      $('#sig-mail-lib', f).innerHTML = idee() ? 'Votre e-mail <b class="sig-etoile">*</b> <span>(obligatoire, pour échanger sur votre idée)</span>' : 'Votre e-mail <span>(facultatif, pour vous répondre)</span>';
+      $('#sig-mail-lib', f).innerHTML = requis() ? `Votre e-mail <b class="sig-etoile">*</b> <span>${idee() ? '(obligatoire, pour échanger sur votre idée)' : '(obligatoire, pour vous répondre)'}</span>` : 'Votre e-mail <span>(facultatif, pour vous répondre)</span>';
       $('#sig-desc-lib', f).textContent = idee() ? 'Décrivez votre idée' : 'Décrivez le problème';
       t.placeholder = idee() ? 'Ce que vous aimeriez voir dans l’app…' : 'Ce qui s’est passé, ce que vous attendiez…';
-      mail.required = idee(); verif();
+      mail.required = requis(); verif();
     };
     t.oninput = verif; mail.oninput = verif;
     ok.onclick = () => {

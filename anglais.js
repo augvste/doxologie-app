@@ -157,6 +157,9 @@ window.EN = { t: {
   '(obligatoire, pour échanger sur votre idée)': '(required, so we can discuss your idea)',
   'Ce que vous aimeriez voir dans l’app…': 'What you would like to see in the app…',
   'obligatoire pour une idée': 'required for an idea',
+  '(obligatoire, pour vous répondre)': '(required, so we can reply)',
+  'obligatoire': 'required',
+  'Où est l’erreur, et que faudrait-il lire ?': 'Where is the error, and what should it say?',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
