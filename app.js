@@ -1029,7 +1029,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
 const FETES_IMG = { '2026-11-21': 'v/fetes/entree-temple.jpg', '2026-12-25': 'v/fetes/nativite.jpg', '2027-01-06': 'v/fetes/theophanie.jpg', '2027-02-02': 'v/fetes/rencontre.jpg', '2026-09-08': 'v/fetes/nativite-mdd.jpg', '2026-09-14': 'v/fetes/exaltation.jpg' };
 /* Accueil personnalisable : ordre et choix des blocs (gardés sur l'appareil) */
 const BLOCS_ACC = [['cal', 'Prochaine fête'], ['fetes', 'Fêtés ce jour'], ['priere', 'Prière de l’heure'], ['radio', 'Radio'], ['lectures', 'Lectures du jour'], ['videos', 'Nos vidéos'], ['carte', 'Paroisses et reliques'], ['saints', 'Vies des saints'], ['gaules', 'Saints des Gaules']];
-const ACC_DEFAUT = ['cal', 'fetes', 'priere', 'radio', 'lectures', 'gaules', 'videos'];
+const ACC_DEFAUT = ['cal', 'fetes', 'priere', 'lectures', 'radio', 'gaules', 'videos'];
 /* blocs toujours présents sur l'accueil : on peut les déplacer, pas les retirer */
 const ACC_FIXES = ['fetes', 'lectures'];
 const ordreAcc = () => {
@@ -1038,6 +1038,8 @@ const ordreAcc = () => {
   ACC_FIXES.forEach(k => { if (!o.includes(k)) o.push(k); });
   /* nouveau bloc « Saints des Gaules » : ajouté une fois (après les lectures) pour ceux qui avaient déjà personnalisé l'accueil */
   if (!lire('accGaules', false)) { ecrire('accGaules', true); if (!o.includes('gaules')) { const i = o.indexOf('lectures'); o.splice(i < 0 ? o.length : i + 1, 0, 'gaules'); ecrire('accueil', o); } }
+  /* la radio passe juste après les lectures du jour (une fois, pour ceux qui avaient déjà personnalisé l'accueil) */
+  if (!lire('accRadio', false)) { ecrire('accRadio', true); const r = o.indexOf('radio'), l = o.indexOf('lectures'); if (r >= 0 && l >= 0 && r !== l + 1) { o.splice(r, 1); o.splice(o.indexOf('lectures') + 1, 0, 'radio'); ecrire('accueil', o); } }
   return o; };
 function blocsAccueil(B) { return ordreAcc().map(k => B[k] ? B[k]() : '').join('\n'); }
 function listePerso() {
