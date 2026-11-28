@@ -260,6 +260,12 @@ window.EN = { t: {
   'Nouveau': 'New',
   'livres': 'books',
   'Changer de livre': 'Change book',
+  'Commentaires des Pères': 'Commentaries of the Fathers',
+  'Lire la suite': 'Read more',
+  'Réduire': 'Show less',
+  'Commentaire complet': 'Full commentary',
+  'Le texte de ce commentaire sera bientôt disponible.': 'The text of this commentary will be available soon.',
+  'Les livres': 'The books',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

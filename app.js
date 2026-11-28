@@ -1801,7 +1801,7 @@ function feuilleLivres(deplier) {
     </div>`;
   const liste = () => { const h = LIVRES.filter(g => test === 'tout' || (test === 'nt') === g.nt).map(g => { const l = g.l.filter(x => !q || simple(x[0]).includes(q)); return l.length ? `<p class="fl-groupe">${esc(g.t)}<span>${l.length}</span></p><div class="fl-carte">${l.map(livre).join('')}</div>` : ''; }).join('');
     return h || `<p class="fl-aucun">Aucun livre ne correspond.</p>`; };
-  feuille(`${teteFeuille('La Bible', 'Les', 'livres')}
+  feuille(`${teteFeuille('La Bible', 'Les livres', '')}
     <div class="fl-rec">${RECENTES.map(([t, l, c, s], i) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"${i ? '' : ' class="prem"'}><small>${i ? s : 'Reprendre'}</small><b>${t}</b>${i ? '' : `<span>${s}</span>`}</button>`).join('')}</div>
     <label class="fl-cherche">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input type="search" placeholder="Chercher un livre" aria-label="Chercher un livre" autocomplete="off"></label>
     <div class="seg fl-seg" style="margin:0 0 4px;border:0">${[['tout', 'Toute la Bible'], ['at', 'Ancien'], ['nt', 'Nouveau']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === test}">${t}</button>`).join('')}</div>
@@ -1853,10 +1853,22 @@ function feuilleChapitres(id) {
     f => f.classList.add('feuille-chap'));
 }
 function feuilleCommentaires(k) {
-  const v = k ?? etat.verset ?? 0;
-  feuille(teteFeuille(`Jean 1, ${v + 1} · ${nbCom(v)} commentaire${nbCom(v) > 1 ? 's' : ''}`, 'Commentaires', 'des Pères') +
-    `<p class="bib-cite">${esc(D.JEAN1.fr[v])}</p>` +
-    D.COMMENTAIRES.map(c => `<div class="bib-carte"><div style="display:flex;gap:14px;align-items:center"><img src="${c.image}" alt="" style="width:56px;height:56px;border-radius:50%;border:2px solid var(--or-vif);flex:none"><span><b style="display:block;color:var(--titre);font-size:17px;line-height:1.25">${esc(c.auteur)}</b><span style="color:var(--doux);font-size:14px">${esc(c.oeuvre)}</span></span></div>${c.texte ? `<p class="bib-com-tx">${esc(c.texte)}</p>` : ''}<button style="margin-top:12px;font-weight:700;color:var(--titre);display:inline-flex;gap:8px;align-items:center" data-act="bientot">Lire le commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</button></div>`).join(''));
+  const v = k ?? etat.verset ?? 0, n = nbCom(v);
+  const coms = D.COMMENTAIRES.slice(0, Math.max(1, Math.min(n, D.COMMENTAIRES.length)));
+  feuille(`${teteFeuille('La Bible', 'Commentaires des Pères', '')}
+    <div class="cp-verset"><small>Jean 1, ${v + 1}</small><p>${esc(D.JEAN1.fr[v])}</p></div>
+    <p class="cp-n">${n} commentaire${n > 1 ? 's' : ''}</p>
+    ${coms.map((c, i) => `<article class="cp-carte">
+      <div class="cp-tete"><img src="${c.image}" alt=""><span><b>${esc(c.auteur)}</b><small>${esc(c.oeuvre)}</small></span></div>
+      ${c.texte ? `<p class="cp-tx">${esc(c.texte)}</p><div class="cp-pied"><button class="cp-suite" data-cp="${i}">Lire la suite</button><button class="cp-lien" data-act="bientot">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`
+        : `<p class="cp-vide">Le texte de ce commentaire sera bientôt disponible.</p><div class="cp-pied"><span></span><button class="cp-lien" data-act="bientot">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`}
+    </article>`).join('')}`,
+    f => {
+      f.classList.add('feuille-cp');
+      $$('.cp-suite', f).forEach(b => b.onclick = () => { const p = b.closest('.cp-carte').querySelector('.cp-tx'), o = p.classList.toggle('ouvert'); b.textContent = o ? 'Réduire' : 'Lire la suite'; });
+      /* « Lire la suite » seulement si le texte est coupé */
+      requestAnimationFrame(() => $$('.cp-tx', f).forEach(p => { if (p.scrollHeight <= p.clientHeight + 2) { const b = p.parentElement.querySelector('.cp-suite'); if (b) b.style.visibility = 'hidden'; } }));
+    });
 }
 /* Signaler un bug ou une erreur (prototype : rien n'est réellement envoyé) */
 function feuilleSignaler() {
