@@ -949,13 +949,14 @@ document.addEventListener('click', e => {
   e.preventDefault();
   if (d._anim) d._anim.cancel();
   const corps = [...d.children].filter(x => x !== s);
+  corps.forEach(x => x.getAnimations().forEach(an => an.cancel()));
   const h0 = d.getBoundingClientRect().height, ouvrir = !d.open;
   if (ouvrir) d.open = true;
   let h1; if (ouvrir) h1 = d.getBoundingClientRect().height; else { d.open = false; h1 = d.getBoundingClientRect().height; d.open = true; }
   d.style.overflow = 'hidden';
   const duree = ouvrir ? 520 : 380, courbe = 'cubic-bezier(.22,.8,.25,1)';
   d._anim = d.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: duree, easing: courbe });
-  corps.forEach(x => x.animate(ouvrir ? [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: ouvrir ? 480 : 240, delay: ouvrir ? 90 : 0, easing: 'ease-out', fill: 'backwards' }));
+  corps.forEach(x => x.animate(ouvrir ? [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: ouvrir ? 420 : 200, delay: ouvrir ? 170 : 0, easing: 'ease-out', fill: ouvrir ? 'backwards' : 'forwards' }));
   d._anim.onfinish = () => { if (!ouvrir) d.open = false; d.style.overflow = ''; d._anim = null; };
   d._anim.oncancel = () => { d.style.overflow = ''; };
 });
