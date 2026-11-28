@@ -2441,3 +2441,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* Bible : flèches chapitre précédent / suivant toujours au-dessus de la barre d'onglets (qui remonte sur iPhone) */
 .bib-fl{bottom:calc(var(--bas) + 88px)}
+
+/* Visite : « Doxologie » dans la police du logo, et fond flouté derrière les cartes d'accueil et de fin */
+#tuto.centre .titre2 .l2{font-family:"dominican",var(--ital);font-style:normal;color:inherit;font-size:1.12em;letter-spacing:.005em}
+#tuto::before{content:"";position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);opacity:0;transition:opacity .35s ease}
+#tuto.centre::before{opacity:1}
+#tuto.sort::before,#tuto.naissant::before{opacity:0}
