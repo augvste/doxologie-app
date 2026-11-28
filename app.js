@@ -1150,7 +1150,7 @@ PAGES.priere = { onglet: 'prieres', haut: 'retour', image: true, rendre(id) {
 /* Remerciements */
 PAGES.merci = { haut: 'retour', rendre() {
   const ch = `<span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span>`;
-  const src = [['Synaxaire du hiéromoine Macaire de Simonos-Pétra', 'Vies des saints'], ['Père Denis Guillaume', 'Ménées, Pentecostaire, Triode'], ['Protodiacre Alexandre Kedroff', 'Tropaires et kondakia des grandes fêtes'], ['Les Petits Bollandistes', 'Vies des saints d’Occident'], ['Orthodox Church in America (OCA)', 'Vies des saints'], ['OrthoCal.info · theotex.org', 'Calendrier et lectures']];
+  const src = [['Synaxaire du hiéromoine Macaire de Simonos-Pétra', 'Vies des saints'], ['Père Denis Guillaume', 'Ménées, Pentecostaire, Triode'], ['Protodiacre Alexandre Kedroff', 'Tropaires et kondakia des grandes fêtes'], ['Mgr Paul Guérin, Les Petits Bollandistes', 'Vies des saints d’Occident'], ['Orthodox Church in America (OCA)', 'Vies des saints'], ['OrthoCal.info · theotex.org', 'Calendrier et lectures']];
   return `<div class="rg mc">
     <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Remerciements</h1>
     <p class="mc-intro">Ce projet existe grâce à la générosité et au dévouement de beaucoup.</p>
