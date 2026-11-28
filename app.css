@@ -2518,3 +2518,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bloc-bible .hb-haut .ch-couv img{object-position:50% 30%}
 .bloc-bible .hb-titre{margin:8px 0 0;font-family:var(--sans);font-size:38px;line-height:1;font-weight:800;letter-spacing:-.035em;color:#fff}
 .heros2-diapo .bloc-bible .hb-haut .ch-couv img{position:static;inset:auto;width:100%;height:100%;opacity:1;visibility:visible;animation:none;transform:none;-webkit-mask-image:none;mask-image:none;transition:none;filter:none}
+/* diapo lecture : vignette et texte au centre du héros */
+.bloc-bible .hb-haut{justify-content:center}
+.bloc-bible .hb-haut .ch-info{flex:0 1 auto}
+/* petites icônes des livres : on cadre le visage (haut de l’icône) */
+.fl-ab img{object-position:50% 22%}
+.ch-couv img{object-position:50% 25%}

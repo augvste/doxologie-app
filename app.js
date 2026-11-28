@@ -1914,7 +1914,7 @@ function majReglagesBible() {
 /* Choisir un livre : liste classique, le livre touché déplie ses chapitres ; lectures récentes en bas */
 const RECENTES = [['Jean 1', 'jean', 1, 'En cours · verset 2'], ['Psaume 50', 'psautier', 50, 'Hier'], ['Matthieu 5', 'matthieu', 5, 'Il y a 3 jours'], ['Luc 2', 'luc', 2, 'La semaine dernière']];
 const ICONE_LIVRE = (() => { const m = {}, p = (fig, ids) => ids.split(' ').forEach(i => m[i] = fig);
-  p('moise', 'genese exode levitique nombres deuteronome'); p('josue', 'josue'); p('gedeon', 'juges'); p('ruth', 'ruth');
+  p('moise-kiji', 'genese exode levitique nombres deuteronome'); p('josue', 'josue'); p('gedeon', 'juges'); p('ruth', 'ruth');
   p('samuel', '1regnes'); p('david', '2regnes psautier'); p('salomon', '3regnes proverbes ecclesiaste cantiquedescantiques sagessedesalomon'); p('elie', '4regnes');
   p('esdras', '1paralipomenes 2paralipomenes esdras 1esdras'); p('nehemie', 'nehemie'); p('esther', 'esther'); p('job', 'job');
   p('isaie', 'isaie'); p('jeremie', 'jeremie lamentations lettredejeremie'); p('baruch', 'baruch'); p('ezechiel', 'ezechiel'); p('daniel', 'daniel');
