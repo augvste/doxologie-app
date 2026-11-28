@@ -2410,3 +2410,10 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bc-voile{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #defile .page > :not(.bib-barre):not(.bc-voile){transition:filter .35s ease,opacity .35s ease}
 .bib-cherche-on #defile .page > :not(.bib-barre):not(.bc-voile){filter:blur(7px);opacity:.55}
+
+/* calendrier : fêtes en bleu, carêmes en vert (un jour de carême n'affiche pas en plus le point de jeûne) */
+.cal-leg i.f,.cal-j .pts i.f,.cal-j.fete-car .pts i.f,.cal-p-f i,.cal-p-f.en-car i{background:#2f6fd6}
+.cal-leg i.c,.cal-j .pts i.c,.cal-p.cal-p-c i{background:#2e9a52}
+:root[data-dx="sombre"] .cal-leg i.f,:root[data-dx="sombre"] .cal-j .pts i.f,:root[data-dx="sombre"] .cal-p-f i{background:#5b9bff}
+:root[data-dx="sombre"] .cal-leg i.c,:root[data-dx="sombre"] .cal-j .pts i.c,:root[data-dx="sombre"] .cal-p.cal-p-c i{background:#4cc27a}
+.cal-p i.libre{background:var(--pale)}

@@ -1065,7 +1065,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
   for (let k = 1; k <= nb; k++) {
     const d = new Date(a, m, k), iso = isoDe(d);
     const cls = ['cal-j']; if (d.getDay() === 0) cls.push('dim'); if (iso === AUJ) cls.push('auj'); if (iso === choisi) cls.push('sel'); if (FETES[iso]) cls.push('fete'); if (FETES[iso] && enCareme(iso)) cls.push('fete-car');
-    cases += `<button class="${cls.join(' ')}" data-act="jourcal-${iso}" aria-label="${dateLongue(iso)}"><b>${k}</b><span class="pts">${FETES[iso] ? '<i class="f"></i>' : ''}${jeune(d) ? '<i class="j"></i>' : ''}</span></button>`;
+    cases += `<button class="${cls.join(' ')}" data-act="jourcal-${iso}" aria-label="${dateLongue(iso)}"><b>${k}</b><span class="pts">${FETES[iso] ? '<i class="f"></i>' : ''}${enCareme(iso) ? '<i class="c"></i>' : jeune(d) ? '<i class="j"></i>' : ''}</span></button>`;
   }
   const moisCle = a + '-' + String(m + 1).padStart(2, '0');
   const fetesMois = Object.entries(FETES).filter(([k]) => k.startsWith(moisCle));
@@ -1073,7 +1073,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
   const surMoisCourant = a === +AUJ.slice(0, 4) && m === +AUJ.slice(5, 7) - 1;
   /* fiche du jour choisi */
   const dd = dateDe(choisi), J = D.JOURS[choisi], jn = jeune(dd), f = FETES[choisi], s = J && D.SAINTS[J.une];
-  const pastilles = [J ? `<span class="cal-p">Ton ${J.ton}</span>` : '', jn ? `<span class="cal-p cal-p-j"><i></i>${J ? esc(J.jeune) : 'Jour de jeûne'}</span>` : `<span class="cal-p"><i class="libre"></i>Pas de jeûne</span>`, f ? `<span class="cal-p cal-p-f${enCareme(choisi) ? ' en-car' : ''}"><i></i>${enCareme(choisi) ? 'Fête en temps de carême' : 'Fête'}</span>` : ''].join('');
+  const pastilles = [J ? `<span class="cal-p">Ton ${J.ton}</span>` : '', enCareme(choisi) ? `<span class="cal-p cal-p-c"><i></i>${esc(careme.find(c => choisi >= c[2] && choisi <= c[3])[0])}</span>` : jn ? `<span class="cal-p cal-p-j"><i></i>${J ? esc(J.jeune) : 'Jour de jeûne'}</span>` : `<span class="cal-p"><i class="libre"></i>Pas de jeûne</span>`, f ? `<span class="cal-p cal-p-f${enCareme(choisi) ? ' en-car' : ''}"><i></i>${enCareme(choisi) ? 'Fête en temps de carême' : 'Fête'}</span>` : ''].join('');
   const fiche = `<div class="cal-fiche">
       <p class="eb">${choisi === AUJ ? 'Aujourd’hui' : dd.toLocaleDateString('fr-FR', { weekday: 'long' })}</p>
       <h2>${dd.getDate()} ${MOIS[dd.getMonth()]}${dd.getFullYear() !== new Date().getFullYear() ? ' ' + dd.getFullYear() : ''}</h2>
@@ -1092,7 +1092,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
         <button class="cal-nav" data-act="mois+1" aria-label="Mois suivant">${I.droite}</button>
       </div>
       <div class="cal-grille">${(x => etat.semaine === 'dimanche' ? [x[6], ...x.slice(0, 6)] : x)(etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(x => `<span class="js">${x}</span>`).join('')}${cases}</div>
-      <div class="cal-leg"><span><i class="f"></i>Fête</span><span><i class="f car"></i>En carême</span><span><i class="j"></i>Jeûne</span>${surMoisCourant ? '' : `<button data-act="cal-auj">Aujourd’hui</button>`}</div>
+      <div class="cal-leg"><span><i class="f"></i>Fête</span><span><i class="c"></i>Carême</span><span><i class="j"></i>Jeûne</span>${surMoisCourant ? '' : `<button data-act="cal-auj">Aujourd’hui</button>`}</div>
     </div>
     ${fiche}
     ${fetesMois.length ? `<p class="rg-h cal-h">Grandes fêtes du mois</p><div class="cal-liste">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}"><span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span><span class="cal-nom">${esc(n)}</span></button>`).join('')}</div>` : ''}
