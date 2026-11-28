@@ -1997,3 +1997,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .rg-sel select{-webkit-appearance:none;appearance:none;border:0;background:none;font:inherit;font-size:16px;color:var(--doux);text-align:right;padding:0 2px 0 0;cursor:pointer;outline:none}
 .rg-sel select:focus-visible{outline:2px solid var(--titre);outline-offset:2px;border-radius:6px}
 .rg-sel .rg-v svg{flex:none;opacity:.7;pointer-events:none}
+/* Remerciements : « Gloire à Dieu » en serif droit, couleur du texte (plus de doré) */
+.mc-gloire,:root[data-dx="sombre"] .mc-gloire,:root[data-dx="profond"] .mc-gloire{font-family:var(--serif);font-style:normal;font-weight:500;font-size:24px;letter-spacing:.01em;color:var(--titre)}
