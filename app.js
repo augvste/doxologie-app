@@ -196,6 +196,15 @@ function barreHaut(cfg) {
 }
 function majVoile() { haut.classList.toggle('voile', defile.scrollTop > 30); haut.style.setProperty('--voile-haut', Math.min(1, defile.scrollTop / 90).toFixed(3)); const h = $('#enhaut'); if (h) h.hidden = defile.scrollTop < 900; }
 defile.addEventListener('scroll', majVoile, { passive: true });
+let bibY = 0;
+defile.addEventListener('scroll', () => {
+  const y = defile.scrollTop, d = y - bibY, racine = document.documentElement;
+  const bible = !!defile.querySelector('.bib-barre:not(.fixe)');
+  if (!bible || y < 90) racine.classList.remove('bib-cache');
+  else if (d > 6) racine.classList.add('bib-cache');
+  else if (d < -6) racine.classList.remove('bib-cache');
+  if (Math.abs(d) > 6 || y < 90) bibY = y;
+}, { passive: true });
 /* Héros de l'accueil : même animation au défilement que sur le site (l'image descend plus lentement et se rapproche,
    le titre, la date puis le texte montent et s'effacent par étages, les petits traits disparaissent en premier) */
 let herosRaf = 0;
@@ -879,7 +888,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const nc = sel == null ? 0 : nbCom(sel);
   const barre = sel == null
     ? `<button class="ib verre" style="width:40px;height:40px;background:var(--gris)" data-act="retour" aria-label="Retour">${I.flecheG}</button>
-       <button class="btn-gris bib-puce" data-go="livres">Jean ${I.bas}</button><button class="btn-gris bib-puce" data-go="chapitres-jean">Ch. 1 ${I.bas}</button>
+       <button class="btn-gris bib-puce" data-act="choisir-livre">Jean ${I.bas}</button><button class="btn-gris bib-puce" data-act="choisir-chapitre">Ch. 1 ${I.bas}</button>
        <span style="flex:1"></span>
        <button class="ib" style="width:38px;color:#d9b13b" data-act="sauvegardes" aria-label="Signets">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22)}</button>
        <button class="bib-cherche" data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 18)}</button>
@@ -1768,6 +1777,36 @@ function majReglagesBible() {
   const n = tmp.querySelectorAll('.rb-g'); if (n.length < 2) return;
   const p = g[1].nextElementSibling, q = n[1].nextElementSibling; g[1].replaceWith(n[1]); if (p && q) p.textContent = q.textContent;
 }
+/* Choisir un livre : liste classique, le livre touché déplie ses chapitres ; lectures récentes en bas */
+const RECENTES = [['Jean 1', 'jean', 1, 'En cours · verset 2'], ['Psaume 50', 'psautier', 50, 'Hier'], ['Matthieu 5', 'matthieu', 5, 'Il y a 3 jours'], ['Luc 2', 'luc', 2, 'La semaine dernière']];
+function feuilleLivres(deplier) {
+  let test = lire('testament', 'tout');
+  const livre = l => `<div class="fl-livre${l[2] === 'jean' ? ' actuel' : ''}${l[2] === deplier ? ' ouvert' : ''}" data-l="${l[2]}">
+      <button class="fl-nom" data-fl="${l[2]}" aria-expanded="${l[2] === deplier}"><span>${esc(l[0])}</span><small>${l[1]}</small></button>
+      <div class="fl-ch"><div class="fl-grille">${Array.from({ length: l[1] }, (_, i) => `<button data-act="livre-chap" data-livre="${l[2]}" data-chap="${i + 1}"${l[2] === 'jean' && i === 0 ? ' class="en-cours"' : ''}>${i + 1}</button>`).join('')}</div></div>
+    </div>`;
+  const liste = () => LIVRES.filter(g => test === 'tout' || (test === 'nt') === g.nt).map(g => `<p class="fl-groupe">${esc(g.t)}</p>${g.l.map(livre).join('')}`).join('');
+  feuille(`<div class="fl-tete"><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button><h2>Livres</h2><span class="fl-vide"></span></div>
+    <div class="seg fl-seg" style="margin:0 16px 6px;border:0">${[['tout', 'Toute la Bible'], ['at', 'Ancien T.'], ['nt', 'Nouveau T.']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === test}">${t}</button>`).join('')}</div>
+    <div class="fl-liste">${liste()}</div>
+    <div class="fl-recentes"><p>Récentes</p><div class="fl-rec">${RECENTES.map(([t, l, c, s]) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"><b>${t}</b><span>${s}</span></button>`).join('')}</div></div>`,
+    f => {
+      f.classList.add('feuille-livres');
+      const zl = $('.fl-liste', f);
+      const ouvrir = (bloc, anim = true) => {
+        const ch = $('.fl-ch', bloc), ouvre = !bloc.classList.contains('ouvert'), doux = anim && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        $$('.fl-livre.ouvert', zl).forEach(b => { if (b !== bloc) { b.classList.remove('ouvert'); $('.fl-nom', b).setAttribute('aria-expanded', false); } });
+        const h0 = ch.getBoundingClientRect().height; bloc.classList.toggle('ouvert', ouvre); $('.fl-nom', bloc).setAttribute('aria-expanded', ouvre);
+        const h1 = ch.getBoundingClientRect().height;
+        if (doux) ch.animate([{ height: h0 + 'px', opacity: ouvre ? 0 : 1 }, { height: h1 + 'px', opacity: ouvre ? 1 : 0 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        if (ouvre) setTimeout(() => { const r = bloc.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (r.bottom > fr.bottom - 120) f.scrollBy({ top: r.bottom - fr.bottom + 140, behavior: doux ? 'smooth' : 'auto' }); }, doux ? 310 : 0);
+      };
+      zl.addEventListener('click', e => { const b = e.target.closest('[data-fl]'); if (b) ouvrir(b.parentElement); });
+      $$('.fl-seg button', f).forEach(b => b.onclick = () => { test = b.dataset.t; ecrire('testament', test); $$('.fl-seg button', f).forEach(x => x.setAttribute('aria-pressed', x === b)); zl.innerHTML = liste(); });
+      const cible = $(`.fl-livre[data-l="${deplier || 'jean'}"]`, f);
+      if (cible) f.scrollTop = Math.max(0, cible.offsetTop - 130);
+    });
+}
 function feuilleCommentaires(k) {
   const v = k ?? etat.verset ?? 0;
   feuille(teteFeuille(`Jean 1, ${v + 1} · ${nbCom(v)} commentaire${nbCom(v) > 1 ? 's' : ''}`, 'Commentaires', 'des Pères') +
@@ -1928,6 +1967,9 @@ function action(a, el) {
   if (a === 'continu-off') { etat.continue = false; ecrire('continue', false); rendre(); return; }
   if (a === 'voir-chapitres') { const t = $('#defile .chap-liste'); if (t) defile.scrollTo({ top: defile.scrollTop + t.getBoundingClientRect().top - defile.getBoundingClientRect().top - 90, behavior: 'smooth' }); return; }
   if (a.startsWith('bibcont-')) { etat.continue = a.endsWith('oui'); ecrire('continue', etat.continue); return; }
+  if (a === 'choisir-livre') return feuilleLivres(null);
+  if (a === 'choisir-chapitre') return feuilleLivres('jean');
+  if (a === 'livre-chap') { if (el.dataset.livre === 'jean' && el.dataset.chap === '1') { fermerFeuille(true); etat.verset = null; if (route.nom !== 'bible') aller('bible'); else rendre(); return; } return dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`); }
   if (a === 'ouvrir-chap') return el.dataset.livre === 'jean' && el.dataset.chap === '1' ? aller('bible') : dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`);
   if (a === 'appeler') return dire('Appel : disponible dans l’app iPhone');
   if (a === 'ecrire') return dire('E-mail : disponible dans l’app iPhone');
@@ -2040,6 +2082,7 @@ function chargementTardif(racine) {
   });
 }
 function rendre(nouvellePage) {
+  if (nouvellePage) document.documentElement.classList.remove('bib-cache');
   const P = PAGES[route.nom];
   const y = defile.scrollTop;
   if (nouvellePage) { fermerFeuille(); fermerRadioPop(); $$('.voile-modal').forEach(m => m.remove()); }
