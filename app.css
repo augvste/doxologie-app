@@ -2510,3 +2510,11 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* Accueil, diapo « Reprendre la lecture » : l'icône du livre (saint Jean) dans le bloc, à la place du manuscrit */
 .heros2-diapo img.heros-livre.heros-icone,.heros-livre.heros-icone{width:104px;height:104px;border-radius:22px;object-position:50% 30%;box-shadow:0 18px 30px -12px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.2),0 0 0 1px rgba(255,255,255,.18)}
+
+/* Accueil, diapo « Reprendre la lecture » : même disposition et mêmes codes que l'en-tête d'une page de chapitres (vignette à gauche, petite ligne en capitales, nom du livre en gras, chapitre et verset) */
+.bloc-bible > h1,.bloc-bible > .date{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.bloc-bible .hb-haut{text-align:left;align-items:center;margin:0 0 22px;padding:0 4px}
+.bloc-bible .hb-haut .ch-couv{width:96px;height:136px}
+.bloc-bible .hb-haut .ch-couv img{object-position:50% 30%}
+.bloc-bible .hb-titre{margin:8px 0 0;font-family:var(--sans);font-size:38px;line-height:1;font-weight:800;letter-spacing:-.035em;color:#fff}
+.heros2-diapo .bloc-bible .hb-haut .ch-couv img{position:static;inset:auto;width:100%;height:100%;opacity:1;visibility:visible;animation:none;transform:none;-webkit-mask-image:none;mask-image:none;transition:none;filter:none}
