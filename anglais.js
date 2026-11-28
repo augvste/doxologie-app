@@ -259,6 +259,7 @@ window.EN = { t: {
   'La Bible': 'The Bible',
   'Nouveau': 'New',
   'livres': 'books',
+  'Changer de livre': 'Change book',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

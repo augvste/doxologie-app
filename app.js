@@ -887,12 +887,14 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const anim = etat.selAnim; etat.selAnim = false; /* animation d'ouverture seulement quand on vient de choisir un verset */
   const nc = sel == null ? 0 : nbCom(sel);
   const barre = sel == null
-    ? `<button class="ib verre" style="width:40px;height:40px;background:var(--gris)" data-act="retour" aria-label="Retour">${I.flecheG}</button>
-       <button class="btn-gris bib-puce" data-act="choisir-livre">Jean ${I.bas}</button><button class="btn-gris bib-puce" data-act="choisir-chapitre">Ch. 1 ${I.bas}</button>
+    ? `<button class="bib-bt bib-retour" data-act="retour" aria-label="Retour">${I.flecheG}</button>
+       <div class="bib-bt bib-ref-btn"><button data-act="choisir-livre" aria-label="Choisir un livre">Jean</button><button data-act="choisir-chap" aria-label="Choisir un chapitre">1${sv('<path d="M8 10l4 4 4-4"/>', 14)}</button></div>
        <span style="flex:1"></span>
-       <button class="ib" style="width:38px;color:#d9b13b" data-act="sauvegardes" aria-label="Signets">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22)}</button>
-       <button class="bib-cherche" data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 18)}</button>
-       <button class="ib bib-roue" style="width:38px" data-act="reglages-bible" aria-label="Réglages de la Bible">${I.rouage}</button>`
+       <div class="bib-bt bib-outils">
+         <button data-act="sauvegardes" aria-label="Signets">${sv('<path d="M7 3.8h10a.8.8 0 01.8.8v15.6l-5.8-4-5.8 4V4.6a.8.8 0 01.8-.8z"/>', 19)}</button>
+         <button data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4-4"/>', 19)}</button>
+         <button data-act="reglages-bible" aria-label="Réglages de la Bible">${I.rouage}</button>
+       </div>`
     : `<button class="btn-gris bib-ref" data-act="deselect"><span class="fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>Jean 1, ${sel + 1}</button>
        <span style="flex:1"></span>
        ${nc ? `<button class="btn-gris bib-com" data-act="commentaires"><span class="bib-com-av"><img src="v/m-cyrille.jpg" alt=""><img src="v/m-chrysostome.jpg" alt=""></span>Commentaires <span class="bib-com-n">${nc}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`
@@ -1779,12 +1781,22 @@ function majReglagesBible() {
 }
 /* Choisir un livre : liste classique, le livre touché déplie ses chapitres ; lectures récentes en bas */
 const RECENTES = [['Jean 1', 'jean', 1, 'En cours · verset 2'], ['Psaume 50', 'psautier', 50, 'Hier'], ['Matthieu 5', 'matthieu', 5, 'Il y a 3 jours'], ['Luc 2', 'luc', 2, 'La semaine dernière']];
+const ICONE_LIVRE = (() => { const m = {}, p = (fig, ids) => ids.split(' ').forEach(i => m[i] = fig);
+  p('moise', 'genese exode levitique nombres deuteronome'); p('josue', 'josue'); p('gedeon', 'juges'); p('ruth', 'ruth');
+  p('samuel', '1regnes'); p('david', '2regnes psautier'); p('salomon', '3regnes proverbes ecclesiaste cantiquedescantiques sagessedesalomon'); p('elie', '4regnes');
+  p('esdras', '1paralipomenes 2paralipomenes esdras 1esdras'); p('nehemie', 'nehemie'); p('esther', 'esther'); p('job', 'job');
+  p('isaie', 'isaie'); p('jeremie', 'jeremie lamentations lettredejeremie'); p('baruch', 'baruch'); p('ezechiel', 'ezechiel'); p('daniel', 'daniel');
+  'osee joel amos abdias jonas michee nahum habacuc sophonie aggee zacharie malachie matthieu marc luc jean jacques jude tobie judith'.split(' ').forEach(i => m[i] = i);
+  p('luc', 'actesdesapotres'); p('jean', '1jean 2jean 3jean apocalypse'); p('pierre', '1pierre 2pierre');
+  p('paul', 'romains 1corinthiens 2corinthiens galates ephesiens philippiens colossiens 1thessaloniciens 2thessaloniciens 1timothee 2timothee tite philemon hebreux');
+  p('maccabees', '1maccabees 2maccabees 3maccabees 4maccabees'); p('sirac', 'sagessedesirac'); p('manasse', 'prieredemanasse');
+  return m; })();
 function feuilleLivres(deplier) {
   let test = lire('testament', 'tout'), q = '';
   const abrev = n => { const m = n.match(/^(\d)\s+(.*)$/), b = (m ? m[2] : n).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return (m ? m[1] : '') + b[0].toUpperCase() + b[1]; };
   const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const livre = l => `<div class="fl-livre${l[2] === 'jean' ? ' actuel' : ''}${l[2] === deplier ? ' ouvert' : ''}" data-l="${l[2]}">
-      <button class="fl-nom" data-fl="${l[2]}" aria-expanded="${l[2] === deplier}"><span class="fl-ab">${abrev(l[0])}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]}</small><span class="fl-fl">${sv('<path d="M8 10l4 4 4-4"/>', 16)}</span></button>
+      <button class="fl-nom" data-fl="${l[2]}" aria-expanded="${l[2] === deplier}"><span class="fl-ab">${abrev(l[0])}${ICONE_LIVRE[l[2]] ? `<img src="v/livres/${ICONE_LIVRE[l[2]]}.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]}</small><span class="fl-fl">${sv('<path d="M8 10l4 4 4-4"/>', 16)}</span></button>
       <div class="fl-ch"><div class="fl-grille">${Array.from({ length: l[1] }, (_, i) => `<button data-act="livre-chap" data-livre="${l[2]}" data-chap="${i + 1}"${l[2] === 'jean' && i === 0 ? ' class="en-cours"' : ''}>${i + 1}</button>`).join('')}</div></div>
     </div>`;
   const liste = () => { const h = LIVRES.filter(g => test === 'tout' || (test === 'nt') === g.nt).map(g => { const l = g.l.filter(x => !q || simple(x[0]).includes(q)); return l.length ? `<p class="fl-groupe">${esc(g.t)}<span>${l.length}</span></p><div class="fl-carte">${l.map(livre).join('')}</div>` : ''; }).join('');
@@ -1797,13 +1809,30 @@ function feuilleLivres(deplier) {
     f => {
       f.classList.add('feuille-livres');
       const zl = $('.fl-liste', f);
-      const ouvrir = (bloc, anim = true) => {
-        const ch = $('.fl-ch', bloc), ouvre = !bloc.classList.contains('ouvert'), doux = anim && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-        $$('.fl-livre.ouvert', zl).forEach(b => { if (b !== bloc) { b.classList.remove('ouvert'); $('.fl-nom', b).setAttribute('aria-expanded', false); } });
-        const h0 = ch.getBoundingClientRect().height; bloc.classList.toggle('ouvert', ouvre); $('.fl-nom', bloc).setAttribute('aria-expanded', ouvre);
+      const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const glisse = (bloc, ouvre) => {
+        const ch = $('.fl-ch', bloc);
+        (ch._anim || []).forEach(a => a.cancel());
+        const h0 = ch.getBoundingClientRect().height;
+        bloc.classList.toggle('ouvert', ouvre); $('.fl-nom', bloc).setAttribute('aria-expanded', ouvre);
         const h1 = ch.getBoundingClientRect().height;
-        if (doux) ch.animate([{ height: h0 + 'px', opacity: ouvre ? 0 : 1 }, { height: h1 + 'px', opacity: ouvre ? 1 : 0 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
-        if (ouvre) setTimeout(() => { const r = bloc.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (r.bottom > fr.bottom - 120) f.scrollBy({ top: r.bottom - fr.bottom + 140, behavior: doux ? 'smooth' : 'auto' }); }, doux ? 310 : 0);
+        if (!doux || h0 === h1) return;
+        /* la grille reste à sa taille finale ; seul le conteneur (overflow:hidden) change de hauteur : aucun saut à la fin */
+        ch.style.height = h0 + 'px';
+        const a = ch.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+        const g = $('.fl-grille', ch).animate(ouvre ? [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ouvre ? 380 : 220, easing: 'ease-out', fill: 'both' });
+        ch._anim = [a, g];
+        a.onfinish = () => { ch.style.height = ''; g.cancel(); ch._anim = null; };
+        a.oncancel = () => { ch.style.height = ''; };
+      };
+      const ouvrir = bloc => {
+        const ouvre = !bloc.classList.contains('ouvert');
+        $$('.fl-livre.ouvert', zl).forEach(b => { if (b !== bloc) glisse(b, false); });
+        glisse(bloc, ouvre);
+        if (ouvre) { /* on fait défiler pendant l'ouverture, pas après */
+          const fin = bloc.offsetTop + bloc.offsetHeight, bas = f.scrollTop + f.clientHeight - 30;
+          if (fin > bas) f.scrollTo({ top: f.scrollTop + Math.min(fin - bas, bloc.offsetTop - f.scrollTop - 90), behavior: doux ? 'smooth' : 'auto' });
+        }
       };
       zl.addEventListener('click', e => { const b = e.target.closest('[data-fl]'); if (b) ouvrir(b.parentElement); });
       $('.fl-cherche input', f).addEventListener('input', e => { q = simple(e.target.value.trim()); zl.innerHTML = liste(); });
@@ -1811,6 +1840,17 @@ function feuilleLivres(deplier) {
       const cible = $(`.fl-livre[data-l="${deplier || 'jean'}"]`, f);
       if (cible && deplier) requestAnimationFrame(() => { f.scrollTop = Math.max(0, cible.getBoundingClientRect().top - f.getBoundingClientRect().top + f.scrollTop - 140); });
     });
+}
+/* Choisir un chapitre du livre en cours : grille propre, chapitre en cours mis en avant */
+function feuilleChapitres(id) {
+  const L = livreDe(id) || livreDe('jean'), jean = L.id === 'jean', ps = L.nom === 'Psautier';
+  const v = lire('lecture', 0), pc = Math.round(100 * (v + 1) / D.JEAN1.fr.length);
+  feuille(`${teteFeuille(esc(L.groupe.t), esc(L.nom), '')}
+    <p class="fc-sous">${L.n} ${ps ? 'psaumes' : L.n > 1 ? 'chapitres' : 'chapitre'}${jean ? ` · en cours : ${ps ? 'psaume' : 'chapitre'} 1, verset ${v + 1}` : ''}</p>
+    <div class="fc-grille">${Array.from({ length: L.n }, (_, i) => { const c = jean && i === 0;
+      return `<button data-act="livre-chap" data-livre="${L.id}" data-chap="${i + 1}"${c ? ' class="en-cours" aria-current="true"' : ''} aria-label="${ps ? 'Psaume' : 'Chapitre'} ${i + 1}">${i + 1}${c ? `<i style="--p:${pc}%"></i>` : ''}</button>`; }).join('')}</div>
+    <button class="fc-livres" data-act="choisir-livre">${sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.3-3.6.9z"/>', 17)}Changer de livre</button>`,
+    f => f.classList.add('feuille-chap'));
 }
 function feuilleCommentaires(k) {
   const v = k ?? etat.verset ?? 0;
@@ -1973,6 +2013,7 @@ function action(a, el) {
   if (a === 'voir-chapitres') { const t = $('#defile .chap-liste'); if (t) defile.scrollTo({ top: defile.scrollTop + t.getBoundingClientRect().top - defile.getBoundingClientRect().top - 90, behavior: 'smooth' }); return; }
   if (a.startsWith('bibcont-')) { etat.continue = a.endsWith('oui'); ecrire('continue', etat.continue); return; }
   if (a === 'choisir-livre') return feuilleLivres(null);
+  if (a === 'choisir-chap') return feuilleChapitres('jean');
   if (a === 'choisir-chapitre') return feuilleLivres('jean');
   if (a === 'livre-chap') { if (el.dataset.livre === 'jean' && el.dataset.chap === '1') { fermerFeuille(true); etat.verset = null; if (route.nom !== 'bible') aller('bible'); else rendre(); return; } return dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`); }
   if (a === 'ouvrir-chap') return el.dataset.livre === 'jean' && el.dataset.chap === '1' ? aller('bible') : dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`);
@@ -2187,7 +2228,7 @@ const TUTO = [
   { g: 'Carte', page: 'carte', s: '.carte-barre .carrousel', t: 'Affiner', p: 'Cherchez un lieu, ou filtrez par juridiction, langue des offices et calendrier.' },
   { g: 'Carte', page: 'carte', s: ['.carte-ctrl[data-go="liste-paroisses"]', '.carte-ctrl[data-act="ma-position"]', '.carte-ctrl[data-act="calques"]'], t: 'Les boutons', p: 'La liste des lieux, votre position sur la carte, et le choix du fond de carte.' },
   /* — Bible — */
-  { g: 'Bible', page: 'bible', pre: () => { etat.verset = null; rendre(); }, s: ['[data-go="livres"].bib-puce', '[data-go="chapitres-jean"].bib-puce'], t: 'Livres et chapitres', p: 'Passez d’un livre ou d’un chapitre à l’autre.' },
+  { g: 'Bible', page: 'bible', pre: () => { etat.verset = null; rendre(); }, s: '.bib-ref-btn', t: 'Livres et chapitres', p: 'Passez d’un livre ou d’un chapitre à l’autre.' },
   { g: 'Bible', page: 'bible', pre: () => { etat.verset = null; rendre(); }, s: '.verset[data-act="verset-0"]', t: 'Choisir un verset', p: 'Touchez un verset pour le sélectionner : surlignez-le, annotez-le ou partagez-le.' },
   { g: 'Bible', page: 'bible', pre: () => { etat.verset = 0; rendre(); }, s: '[data-act="commentaires"]', t: 'Les commentaires des Pères', p: 'Pour le verset choisi, lisez ce qu’en disent saint Cyrille, saint Jean Chrysostome et les autres Pères.' },
   { g: 'Bible', page: 'bible', pre: () => { etat.verset = null; rendre(); }, s: '[data-act="sauvegardes"]', t: 'Vos versets', p: 'Les versets surlignés et vos notes, réunis au même endroit.' },

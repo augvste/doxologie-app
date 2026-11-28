@@ -2189,10 +2189,10 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 *:focus,*:focus-visible{outline:none!important}
 
 /* Bible : en descendant, le logo et la barre du livre s'effacent ; ils reviennent dès qu'on remonte */
-.bib-barre:not(.fixe){position:sticky;top:0;z-index:12;background:linear-gradient(var(--fond) 82%,color-mix(in srgb,var(--fond) 0%,transparent));transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .25s}
-#haut{transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.bib-cache #haut{transform:translateY(-110%);opacity:0;pointer-events:none}
-.bib-cache .bib-barre:not(.fixe){transform:translateY(-100%);opacity:0;pointer-events:none}
+.bib-barre:not(.fixe){position:sticky;top:0;z-index:12;background:linear-gradient(var(--fond) 80%,color-mix(in srgb,var(--fond) 0%,transparent));transition:transform .65s cubic-bezier(.22,.61,.36,1),opacity .5s ease}
+#haut{transition:transform .65s cubic-bezier(.22,.61,.36,1),opacity .5s ease}
+.bib-cache #haut{transform:translateY(-36px);opacity:0;pointer-events:none}
+.bib-cache .bib-barre:not(.fixe){transform:translateY(-62px);opacity:0;pointer-events:none}
 
 /* Feuille « Livres » : dans le style des feuilles de l'app (titre en deux mots, cartes arrondies) */
 .feuille.feuille-livres{max-height:92%}
@@ -2230,3 +2230,49 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .fl-grille .en-cours{background:var(--titre);color:var(--fond)}
 .fl-aucun{margin:24px 6px;color:var(--doux);text-align:center}
 .fl-grille button{display:flex;align-items:center;justify-content:center}
+
+/* Livres : la fenêtre garde sa taille pendant la recherche */
+.feuille.feuille-livres{height:92%;max-height:none}
+/* Reprises : la carte choisie a un contour noir, les autres restent grisées */
+.fl-rec button{background:var(--gris);color:var(--doux);border:1.5px solid transparent}
+.fl-rec b{color:var(--doux)}
+.fl-rec .prem{background:var(--carte);color:var(--titre);border-color:var(--titre)}
+.fl-rec .prem b{color:var(--titre)}
+.fl-rec .prem small,.fl-rec .prem span{color:var(--doux)}
+/* pastille du livre : portrait byzantin si disponible */
+.fl-ab{position:relative;overflow:hidden}
+.fl-ab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fl-livre.actuel .fl-ab{box-shadow:0 0 0 2px var(--carte),0 0 0 3.5px var(--titre)}
+.fl-ch{will-change:height}
+
+/* Barre du haut de la Bible : capsules claires et ombrées */
+.bib-barre{gap:10px}
+.bib-bt{height:42px;border-radius:999px;background:var(--carte);box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px -8px rgba(0,0,0,.22);color:var(--titre);display:inline-flex;align-items:center;flex:none}
+.bib-retour{width:42px;justify-content:center}
+.bib-ref-btn{gap:8px;padding:0 14px 0 16px}
+.bib-ref-btn b{font-family:"EB Garamond",Georgia,serif;font-size:20px;font-weight:600;letter-spacing:-.005em}
+.bib-ref-btn span{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;padding-left:9px;border-left:1px solid var(--trait)}
+.bib-ref-btn svg{opacity:.55;margin-left:-2px}
+.bib-outils{padding:0 4px;gap:0}
+.bib-outils button{width:38px;height:42px;display:flex;align-items:center;justify-content:center;color:var(--titre)}
+.bib-outils svg{width:19px;height:19px}
+.bib-outils button:active,.bib-bt:active{opacity:.6}
+:root[data-dx="sombre"] .bib-bt{background:#2a2a2d;box-shadow:none}
+
+/* bouton livre / chapitre : police de l'app, deux zones */
+.bib-ref-btn{padding:0;gap:0}
+.bib-ref-btn button{height:42px;display:inline-flex;align-items:center;gap:5px;font-family:var(--sans);font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--titre)}
+.bib-ref-btn button:first-child{padding:0 12px 0 17px}
+.bib-ref-btn button:last-child{padding:0 12px 0 12px;border-left:1px solid var(--trait);font-variant-numeric:tabular-nums}
+.bib-ref-btn button svg{opacity:.5}
+.bib-ref-btn button:active{opacity:.6}
+
+/* fenêtre des chapitres */
+.fc-sous{margin:-8px 4px 18px;font-size:14px;color:var(--doux)}
+.fc-grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fc-grille button{position:relative;aspect-ratio:1/1;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--gris);color:var(--titre);transition:transform .15s}
+.fc-grille button:active{transform:scale(.94)}
+.fc-grille .en-cours{background:var(--carte);box-shadow:inset 0 0 0 2px var(--titre);font-weight:800}
+.fc-grille .en-cours i{position:absolute;left:26%;right:26%;bottom:10px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--titre) 14%,transparent);overflow:hidden}
+.fc-grille .en-cours i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);min-width:3px;background:var(--titre)}
+.fc-livres{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:48px;margin-top:18px;border-radius:999px;background:var(--gris);font-size:15.5px;font-weight:600;color:var(--titre)}
