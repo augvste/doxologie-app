@@ -160,6 +160,9 @@ window.EN = { t: {
   '(obligatoire, pour vous répondre)': '(required, so we can reply)',
   'obligatoire': 'required',
   'Où est l’erreur, et que faudrait-il lire ?': 'Where is the error, and what should it say?',
+  'Début de semaine': 'Week starts on',
+  'Lundi': 'Monday',
+  'Dimanche': 'Sunday',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

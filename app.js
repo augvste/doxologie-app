@@ -15,7 +15,7 @@ const etat = {
   compte: lire('compte', null),
   fondCarte: lire('fondCarte', 'plan'),
   jour: AUJ, menu: false, pile: [],
-  theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), usage: lire('usage', 'slave'),
+  theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
   police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), continue: lire('continue', false),
   surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
@@ -988,7 +988,7 @@ function fonduCal(seulement) {
 }
 PAGES.calendrier = { onglet: 'calendrier', rendre() {
   const [a, m] = etat.mois, prem = new Date(a, m, 1), nb = new Date(a, m + 1, 0).getDate();
-  const dec = (prem.getDay() + 6) % 7;
+  const dec = etat.semaine === 'dimanche' ? prem.getDay() : (prem.getDay() + 6) % 7; /* premier jour de la semaine : réglage */
   const choisi = etat.jourChoisi || AUJ;
   /* carêmes selon le calendrier choisi (dates civiles ; Pâques 2027 le 2 mai pour les deux calendriers) */
   const careme = etat.calendrier === 'julien'
@@ -1025,7 +1025,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
         <div class="cal-mois"><b>${MOIS[m][0].toUpperCase() + MOIS[m].slice(1)} ${a}</b><small>${calLib()}</small></div>
         <button class="cal-nav" data-act="mois+1" aria-label="Mois suivant">${I.droite}</button>
       </div>
-      <div class="cal-grille">${(etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(x => `<span class="js">${x}</span>`).join('')}${cases}</div>
+      <div class="cal-grille">${(x => etat.semaine === 'dimanche' ? [x[6], ...x.slice(0, 6)] : x)(etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(x => `<span class="js">${x}</span>`).join('')}${cases}</div>
       <div class="cal-leg"><span><i class="f"></i>Fête</span><span><i class="f car"></i>En carême</span><span><i class="j"></i>Jeûne</span>${surMoisCourant ? '' : `<button data-act="cal-auj">Aujourd’hui</button>`}</div>
     </div>
     ${fiche}
@@ -1143,6 +1143,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <p class="rg-h">Liturgie</p>
     <div class="rg-g">
       ${bloc('cal', 'Calendrier', choix('cal', [['revise', 'Révisé'], ['julien', 'Julien']], etat.calendrier))}
+      ${bloc('cal', 'Début de semaine', choix('semaine', [['lundi', 'Lundi'], ['dimanche', 'Dimanche']], etat.semaine))}
       ${bloc('livre', 'Usage des lectures', choix('usage', [['grec', 'Grec'], ['slave', 'Slave']], etat.usage))}
     </div>
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
@@ -1837,6 +1838,7 @@ function action(a, el) {
   /* Paramètres */
   if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); return; }
   if (a.startsWith('usage-')) { etat.usage = a.slice(6); ecrire('usage', etat.usage); $('#bulle')?.remove(); return rendre(); }
+  if (a === 'semaine-lundi' || a === 'semaine-dimanche') { etat.semaine = a.slice(8); ecrire('semaine', etat.semaine); return rendre(); }
   if (a.startsWith('cal-')) { etat.calendrier = a.slice(4); ecrire('calendrier', etat.calendrier); return rendre(); }
   if (a.startsWith('theme-')) { window.dxTheme(a.slice(6)); return rendre(); }
   if (a.startsWith('langue-')) { etat.langue = a.slice(7); ecrire('langue', etat.langue); appliquerLangue(); return rendre(); }
