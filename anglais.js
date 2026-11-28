@@ -254,6 +254,11 @@ window.EN = { t: {
   'Hier': 'Yesterday',
   'Il y a 3 jours': '3 days ago',
   'La semaine dernière': 'Last week',
+  'Chercher un livre': 'Find a book',
+  'Aucun livre ne correspond.': 'No matching book.',
+  'La Bible': 'The Bible',
+  'Nouveau': 'New',
+  'livres': 'books',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

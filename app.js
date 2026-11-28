@@ -1780,16 +1780,20 @@ function majReglagesBible() {
 /* Choisir un livre : liste classique, le livre touché déplie ses chapitres ; lectures récentes en bas */
 const RECENTES = [['Jean 1', 'jean', 1, 'En cours · verset 2'], ['Psaume 50', 'psautier', 50, 'Hier'], ['Matthieu 5', 'matthieu', 5, 'Il y a 3 jours'], ['Luc 2', 'luc', 2, 'La semaine dernière']];
 function feuilleLivres(deplier) {
-  let test = lire('testament', 'tout');
+  let test = lire('testament', 'tout'), q = '';
+  const abrev = n => { const m = n.match(/^(\d)\s+(.*)$/), b = (m ? m[2] : n).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return (m ? m[1] : '') + b[0].toUpperCase() + b[1]; };
+  const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const livre = l => `<div class="fl-livre${l[2] === 'jean' ? ' actuel' : ''}${l[2] === deplier ? ' ouvert' : ''}" data-l="${l[2]}">
-      <button class="fl-nom" data-fl="${l[2]}" aria-expanded="${l[2] === deplier}"><span>${esc(l[0])}</span><small>${l[1]}</small></button>
+      <button class="fl-nom" data-fl="${l[2]}" aria-expanded="${l[2] === deplier}"><span class="fl-ab">${abrev(l[0])}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]}</small><span class="fl-fl">${sv('<path d="M8 10l4 4 4-4"/>', 16)}</span></button>
       <div class="fl-ch"><div class="fl-grille">${Array.from({ length: l[1] }, (_, i) => `<button data-act="livre-chap" data-livre="${l[2]}" data-chap="${i + 1}"${l[2] === 'jean' && i === 0 ? ' class="en-cours"' : ''}>${i + 1}</button>`).join('')}</div></div>
     </div>`;
-  const liste = () => LIVRES.filter(g => test === 'tout' || (test === 'nt') === g.nt).map(g => `<p class="fl-groupe">${esc(g.t)}</p>${g.l.map(livre).join('')}`).join('');
-  feuille(`<div class="fl-tete"><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button><h2>Livres</h2><span class="fl-vide"></span></div>
-    <div class="seg fl-seg" style="margin:0 16px 6px;border:0">${[['tout', 'Toute la Bible'], ['at', 'Ancien T.'], ['nt', 'Nouveau T.']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === test}">${t}</button>`).join('')}</div>
-    <div class="fl-liste">${liste()}</div>
-    <div class="fl-recentes"><p>Récentes</p><div class="fl-rec">${RECENTES.map(([t, l, c, s]) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"><b>${t}</b><span>${s}</span></button>`).join('')}</div></div>`,
+  const liste = () => { const h = LIVRES.filter(g => test === 'tout' || (test === 'nt') === g.nt).map(g => { const l = g.l.filter(x => !q || simple(x[0]).includes(q)); return l.length ? `<p class="fl-groupe">${esc(g.t)}<span>${l.length}</span></p><div class="fl-carte">${l.map(livre).join('')}</div>` : ''; }).join('');
+    return h || `<p class="fl-aucun">Aucun livre ne correspond.</p>`; };
+  feuille(`${teteFeuille('La Bible', 'Les', 'livres')}
+    <div class="fl-rec">${RECENTES.map(([t, l, c, s], i) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"${i ? '' : ' class="prem"'}><small>${i ? s : 'Reprendre'}</small><b>${t}</b>${i ? '' : `<span>${s}</span>`}</button>`).join('')}</div>
+    <label class="fl-cherche">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input type="search" placeholder="Chercher un livre" aria-label="Chercher un livre" autocomplete="off"></label>
+    <div class="seg fl-seg" style="margin:0 0 4px;border:0">${[['tout', 'Toute la Bible'], ['at', 'Ancien'], ['nt', 'Nouveau']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === test}">${t}</button>`).join('')}</div>
+    <div class="fl-liste">${liste()}</div>`,
     f => {
       f.classList.add('feuille-livres');
       const zl = $('.fl-liste', f);
@@ -1802,9 +1806,10 @@ function feuilleLivres(deplier) {
         if (ouvre) setTimeout(() => { const r = bloc.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (r.bottom > fr.bottom - 120) f.scrollBy({ top: r.bottom - fr.bottom + 140, behavior: doux ? 'smooth' : 'auto' }); }, doux ? 310 : 0);
       };
       zl.addEventListener('click', e => { const b = e.target.closest('[data-fl]'); if (b) ouvrir(b.parentElement); });
+      $('.fl-cherche input', f).addEventListener('input', e => { q = simple(e.target.value.trim()); zl.innerHTML = liste(); });
       $$('.fl-seg button', f).forEach(b => b.onclick = () => { test = b.dataset.t; ecrire('testament', test); $$('.fl-seg button', f).forEach(x => x.setAttribute('aria-pressed', x === b)); zl.innerHTML = liste(); });
       const cible = $(`.fl-livre[data-l="${deplier || 'jean'}"]`, f);
-      if (cible) f.scrollTop = Math.max(0, cible.offsetTop - 130);
+      if (cible && deplier) requestAnimationFrame(() => { f.scrollTop = Math.max(0, cible.getBoundingClientRect().top - f.getBoundingClientRect().top + f.scrollTop - 140); });
     });
 }
 function feuilleCommentaires(k) {
