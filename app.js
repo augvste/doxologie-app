@@ -809,6 +809,11 @@ function jeune(d) {
   if (iso === '2027-01-05') return true;
   return d.getDay() === 3 || d.getDay() === 5;
 }
+/* calendrier : le contenu qui change (grille, fiche, listes) apparaît en fondu */
+function fonduCal() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $$('#defile .cal-grille, #defile .cal-mois, #defile .cal-fiche, #defile .cal-liste, #defile .cal-cars').forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }));
+}
 PAGES.calendrier = { onglet: 'calendrier', rendre() {
   const [a, m] = etat.mois, prem = new Date(a, m, 1), nb = new Date(a, m + 1, 0).getDate();
   const dec = (prem.getDay() + 6) % 7;
@@ -821,7 +826,10 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
   }
   const moisCle = a + '-' + String(m + 1).padStart(2, '0');
   const fetesMois = Object.entries(FETES).filter(([k]) => k.startsWith(moisCle));
-  const careme = [['Carême de la Nativité', 'du 15 novembre au 24 décembre', '2026-11-15', '2026-12-24'], ['Grand Carême', 'du 15 mars 2027 au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'du 31 mai au 28 juin 2027', '2027-05-31', '2027-06-28'], ['Jeûne de la Dormition', 'du 1ᵉʳ au 14 août 2027', '2027-08-01', '2027-08-14']];
+  /* carêmes selon le calendrier choisi (dates civiles ; Pâques 2027 le 2 mai pour les deux calendriers) */
+  const careme = etat.calendrier === 'julien'
+    ? [['Carême de la Nativité', 'du 28 novembre 2026 au 6 janvier 2027', '2026-11-28', '2027-01-06'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'du 28 juin au 11 juillet 2027', '2027-06-28', '2027-07-11'], ['Jeûne de la Dormition', 'du 14 au 27 août 2027', '2027-08-14', '2027-08-27']]
+    : [['Carême de la Nativité', 'du 15 novembre au 24 décembre 2026', '2026-11-15', '2026-12-24'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'le 28 juin 2027 (un seul jour cette année)', '2027-06-28', '2027-06-28'], ['Jeûne de la Dormition', 'du 1ᵉʳ au 14 août 2027', '2027-08-01', '2027-08-14']];
   const jours = (x, y) => Math.round((dateDe(y) - dateDe(x)) / 864e5);
   const surMoisCourant = a === +AUJ.slice(0, 4) && m === +AUJ.slice(5, 7) - 1;
   /* fiche du jour choisi */
@@ -835,8 +843,8 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
       ${s ? `<button class="cal-saint" data-act="ouvrir-jour-${choisi}">${medaillon(s)}<span><small>Saint du jour</small>${esc(nomCourt(s.nom))}</span><span class="cal-go">Ouvrir ${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`
         : `<p class="cal-note">Saints et lectures de ce jour : disponibles dans l’app iPhone.</p>`}
     </div>`;
-  return `<div class="cal" style="padding-top:110px">
-    <h2 class="titre2 pad"><span class="l1">Le</span><span class="l2">calendrier</span></h2>
+  return `<div class="cal" style="padding-top:116px">
+    <h1 class="h1 pad cal-titre" style="font-size:44px;font-weight:600">Calendrier</h1>
     <div class="cal-carte">
       <div class="cal-tete">
         <button class="cal-nav" data-act="mois-1" aria-label="Mois précédent">${I.gauche}</button>
@@ -849,9 +857,9 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
     ${fiche}
     ${fetesMois.length ? `<p class="rg-h cal-h">Grandes fêtes du mois</p><div class="cal-liste">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}"><span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span><span class="cal-nom">${esc(n)}</span></button>`).join('')}</div>` : ''}
     <p class="rg-h cal-h">Carêmes</p>
-    <div class="cal-liste">${careme.filter(c => c[3] >= AUJ).map(c => { const enCours = c[2] <= AUJ, tot = jours(c[2], c[3]) + 1, fait = enCours ? jours(c[2], AUJ) + 1 : 0;
-      return `<div class="cal-car${enCours ? ' en-cours' : ''}"><div class="cal-car-l"><span class="cal-nom">${c[0]}</span>${enCours ? `<span class="cal-badge">En cours</span>` : `<span class="cal-dans">dans ${jours(AUJ, c[2])} j</span>`}</div><small>${c[1]}</small>${enCours ? `<div class="cal-barre"><i style="width:${Math.round(fait / tot * 100)}%"></i></div><small class="cal-reste">Jour ${fait} sur ${tot} · encore ${tot - fait} jours</small>` : ''}</div>`; }).join('')}</div>
-    <p class="pad cal-note" style="margin-top:14px">Règles de jeûne indicatives : demandez conseil à votre père spirituel.</p>
+    <div class="cal-cars">${careme.filter(c => c[3] >= AUJ).map(c => { const enCours = c[2] <= AUJ, tot = jours(c[2], c[3]) + 1, fait = enCours ? jours(c[2], AUJ) + 1 : 0;
+      return `<div class="cal-car${enCours ? ' en-cours' : ''}"><div class="cal-car-l"><span class="cal-nom">${c[0]}</span>${enCours ? `<span class="cal-badge">En cours</span>` : `<span class="cal-badge cal-avenir">À venir</span>`}</div><small>${c[1]}</small>${enCours ? `<div class="cal-barre"><i style="width:${Math.round(fait / tot * 100)}%"></i></div><small class="cal-reste">Jour ${fait} sur ${tot} · encore ${tot - fait} jour${tot - fait > 1 ? 's' : ''}</small>` : `<small class="cal-reste">Dans ${jours(AUJ, c[2])} jour${jours(AUJ, c[2]) > 1 ? 's' : ''} · ${tot} jour${tot > 1 ? 's' : ''} de jeûne</small>`}</div>`; }).join('')}</div>
+    <p class="pad cal-note" style="margin-top:14px">Règles de jeûne indicatives : demandez conseil à votre autorité spirituelle.</p>
   </div>`;
 } };
 
@@ -1010,7 +1018,7 @@ PAGES.carte = { onglet: 'carte', plein: true, rendre(mode) {
   mode = MODES[mode] ? mode : 'paroisses';
   const filtres = { paroisses: ['Juridiction', 'Langue', 'Calendrier'], saints: ['Siècle', 'Catégorie'], reliques: ['Nature', 'Région'] }[mode];
   return `<div class="carte-fond" id="carte"></div>
-  <div style="position:absolute;left:0;right:0;top:118px;z-index:15">${segCarte(mode, true)}
+  <div class="carte-barre" style="position:absolute;left:0;right:0;z-index:15">${segCarte(mode, true)}
     <div class="carrousel" style="margin-top:12px;padding-bottom:6px"><button class="filtre" style="min-width:0;width:46px;padding:0;justify-content:center;border:0;box-shadow:var(--ombre)" data-act="carte-cherche" aria-label="Rechercher">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 20)}</button>${filtres.map(f => `<button class="filtre" style="border:0;box-shadow:var(--ombre)" data-act="${f === 'Juridiction' ? 'juridiction' : 'filtre-liste'}">${f === 'Juridiction' && etat.filtreJur ? esc(etat.filtreJur) : f}${I.bas}</button>`).join('')}</div></div>
   <button class="carte-ctrl" style="bottom:calc(var(--bas) + 236px)" data-go="liste-${mode}" aria-label="Liste">${I.liste}</button>
   <button class="carte-ctrl" style="bottom:calc(var(--bas) + 174px)" data-act="ma-position" aria-label="Ma position">${I.position}</button>
@@ -1018,10 +1026,10 @@ PAGES.carte = { onglet: 'carte', plein: true, rendre(mode) {
   <div id="fiche-epingle"></div>`;
 }, apres(mode) { dessinerCarte(MODES[mode] ? mode : 'paroisses'); } };
 
-/* icônes des épingles, style épuré : croix orthodoxe (paroisses), saint auréolé, lampade (reliques) */
-const icoEglise = () => `<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M0-8.2v16.4M-2.4-5.4h4.8M-4.9-1.6h9.8M-3.2 4.9l6.4-2.4"/></g>`;
-const icoSaint = `<g fill="#fff"><circle cy="-2.6" r="4.6" fill="none" stroke="#fff" stroke-width="1.3"/><circle cy="-2.6" r="2.3"/><path d="M-5.2 8c.3-2.9 2.4-4.4 5.2-4.4s4.9 1.5 5.2 4.4z"/></g>`;
-const icoRelique = () => `<g fill="#fff"><path d="M0-9.2c2.7 2.8 2.9 5.2.9 6.6-.3.2-.6.3-.9.3s-.6-.1-.9-.3c-2-1.4-1.8-3.8.9-6.6z"/><path d="M-5.4-.8h10.8c0 4-2.4 6.8-5.4 6.8S-5.4 3.2-5.4-.8z"/><path d="M-2.4 7.6h4.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>`;
+/* icônes des épingles, style iOS : glyphes pleins et arrondis (croix orthodoxe, saint auréolé, flamme de lampade) */
+const icoEglise = () => `<g fill="#fff"><rect x="-1.15" y="-8.4" width="2.3" height="16.8" rx="1.15"/><rect x="-2.9" y="-6.1" width="5.8" height="2.1" rx="1.05"/><rect x="-5.2" y="-2.6" width="10.4" height="2.3" rx="1.15"/><rect x="-3.7" y="3.4" width="7.4" height="2.1" rx="1.05" transform="rotate(-20 0 4.45)"/></g>`;
+const icoSaint = `<g fill="#fff"><path d="M0-9.4a4.9 4.9 0 0 1 4.9 4.9H3.3a3.3 3.3 0 0 0-6.6 0H-4.9A4.9 4.9 0 0 1 0-9.4z" opacity=".85"/><circle cy="-3.3" r="2.6"/><path d="M-5.4 7.8c0-3.4 2.4-5.6 5.4-5.6s5.4 2.2 5.4 5.6c0 .6-.4.9-.9.9H-4.5c-.5 0-.9-.3-.9-.9z"/></g>`;
+const icoRelique = () => `<g fill="#fff"><path d="M.4-9.2c.3 2.3 1.8 3.4 3.1 5 1.2 1.5 1.9 3.1 1.9 4.9C5.4 3.9 3 6.6 0 6.6S-5.4 3.9-5.4.7c0-2 1-3.8 2.5-5-.1 1.4.4 2.6 1.4 3.2-.3-3 .4-6.2 1.9-8.1z"/></g>`;
 function dessinerCarte(mode) {
   const el = $('#carte'); if (!el) return;
   const sombre = document.documentElement.dataset.dx === 'sombre';
@@ -1029,7 +1037,7 @@ function dessinerCarte(mode) {
   document.body.classList.toggle('carte-sat', sat);
   const terre = sat ? '#55663f' : sombre ? '#2a2f2a' : '#eef1e6', voisins = sat ? '#48573a' : sombre ? '#252825' : '#e7e9df', bord = sat ? 'rgba(255,255,255,.45)' : sombre ? '#55595a' : '#c9b6c9';
   let pins = '', nPin = 0;
-  const pin = (lat, lon, coul, icone, data) => { const [x, y] = proj(lat, lon); nPin++; return `<g class="epingle" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${data}><g class="ep-in" style="animation-delay:${Math.min(600, (nPin * 9) % 620)}ms"><circle r="13.5" fill="#fff" opacity=".95"/><circle r="11.5" fill="${coul}"/>${icone}</g></g>`; };
+  const pin = (lat, lon, coul, icone, data) => { const [x, y] = proj(lat, lon); nPin++; return `<g class="epingle" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${data}><g class="ep-in" style="animation-delay:${Math.min(600, (nPin * 9) % 620)}ms"><circle r="13" fill="#fff"/><circle r="11.6" fill="${coul}"/><circle r="11.6" fill="url(#ep-lum)"/>${icone}</g></g>`; };
   if (mode === 'paroisses') {
     let k = 0;
     D.VILLES.forEach(([la, lo, nb]) => { for (let i = 0; i < nb; i++) { k++; const j = D.JURIDICTIONS[(k * 7 + i * 3) % D.JURIDICTIONS.length]; if (etat.filtreJur && j[0] !== etat.filtreJur) continue; const dx = ((k * 37) % 11 - 5) * .06, dy = ((k * 53) % 9 - 4) * .05; pins += pin(la + dy, lo + dx, j[1], icoEglise(j[1]), `data-act="epingle-anon-${encodeURIComponent(j[0])}"`); } });
@@ -1042,6 +1050,7 @@ function dessinerCarte(mode) {
   const [ux, uy] = proj(48.86, 2.33);
   const etiquettes = [['BELGIQUE', 50.6, 4.4], ['LUXEMBOURG', 49.75, 6.1], ['SUISSE', 46.8, 7.6], ['ITALIE', 45.2, 8.6], ['ESPAGNE', 42.0, -3.0], ['ANDORRE', 42.5, 1.5], ['ROYAUME-UNI', 51.3, -1.5], ['ALLEMAGNE', 50.3, 8.0], ['Manche', 50.0, -2.2], ['Golfe de Gascogne', 45.3, -3.8], ['Méditerranée', 42.6, 5.6]];
   el.innerHTML = `<svg id="svg-carte" viewBox="${etat.carte || '40 -420 1060 2200'}" preserveAspectRatio="xMidYMid slice">
+    <defs><radialGradient id="ep-lum" cx="50%" cy="18%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
     ${sat ? `<defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .18  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter></defs>` : ''}
     <rect x="-2000" y="-2000" width="6000" height="6000" fill="${sat ? '#14324a' : sombre ? '#1b2a36' : '#cfe6f3'}"/>
     <path d="${F.voisins}" fill="${voisins}" stroke="${bord}" stroke-width="1"${sat ? ' filter="url(#grain)"' : ''}/>
@@ -1548,10 +1557,10 @@ function action(a, el) {
     else { const d = dateDe(etat.jour); d.setDate(d.getDate() + (a === 'jour+1' ? 1 : -1)); const iso = isoDe(d); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; }
     return changerJourHeros(a === 'jour-1' ? -1 : 1);
   }
-  if (a.startsWith('jourcal-')) { const iso = a.slice(8); etat.jourChoisi = iso; const [y, mo] = iso.split('-').map(Number); etat.mois = [y, mo - 1]; return rendre(); }
+  if (a.startsWith('jourcal-')) { const iso = a.slice(8); etat.jourChoisi = iso; const [y, mo] = iso.split('-').map(Number); etat.mois = [y, mo - 1]; rendre(); return fonduCal(); }
   if (a.startsWith('ouvrir-jour-')) { etat.jour = a.slice(12); return aller('aujourdhui'); }
-  if (a === 'cal-auj') { etat.jourChoisi = AUJ; etat.mois = [+AUJ.slice(0, 4), +AUJ.slice(5, 7) - 1]; return rendre(); }
-  if (a.startsWith('mois')) { let [y, m] = etat.mois; m += a === 'mois+1' ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; return rendre(); }
+  if (a === 'cal-auj') { etat.jourChoisi = AUJ; etat.mois = [+AUJ.slice(0, 4), +AUJ.slice(5, 7) - 1]; rendre(); return fonduCal(); }
+  if (a.startsWith('mois')) { let [y, m] = etat.mois; m += a === 'mois+1' ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; rendre(); return fonduCal(); }
   if (a.startsWith('gmois-')) { etat.moisGaules = +a.slice(6); return rendre(); }
   if (a.startsWith('ong-')) { etat.ongletSaints = a.slice(4); return rendre(); }
   if (a.startsWith('fav-')) { const id = a.slice(4), i = etat.favoris.indexOf(id); if (i < 0) etat.favoris.push(id); else etat.favoris.splice(i, 1); ecrire('favoris', etat.favoris); dire(i < 0 ? 'Ajouté à vos favoris' : 'Retiré de vos favoris'); return rendre(); }

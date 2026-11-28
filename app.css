@@ -1745,3 +1745,17 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .heros2 .cta.cta-vie svg{width:18px;height:18px;opacity:1;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
 .heros2 .cta.cta-vie:hover svg{transform:translateX(3px)}
 .radio-mini .rm-ouvrir{width:auto;height:100%;flex:1;min-width:0;justify-content:flex-start;border-radius:14px;background:none;color:inherit}
+
+/* Carte : barre des catégories juste sous l'en-tête */
+.carte-barre{top:118px}
+@media (max-width:620px){.carte-barre{top:calc(env(safe-area-inset-top,0px) + 64px)}}
+/* Carte : épingles façon iOS (liseré blanc fin, reflet doux, ombre légère) */
+/* Calendrier : titre comme la page Prières, carêmes en blocs séparés, étiquettes */
+.cal .cal-titre{margin:0 0 22px}
+.cal-cars{display:grid;gap:10px;margin:0 14px}
+.cal-cars .cal-car{border-radius:24px;background:var(--carte);box-shadow:0 1px 0 var(--trait),0 12px 34px -22px rgba(0,0,0,.3);padding:16px 18px}
+.cal-cars .cal-car+.cal-car{border-top:0}
+.cal-badge,:root .cal-badge{background:#141414;color:#fff}
+:root[data-dx="sombre"] .cal-badge,:root[data-dx="profond"] .cal-badge{background:#fff;color:#141414}
+.cal-badge.cal-avenir,:root[data-dx="sombre"] .cal-badge.cal-avenir,:root[data-dx="profond"] .cal-badge.cal-avenir{background:var(--gris);color:var(--titre)}
+.cal-fiche{animation:none}
