@@ -1990,3 +1990,10 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .cal-leg i.j,:root[data-dx="sombre"] .cal-j .pts i.j,:root[data-dx="sombre"] .cal-p.cal-p-j i,:root[data-dx="sombre"] .jour .pts i:not(.f),
 :root[data-dx="profond"] .cal-leg i.j,:root[data-dx="profond"] .cal-j .pts i.j,:root[data-dx="profond"] .cal-p.cal-p-j i,:root[data-dx="profond"] .jour .pts i:not(.f){background:#fff}
 .cal-j.sel .pts i.j{background:#000}
+
+/* Paramètres : ligne avec menu de sélection (valeur à droite, flèches haut/bas) */
+.rg-sel{cursor:pointer}
+.rg-sel .rg-v{position:relative;display:flex;align-items:center;gap:4px;color:var(--doux)}
+.rg-sel select{-webkit-appearance:none;appearance:none;border:0;background:none;font:inherit;font-size:16px;color:var(--doux);text-align:right;padding:0 2px 0 0;cursor:pointer;outline:none}
+.rg-sel select:focus-visible{outline:2px solid var(--titre);outline-offset:2px;border-radius:6px}
+.rg-sel .rg-v svg{flex:none;opacity:.7;pointer-events:none}

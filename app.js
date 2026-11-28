@@ -952,6 +952,10 @@ const FETES_TXT = {
   '2026-09-08': 'Naissance de la Vierge Marie, fille de Joachim et Anne, restés longtemps sans enfant. C’est la première grande fête de l’année liturgique, qui commence le 1ᵉʳ septembre : l’aube du salut.',
   '2026-09-14': 'L’Église rappelle la découverte de la Croix du Christ à Jérusalem par sainte Hélène, au IVᵉ siècle, et son élévation devant le peuple. La Croix, instrument de mort, devient signe de victoire. C’est un jour de jeûne.',
 };
+document.addEventListener('change', e => {
+  const s = e.target.closest('select[data-sel="semaine"]'); if (!s) return;
+  etat.semaine = s.value === 'dimanche' ? 'dimanche' : 'lundi'; ecrire('semaine', etat.semaine);
+});
 /* déroulants (<details>) : ouverture et fermeture en douceur.
    On anime un conteneur ordinaire (.dt-corps, toujours en overflow:hidden) plutôt que le <details> lui-même :
    aucune mise en page ne change à la fin, donc pas de saut (notamment sur Safari). */
@@ -1140,10 +1144,10 @@ PAGES.parametres = { haut: 'fermer', rendre() {
       ? `<button class="rg-l rg-profil" data-act="compte">${avatarCompte()}<span class="rg-t">${esc(etat.compte.prenom)}<small>${etat.compte.patron ? 'Saint patron · ' + esc(etat.compte.patron) : esc(etat.compte.email || 'Compte Doxologie')}</small></span>${ch}</button>`
       : `<button class="rg-l rg-profil rg-creer" data-act="compte"><span class="rg-av">${sv('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/>', 24)}</span><span class="rg-t">Créer un compte<small>Retrouvez notes et réglages sur tous vos appareils</small></span>${ch}</button>`}</div>
 
-    <p class="rg-h">Liturgie</p>
+    <p class="rg-h">Préférences</p>
     <div class="rg-g">
       ${bloc('cal', 'Calendrier', choix('cal', [['revise', 'Révisé'], ['julien', 'Julien']], etat.calendrier))}
-      ${bloc('cal', 'Début de semaine', choix('semaine', [['lundi', 'Lundi'], ['dimanche', 'Dimanche']], etat.semaine))}
+      <label class="rg-l rg-sel">${ic(ICO.cal)}<span class="rg-t">Début de semaine</span><span class="rg-v"><select data-sel="semaine" aria-label="Premier jour de la semaine">${[['lundi', 'Lundi'], ['dimanche', 'Dimanche']].map(([v, l]) => `<option value="${v}"${etat.semaine === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>
       ${bloc('livre', 'Usage des lectures', choix('usage', [['grec', 'Grec'], ['slave', 'Slave']], etat.usage))}
     </div>
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
@@ -1838,7 +1842,6 @@ function action(a, el) {
   /* Paramètres */
   if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); return; }
   if (a.startsWith('usage-')) { etat.usage = a.slice(6); ecrire('usage', etat.usage); $('#bulle')?.remove(); return rendre(); }
-  if (a === 'semaine-lundi' || a === 'semaine-dimanche') { etat.semaine = a.slice(8); ecrire('semaine', etat.semaine); return rendre(); }
   if (a.startsWith('cal-')) { etat.calendrier = a.slice(4); ecrire('calendrier', etat.calendrier); return rendre(); }
   if (a.startsWith('theme-')) { window.dxTheme(a.slice(6)); return rendre(); }
   if (a.startsWith('langue-')) { etat.langue = a.slice(7); ecrire('langue', etat.langue); appliquerLangue(); return rendre(); }

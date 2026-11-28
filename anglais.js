@@ -163,6 +163,7 @@ window.EN = { t: {
   'Début de semaine': 'Week starts on',
   'Lundi': 'Monday',
   'Dimanche': 'Sunday',
+  'Préférences': 'Preferences',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
