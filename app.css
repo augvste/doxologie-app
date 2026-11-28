@@ -2438,3 +2438,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bib-barre:not(.fixe) .bib-outils button{width:34px}
 .bib-barre:not(.fixe) .bib-ref-btn button:first-child{padding:0 11px 0 15px}
 .bib-barre:not(.fixe) .bib-ref-btn button:last-child{padding:0 11px 0 11px}
+
+/* Bible : flèches chapitre précédent / suivant toujours au-dessus de la barre d'onglets (qui remonte sur iPhone) */
+.bib-fl{bottom:calc(var(--bas) + 88px)}
