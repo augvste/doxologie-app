@@ -906,8 +906,8 @@ PAGES.bible = { onglet: 'bible', rendre() {
        ${nc ? `<button class="btn-gris bib-com" data-act="commentaires"><span class="bib-com-av"><img src="v/m-cyrille.jpg" alt=""><img src="v/m-chrysostome.jpg" alt=""></span>Commentaires <span class="bib-com-n">${nc}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`
            : `<span class="bib-com bib-com-vide">Pas de commentaire</span>`}`;
   const icCom = k => `<button class="v-com" data-act="com-${k}" aria-label="Commentaires des Pères sur le verset ${k + 1}">${sv('<path d="M4.5 5h15v10.5H10.5L6.5 19v-3.5h-2z"/><path d="M8.5 9h7M8.5 12h4.5"/>', 16)}</button>`;
-  /* sections du chapitre (titres en mode paragraphe) */
-  const SECTIONS = { 0: 'La Parole faite chair', 5: '', 8: '', 13: '' };
+  /* mode « en continu » : tout le chapitre d'un seul tenant, sans retour à la ligne entre les versets */
+  const SECTIONS = { 0: 'La Parole faite chair' };
   const vs = B.fr.map((t, k) => {
     const cle = 'Jean 1, ' + (k + 1), c = etat.surl[cle];
     const texte = etat.latinSeul ? L2[k] : etat.langue1 === 'en' ? B.en[k] : t;
@@ -1217,7 +1217,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
 
     <p class="rg-h">Bible</p>
-    <div class="rg-g"><button class="rg-l" data-act="reglages-bible">${ic(I_ROUAGE)}<span class="rg-t">Réglages de la Bible<small>${etat.bibAff === 'para' ? 'En paragraphe' : 'Verset par verset'} · ${LANGUES1[etat.langue1] || 'Français'}${etat.bilingue ? ' et ' + LANGUES2[etat.langue2].toLowerCase() : ''}${etat.continue ? ' · lecture continue' : ''}</small></span>${ch}</button></div>
+    <div class="rg-g"><button class="rg-l" data-act="reglages-bible">${ic(I_ROUAGE)}<span class="rg-t">Réglages de la Bible<small>${etat.bibAff === 'para' ? 'En continu' : 'Verset par verset'} · ${LANGUES1[etat.langue1] || 'Français'}${etat.bilingue ? ' et ' + LANGUES2[etat.langue2].toLowerCase() : ''}${etat.continue ? ' · lecture continue' : ''}</small></span>${ch}</button></div>
     <p class="rg-note">Aussi accessibles par la roulette, en haut de la Bible.</p>
 
     <p class="rg-h">Apparence</p>
@@ -1827,7 +1827,7 @@ function feuilleReglagesBible(seul) {
     <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
     <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">${APERCU[etat.langue1] || APERCU.fr}</p>
-    ${tit('Affichage')}${seg('aff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
+    ${tit('Affichage')}${seg('aff', [['versets', 'Verset par verset'], ['para', 'En continu']], etat.bibAff)}
     ${tit('Fond de lecture')}
     <div class="fb-choix">${[['auto', 'Comme l’app'], ['blanc', 'Blanc'], ['creme', 'Crème'], ['sombre', 'Sombre'], ['noir', 'Noir']].map(([k, t]) => `<button data-fb="${k}" aria-pressed="${etat.fondBible === k}"><span class="fb-${k}">Aa</span><small>${t}</small></button>`).join('')}</div>
     ${tit('Langue du texte')}
@@ -1837,7 +1837,7 @@ function feuilleReglagesBible(seul) {
     <p class="rg-note" style="margin:10px 6px 0">${etat.bilingue ? (etat.latinSeul ? `Le ${LANGUES2[etat.langue2].toLowerCase()} seul ; la traduction s’affiche en touchant un verset.` : `Le ${LANGUES2[etat.langue2].toLowerCase()} s’affiche sous chaque verset.`) : 'Affichez le grec, le slavon ou le latin à côté de la traduction.'}</p>
     ${tit('Lecture')}
     <div class="param-carte" style="margin:0;background:var(--gris);border:0"><div class="param-ligne" style="padding:14px 18px"><span><b>Lecture continue</b><span class="s" style="font-size:14px">Enchaîner tout le livre sans s’arrêter</span></span><button class="inter" role="switch" aria-checked="${etat.continue}" data-bascule="continue" aria-label="Lecture continue"></button></div></div>
-    <p class="rg-note" style="margin:14px 6px 0">En paragraphe, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>`;
+    <p class="rg-note" style="margin:14px 6px 0">En continu, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>`;
   if (seul) return html;
   feuille(html, f => {
       const r = $('#taille', f), ap = $('#apercu', f);
