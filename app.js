@@ -15,7 +15,7 @@ const etat = {
   compte: lire('compte', null),
   fondCarte: lire('fondCarte', 'plan'),
   jour: AUJ, menu: false, pile: [],
-  theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
+  theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), bibAff: lire('bibAff', 'versets'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
   police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), continue: lire('continue', false),
   surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
@@ -39,6 +39,8 @@ const I = {
   drapeau: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 18),
   signet: sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 22), crayon: sv('<path d="M4 20l1-4 11-11 3 3-11 11z"/><path d="M14 6l3 3"/>', 22),
   copier: sv('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>', 22),
+  note: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.2 10.6V7.4L13.6 3.8H6.1A1.6 1.6 0 004.5 5.4v13.2a1.6 1.6 0 001.6 1.6h6.6"/><path d="M13.6 3.8v3.6h3.6"/><path d="M7.6 8.4h3.4M7.6 11.6h6.4M7.6 14.8h5"/><path d="M19.6 12.6l1.3 1.3-6 6-2.3.6.6-2.3z"/><path d="M18.3 13.9l1.3 1.3"/></svg>',
+  notePlein: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.1 3.2h7.2v3.1c0 .9.7 1.6 1.6 1.6h3v3.3l-5.8 5.8-.9 3.6H6.1a2.2 2.2 0 01-2.2-2.2V5.4c0-1.2 1-2.2 2.2-2.2z"/><path fill="currentColor" d="M14.6 3.4l3.1 3.1h-2.6a.5.5 0 01-.5-.5z"/><path stroke="var(--carte)" stroke-width="1.6" stroke-linecap="round" fill="none" d="M7.4 8.6h3.6M7.4 11.8h6.2M7.4 15h4.2"/><path fill="currentColor" d="M20 11.9l1.6 1.6c.3.3.3.8 0 1.1l-6.3 6.3-3.1.8.8-3.1 6.3-6.3c.2-.3.6-.3.7-.4z"/></svg>',
   bulle: sv('<path d="M4 12a8 8 0 1114.9 4L20 20l-4.2-1.1A8 8 0 014 12z"/>', 18),
   info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 18),
   langue: sv('<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-2 6-6 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>', 20),
@@ -851,32 +853,37 @@ PAGES.videos = { onglet: 'aujourdhui', haut: 'fermer', sombre: true, rendre() {
 
 /* Bible */
 PAGES.bible = { onglet: 'bible', rendre() {
-  const B = D.JEAN1, sel = etat.verset;
+  const B = D.JEAN1, sel = etat.verset, para = etat.bibAff === 'para';
+  const anim = etat.selAnim; etat.selAnim = false; /* animation d'ouverture seulement quand on vient de choisir un verset */
+  const nc = sel == null ? 0 : nbCom(sel);
   const barre = sel == null
     ? `<button class="ib verre" style="width:40px;height:40px;background:var(--gris)" data-act="retour" aria-label="Retour">${I.flecheG}</button>
        <button class="btn-gris bib-puce" data-go="livres">Jean ${I.bas}</button><button class="btn-gris bib-puce" data-go="chapitres-jean">Ch. 1 ${I.bas}</button>
        <span style="flex:1"></span>
        <button class="ib" style="width:38px;color:#d9b13b" data-act="sauvegardes" aria-label="Versets sauvegardés">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22)}</button>
-       <button class="ib" style="width:38px" data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 21)}</button>
+       <button class="bib-cherche" data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 18)}</button>
        <button class="ib" style="width:38px;font-family:var(--serif);font-size:22px;font-weight:600" data-act="affichage" aria-label="Affichage du texte">Aa</button>`
-    : `<button class="btn-gris" style="height:40px;padding:0 16px 0 4px;background:var(--carte);box-shadow:var(--ombre)" data-act="deselect"><span class="fermer" style="width:32px;height:32px">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>Jean 1, ${sel + 1}</button>
+    : `<button class="btn-gris bib-ref" data-act="deselect"><span class="fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>Jean 1, ${sel + 1}</button>
        <span style="flex:1"></span>
-       <button class="btn-gris" style="height:40px;padding:0 12px 0 4px;background:var(--carte);box-shadow:var(--ombre)" data-act="commentaires"><span style="display:flex"><img src="v/m-cyrille.jpg" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid var(--or-vif)"><img src="v/m-chrysostome.jpg" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid var(--or-vif);margin-left:-10px"></span>Commentaires <span style="color:var(--pale);font-weight:500">${sel === 0 ? 18 : 3 + (sel % 5)}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`;
+       ${nc ? `<button class="btn-gris bib-com" data-act="commentaires"><span class="bib-com-av"><img src="v/m-cyrille.jpg" alt=""><img src="v/m-chrysostome.jpg" alt=""></span>Commentaires <span class="bib-com-n">${nc}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`
+           : `<span class="bib-com bib-com-vide">Pas de commentaire</span>`}`;
+  const icCom = `<span class="v-com" aria-label="Commentaires des Pères">${sv('<path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M9 9.5h6M9 12h4"/>', 13)}</span>`;
   const vs = B.fr.map((t, k) => {
     const cle = 'Jean 1, ' + (k + 1), c = etat.surl[cle];
     const texte = etat.latinSeul ? B.la[k] : t;
-    return `<span class="verset${sel === k ? ' choisi' : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.bilingue && !etat.latinSeul ? `<span class="la">${esc(B.la[k])}</span>` : ''}${etat.notes[cle] ? ` <span style="color:var(--or)">${I.bulle}</span>` : ''}</span>`;
+    return `<span class="verset${sel === k ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${para && nbCom(k) ? icCom : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la">${esc(B.la[k])}</span>` : ''}${etat.notes[cle] ? ` <span class="v-note">${I.notePlein}</span>` : ''}</span>${para ? ' ' : ''}`;
   }).join('');
-  return `<div class="bib-barre${sel == null ? '' : ' fixe'}">${barre}</div>
-  <div class="pad versets bib-texte" style="font-size:${etat.police}px">${vs}</div>
+  const aNote = sel != null && etat.notes['Jean 1, ' + (sel + 1)];
+  return `<div class="bib-barre${sel == null ? '' : ' fixe'}${anim ? ' anim' : ''}">${barre}</div>
+  <div class="pad versets bib-texte${para ? ' bib-para' : ''}" style="font-size:${etat.police}px">${vs}</div>
   <div class="pad bib-fin bib-fin0"><p class="eb">Fin du chapitre 1</p><div class="bib-fin-b"><button data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 17)}Chapitres de Jean</button><button data-go="livres">${sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.3-3.6.9z"/>', 17)}Tous les livres</button></div></div>
   ${sel == null ? `<button data-fixe class="bib-fl" style="left:16px;opacity:.55" data-act="bientot" aria-label="Chapitre précédent">${I.gauche}</button><button data-fixe class="bib-fl" style="right:16px" data-act="chap-suivant" aria-label="Chapitre suivant">${I.droite}</button>`
-  : `<div data-fixe style="position:absolute;left:10px;right:10px;bottom:96px;z-index:26;display:flex;flex-direction:column;gap:10px">
-      <div style="border-radius:24px;background:var(--carte);box-shadow:var(--ombre);padding:16px 18px"><p class="bib-sur" style="margin:0 0 6px">Latin</p><p style="margin:0;font-family:var(--serif);font-size:19px;line-height:1.4;color:var(--titre)"><sup style="color:var(--rouge-fonce);font-family:var(--sans);font-weight:700;font-size:11px;margin-right:5px">${sel + 1}</sup>${esc(B.la[sel])}</p></div>
-      <div style="border-radius:999px;background:var(--carte);box-shadow:var(--ombre);padding:8px 10px;display:flex;align-items:center;gap:8px">
+  : `<div data-fixe class="bib-sel${anim ? ' anim' : ''}">
+      <div class="bib-sel-latin"><p class="bib-sur" style="margin:0 0 6px">Latin</p><p><sup>${sel + 1}</sup>${esc(B.la[sel])}</p></div>
+      <div class="bib-sel-outils">
         ${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" data-act="surl-${c}" aria-label="Surligner en ${c}" aria-pressed="${etat.surl['Jean 1, ' + (sel + 1)] === c}" style="background:${{ jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' }[c]}"></button>`).join('')}
-        <span style="width:1px;height:28px;background:var(--trait);margin:0 2px"></span>
-        <button class="ib" style="flex:1" data-act="signet" aria-label="Ajouter un signet">${I.signet}</button><button class="ib" style="flex:1" data-act="note" aria-label="Ajouter une note">${I.crayon}</button><button class="ib" style="flex:1" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" style="flex:1" data-act="partager" aria-label="Partager">${I.envoyer}</button>
+        <span class="bib-sel-sep"></span>
+        <button class="ib" data-act="signet" aria-label="Ajouter un signet">${I.signet}</button><button class="ib${aNote ? ' a-note' : ''}" data-act="note" aria-label="${aNote ? 'Modifier la note' : 'Ajouter une note'}">${aNote ? I.notePlein : I.note}</button><button class="ib" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" data-act="partager" aria-label="Partager">${I.envoyer}</button>
       </div></div>`}`;
 } };
 
@@ -1158,6 +1165,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
       ${menu('cal', 'Calendrier', 'cal', [['revise', 'Révisé'], ['julien', 'Julien']], etat.calendrier)}
       ${menu('cal', 'Début de semaine', 'semaine', [['lundi', 'Lundi'], ['dimanche', 'Dimanche']], etat.semaine)}
       ${menu('livre', 'Usage des lectures', 'usage', [['grec', 'Grec'], ['slave', 'Slave']], etat.usage)}
+      ${menu('livre', 'Affichage de la Bible', 'bibaff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
     </div>
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
 
@@ -1396,6 +1404,8 @@ function fermerFeuille(anime) {
 }
 /* ---------- compte (démo : rien n'est envoyé, le mot de passe n'est jamais gardé) ---------- */
 /* saints proposés comme patron : d'abord ceux dont on a l'icône (elle devient la photo de profil) */
+/* nombre de commentaires patristiques par verset (démo) */
+const nbCom = k => k === 0 ? 18 : [0, 3, 5, 0, 2, 4, 0, 1, 6, 0, 3, 2, 0, 7][k % 14];
 const SAINTS_PATRONS = () => {
   const l = [];
   Object.values(D.SAINTS).forEach(s => { const n = nomCourt(s.nom).replace(/^(Saint|Sainte|Ste?)\s+/, ''); if (!/ et /.test(n)) l.push([n, s.medaillon || '']); });
@@ -1616,16 +1626,32 @@ function feuilleJeune(j) {
     <p class="jeune-avert">${r.avert}</p>
     <button class="sig-envoyer" data-ferme>Fermer</button>`);
 }
+/* fermeture de la sélection : le panneau redescend, la barre et le surlignage s'effacent, puis la page se remet */
+function fermerVerset() {
+  const p = $('#surcouche .bib-sel'), b = $('#defile .bib-barre.fixe'), v = $('#defile .verset.choisi');
+  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) { etat.verset = null; return rendre(); }
+  if (p.classList.contains('sort')) return;
+  p.classList.add('sort'); b?.classList.add('sort'); v?.classList.add('quitte');
+  setTimeout(() => { etat.verset = null; rendre(); const nb = $('#defile .bib-barre'); nb?.classList.add('revient'); }, 260);
+}
 function feuilleSauvegardes() {
+  feuille(teteFeuille('Surlignages et notes', 'Versets', 'sauvegardés') + `<div class="sv-filtres"></div><div class="sv-liste"></div>`, () => majSauv(false));
+}
+function majSauv(anime = true) {
   const perso = Object.entries(etat.surl).map(([ref, c]) => ({ ref, couleur: c, texte: D.JEAN1.fr[+ref.split(', ')[1] - 1] }));
   const notes = Object.entries(etat.notes).map(([ref, n]) => ({ ref, couleur: 'note', texte: n }));
   const tous = D.SAUVEGARDES.concat(perso, notes);
-  const f = etat.filtreSauv;
+  const f = etat.filtreSauv || 'toutes';
+  const C = { jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' };
+  const compte = k => tous.filter(x => k === 'toutes' || x.couleur === k || (k === 'notes' && x.couleur === 'note')).length;
   const vis = tous.filter(x => f === 'toutes' || x.couleur === f || (f === 'notes' && x.couleur === 'note'));
-  const C = { jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0', note: 'var(--pale)' };
-  feuille(teteFeuille('Surlignages, notes et favoris', 'Versets', 'sauvegardés') +
-    `<div class="carrousel" style="padding:0 0 16px;gap:8px"><button class="puce-filtre" data-act="sauv-toutes" aria-pressed="${f === 'toutes'}">Toutes</button>${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" style="width:40px;height:40px;background:${C[c]}" data-act="sauv-${c}" aria-pressed="${f === c}" aria-label="${c}"></button>`).join('')}<button class="puce-filtre" data-act="sauv-notes" aria-pressed="${f === 'notes'}">${I.bulle}Notes</button><button class="puce-filtre" data-act="sauv-favoris">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 16)}Favoris</button></div>` +
-    (vis.length ? vis.map(x => `<div class="bib-carte bib-sauv" style="--c:${C[x.couleur] || C.jaune}"><b>${esc(x.ref)}</b><p>${esc(x.texte)}</p></div>`).join('') : `<p style="color:var(--doux)">Rien ici pour l’instant.</p>`));
+  const zf = $('#fe .sv-filtres'), zl = $('#fe .sv-liste'); if (!zf || !zl) return;
+  zf.innerHTML = `<button class="sv-f" data-act="sauv-toutes" aria-pressed="${f === 'toutes'}">Tout <i>${compte('toutes')}</i></button>${Object.keys(C).map(c => `<button class="sv-f sv-c" data-act="sauv-${c}" aria-pressed="${f === c}" aria-label="${c}"><span style="background:${C[c]}"></span><i>${compte(c)}</i></button>`).join('')}<button class="sv-f" data-act="sauv-notes" aria-pressed="${f === 'notes'}">${I.note}Notes <i>${compte('notes')}</i></button>`;
+  zl.innerHTML = vis.length ? `<div class="sv-g">${vis.map(x => {
+    const k = x.ref.startsWith('Jean 1, ') ? +x.ref.slice(8) - 1 : null;
+    return `<button class="sv-l" ${k != null ? `data-act="aller-verset-${k}"` : 'data-act="bientot"'}><span class="sv-pt"${x.couleur === 'note' ? '' : ` style="background:${C[x.couleur] || C.jaune}"`}>${x.couleur === 'note' ? I.notePlein : ''}</span><span class="sv-tx"><b>${esc(x.ref)}</b><span>${esc(x.texte)}</span></span>${sv('<path d="M9 6l6 6-6 6"/>', 15)}</button>`; }).join('')}</div>`
+    : `<p class="sv-vide">Rien ici pour l’instant. Touchez un verset pour le surligner ou l’annoter.</p>`;
+  if (anime && !matchMedia('(prefers-reduced-motion: reduce)').matches) zl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
 }
 function feuilleRechercheBible() {
   const corpus = D.JEAN1.fr.map((t, i) => ['Jean 1, ' + (i + 1), t]).concat(...Object.values(D.LECTURES).map(L => { let n = L.debut; return L.v.map(t => { const m = t.match(/^(\d+)\|(.*)$/); if (m) { n = +m[1]; t = m[2]; } return [L.ref.replace(/\.[\d\-, ;.]+$/, '') + ', ' + (n++), t]; }); }));
@@ -1836,10 +1862,11 @@ function action(a, el) {
     $$('.puce-v').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === a)); z.style.opacity = 0;
     setTimeout(() => { z.innerHTML = vidRangees(); z.style.opacity = 1; }, 180); return; }
   /* Bible */
-  if (a.startsWith('verset-')) { const k = +a.slice(7); etat.verset = etat.verset === k ? null : k; ecrire('lecture', k); return rendre(); }
-  if (a === 'deselect') { etat.verset = null; return rendre(); }
+  if (a.startsWith('verset-')) { const k = +a.slice(7); ecrire('lecture', k); if (etat.verset === k) return fermerVerset(); etat.selAnim = etat.verset == null; etat.verset = k; return rendre(); }
+  if (a === 'deselect') return fermerVerset();
+  if (a.startsWith('aller-verset-')) { const k = +a.slice(13); fermerFeuille(true); etat.selAnim = true; etat.verset = k; aller('bible'); rendre(); setTimeout(() => { const v = $(`#defile .verset[data-act="verset-${k}"]`); if (v) defile.scrollTo({ top: defile.scrollTop + v.getBoundingClientRect().top - defile.getBoundingClientRect().top - 180, behavior: 'smooth' }); }, 80); return; }
   if (a === 'sauvegardes') return feuilleSauvegardes();
-  if (a.startsWith('sauv-')) { const f = a.slice(5); if (f === 'favoris') return dire('Favoris : bientôt'); etat.filtreSauv = f; return feuilleSauvegardes(); }
+  if (a.startsWith('sauv-')) { const f = a.slice(5); if (f === 'favoris') return dire('Favoris : bientôt'); etat.filtreSauv = f; return $('#fe .sv-liste') ? majSauv() : feuilleSauvegardes(); }
   if (a === 'cherche-bible') return feuilleRechercheBible();
   if (a === 'affichage') return feuilleAffichage();
   if (a === 'commentaires') return feuilleCommentaires();
@@ -1850,6 +1877,7 @@ function action(a, el) {
   if (a === 'copier-verset') { const k = etat.verset; const t = `« ${D.JEAN1.fr[k]} » (Jean 1, ${k + 1})`; navigator.clipboard?.writeText(t).then(() => dire('Verset copié'), () => dire('Copie impossible ici')); return; }
   /* Paramètres */
   if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); return; }
+  if (a.startsWith('bibaff-')) { etat.bibAff = a.slice(7) === 'para' ? 'para' : 'versets'; ecrire('bibAff', etat.bibAff); return; }
   if (a.startsWith('usage-')) { etat.usage = a.slice(6); ecrire('usage', etat.usage); $('#bulle')?.remove(); return rendre(); }
   if (a.startsWith('cal-')) { etat.calendrier = a.slice(4); ecrire('calendrier', etat.calendrier); return rendre(); }
   if (a.startsWith('theme-')) { window.dxTheme(a.slice(6)); return rendre(); }

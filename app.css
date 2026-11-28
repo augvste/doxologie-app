@@ -2007,3 +2007,76 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .ib-av-vide{background:color-mix(in srgb,var(--titre) 12%,transparent);color:var(--titre)}
 .haut.sur-image .ib-av-vide{background:rgba(255,255,255,.22);color:#fff}
 .ib.ib-profil,.ib.ib-profil-menu{padding:0}
+
+/* ===== Bible : sélection d'un verset ===== */
+.verset.choisi.anim{animation:v-choix .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes v-choix{0%{background:transparent;box-shadow:inset 0 0 0 0 transparent}45%{box-shadow:inset 3px 0 0 var(--rouge)}100%{}}
+.verset.choisi{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--rouge) 70%,transparent)}
+.verset.quitte{transition:background .25s,box-shadow .25s;background:transparent!important;box-shadow:none!important}
+.bib-barre.anim>*{animation:sel-haut .38s cubic-bezier(.2,.9,.3,1) both}
+.bib-barre.anim>*:last-child{animation-delay:.06s}
+@keyframes sel-haut{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+.bib-barre.sort>*{transition:opacity .2s,transform .2s;opacity:0;transform:translateY(-6px) scale(.97)}
+.bib-barre.revient>*{animation:sel-haut .32s cubic-bezier(.2,.9,.3,1) both}
+.bib-ref{height:40px;padding:0 16px 0 4px;background:var(--carte);box-shadow:var(--ombre)}
+.bib-ref .fermer{width:32px;height:32px}
+.bib-com{height:40px;padding:0 12px 0 4px;background:var(--carte);box-shadow:var(--ombre)}
+.bib-com-av{display:flex}
+.bib-com-av img{width:32px;height:32px;border-radius:50%;border:2px solid var(--or-vif)}
+.bib-com-av img+img{margin-left:-10px}
+.bib-com-n{color:var(--pale);font-weight:500}
+.bib-com-vide{display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;font-size:14px;color:var(--doux)}
+/* panneau du bas : au-dessus du menu principal, il monte en douceur */
+.bib-sel{position:absolute;left:10px;right:10px;bottom:calc(var(--bas) + 76px);z-index:31;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+#surcouche:has(.bib-sel){z-index:31}
+.bib-sel-latin{border-radius:24px;background:var(--carte);box-shadow:var(--ombre);padding:16px 18px}
+.bib-sel-latin p:last-child{margin:0;font-family:var(--serif);font-size:19px;line-height:1.4;color:var(--titre)}
+.bib-sel-latin sup{color:var(--rouge-fonce);font-family:var(--sans);font-weight:700;font-size:11px;margin-right:5px}
+.bib-sel-outils{border-radius:999px;background:var(--carte);box-shadow:var(--ombre);padding:8px 10px;display:flex;align-items:center;gap:8px}
+.bib-sel-outils .ib{flex:1}
+.bib-sel-outils .ib.a-note{color:var(--titre)}
+.bib-sel-sep{width:1px;height:28px;background:var(--trait);margin:0 2px}
+.bib-sel.anim>*{animation:sel-monte .5s cubic-bezier(.2,1.05,.3,1) both}
+.bib-sel.anim>*:nth-child(2){animation-delay:.07s}
+.bib-sel.anim .bib-sel-outils>*{animation:sel-el .4s cubic-bezier(.2,1.3,.4,1) both}
+.bib-sel.anim .bib-sel-outils>*:nth-child(1){animation-delay:.14s}.bib-sel.anim .bib-sel-outils>*:nth-child(2){animation-delay:.17s}
+.bib-sel.anim .bib-sel-outils>*:nth-child(3){animation-delay:.2s}.bib-sel.anim .bib-sel-outils>*:nth-child(4){animation-delay:.23s}
+.bib-sel.anim .bib-sel-outils>*:nth-child(6){animation-delay:.26s}.bib-sel.anim .bib-sel-outils>*:nth-child(7){animation-delay:.29s}
+.bib-sel.anim .bib-sel-outils>*:nth-child(8){animation-delay:.32s}.bib-sel.anim .bib-sel-outils>*:nth-child(9){animation-delay:.35s}
+@keyframes sel-monte{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sel-el{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.bib-sel.sort>*{transition:opacity .24s ease-in,transform .26s cubic-bezier(.4,0,.8,.4);opacity:0;transform:translateY(30px) scale(.97)}
+.bib-sel.sort>*:first-child{transition-delay:.03s}
+@media (prefers-reduced-motion:reduce){.bib-sel.anim>*,.bib-sel.anim .bib-sel-outils>*,.bib-barre.anim>*,.verset.choisi.anim{animation:none}}
+/* notes : icône fournie */
+.v-note{color:var(--or);display:inline-flex;vertical-align:-3px;margin-left:4px}
+.v-note svg{width:16px;height:16px}
+/* recherche : bouton rond comme sur la carte */
+.bib-cherche{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--carte);color:var(--titre);box-shadow:var(--ombre)}
+/* ===== Bible en paragraphe ===== */
+.bib-para .verset{display:inline;padding:2px 1px;margin:0;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:none}
+.bib-para .verset.choisi{box-shadow:none;background:color-mix(in srgb,var(--titre) 9%,transparent)}
+.bib-para .verset sup{margin:0 2px 0 3px}
+.bib-para{line-height:1.75;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.v-com{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 2px 0 4px;border-radius:50%;vertical-align:1px;background:color-mix(in srgb,var(--or-vif) 22%,transparent);color:color-mix(in srgb,var(--or-vif) 60%,var(--titre))}
+.v-com svg{width:11px;height:11px}
+.bib-para .la{display:block;margin:2px 0 8px}
+/* ===== Versets sauvegardés (fenêtre refaite) ===== */
+.sv-filtres{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 14px;margin:0 -2px}
+.sv-f{flex:none;height:36px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;background:var(--carte2);border:1px solid var(--trait);font-size:14px;font-weight:600;color:var(--titre);transition:background .2s,color .2s}
+.sv-f i{font-style:normal;font-weight:500;color:var(--doux);font-size:13px}
+.sv-f svg{width:16px;height:16px}
+.sv-f[aria-pressed="true"]{background:var(--titre);color:var(--fond);border-color:transparent}
+.sv-f[aria-pressed="true"] i{color:color-mix(in srgb,var(--fond) 70%,transparent)}
+.sv-c{padding:0 12px 0 8px}
+.sv-c span{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sv-g{border-radius:18px;background:var(--carte2);border:1px solid var(--trait);overflow:hidden}
+.sv-l{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px 13px 14px;text-align:left;color:var(--doux)}
+.sv-l+.sv-l{border-top:1px solid var(--trait)}
+.sv-pt{width:12px;height:12px;flex:none;border-radius:50%;align-self:flex-start;margin-top:4px;display:flex;align-items:center;justify-content:center;color:var(--or)}
+.sv-pt:empty{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sv-pt svg{width:16px;height:16px}
+.sv-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sv-tx b{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--doux)}
+.sv-tx span{font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--titre);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sv-vide{margin:8px 4px;color:var(--doux);line-height:1.5}

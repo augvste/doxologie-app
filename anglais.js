@@ -197,6 +197,12 @@ window.EN = { t: {
   'Les prières du matin et du soir, avant et après le repas.': 'Morning and evening prayers, before and after meals.',
   'Les prières du matin et du soir, en entier.': 'Morning and evening prayers, in full.',
   'La bénédiction avant le repas et l’action de grâce après.': 'The blessing before meals and the thanksgiving after.',
+  'Pas de commentaire': 'No commentary',
+  'Surlignages et notes': 'Highlights and notes',
+  'Rien ici pour l’instant. Touchez un verset pour le surligner ou l’annoter.': 'Nothing here yet. Tap a verse to highlight it or add a note.',
+  'Affichage de la Bible': 'Bible layout',
+  'Verset par verset': 'Verse by verse',
+  'En paragraphe': 'As paragraphs',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
