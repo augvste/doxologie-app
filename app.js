@@ -172,6 +172,9 @@ function flouFond() {
     const t = Math.max(0, Math.min(1, (defile.scrollTop - 140) / 320)), e = t * t * (3 - 2 * t);
     flou.style.setProperty('--flou', e);
     net.style.setProperty('--net', 1 - e * .6);
+    /* plus bas encore, l'image s'efface : le fond devient uni (blanc, gris nuit ou noir selon le thème) */
+    const fin = Math.max(600, Math.min(900, defile.scrollHeight - defile.clientHeight - 20)), u = Math.max(0, Math.min(1, (defile.scrollTop - 380) / (fin - 380))), eu = u * u * (3 - 2 * u);
+    fp.style.opacity = (1 - eu).toFixed(3);
   }
 }
 addEventListener('hashchange', () => { route = lireHash(); etat.verset = null; rendre(true); });
