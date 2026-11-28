@@ -157,7 +157,17 @@ function retour() {
 }
 /* position de défilement de chaque page : au retour, on revient là où on était */
 const positions = {};
-defile.addEventListener('scroll', () => { if (!etat.restaure) positions[location.hash || '#aujourdhui'] = defile.scrollTop; }, { passive: true });
+defile.addEventListener('scroll', () => { if (!etat.restaure) positions[location.hash || '#aujourdhui'] = defile.scrollTop; flouFond(); }, { passive: true });
+/* fond immobile : plus on descend sous le calendrier, plus il est flou (fondu entre l'image nette et sa copie floutée) */
+function flouFond() {
+  {
+    const fp = document.getElementById('fond-page'); if (!fp) return;
+    const net = fp.querySelector('[data-fond]'), flou = fp.querySelector('.fond-flou'); if (!net || !flou) return;
+    const t = Math.max(0, Math.min(1, (defile.scrollTop - 140) / 320)), e = t * t * (3 - 2 * t);
+    flou.style.setProperty('--flou', e);
+    net.style.setProperty('--net', 1 - e * .6);
+  }
+}
 addEventListener('hashchange', () => { route = lireHash(); etat.verset = null; rendre(true); });
 
 /* ---------- barre du haut ---------- */
@@ -1918,8 +1928,13 @@ function rendre(nouvellePage) {
   let fp = $('#fond-page'); if (!fp) { fp = document.createElement('div'); fp.id = 'fond-page'; defile.before(fp); }
   /* même fond qu'avant (ex. : changement de jour dans le calendrier) : on garde l'ancien, sans le recharger ni le refaire apparaître */
   const nvFonds = $$('[data-fond]', defile), cle = x => x.getAttribute('src') + '|' + x.className;
-  if (!nouvellePage && nvFonds.length && nvFonds.map(cle).join() === [...fp.children].map(cle).join()) nvFonds.forEach(x => x.remove());
-  else { fp.innerHTML = ''; nvFonds.forEach(x => fp.appendChild(x)); }
+  if (!nouvellePage && nvFonds.length && nvFonds.map(cle).join() === $$('[data-fond]', fp).map(cle).join()) nvFonds.forEach(x => x.remove());
+  else {
+    fp.innerHTML = ''; nvFonds.forEach(x => fp.appendChild(x));
+    /* copie très floutée du fond : elle apparaît peu à peu quand on descend vers les blocs du bas */
+    nvFonds.forEach(x => { const c = x.cloneNode(); c.removeAttribute('data-fond'); c.classList.add('fond-flou'); fp.appendChild(c); });
+    flouFond();
+  }
   if (P.apres) P.apres(route.p);
   radioMaj(); chargementImages(defile);
   if (nouvellePage && !etat.avance && positions[location.hash || '#aujourdhui']) {

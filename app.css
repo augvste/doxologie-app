@@ -1977,3 +1977,10 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* fond immobile : il n'apparaît en fondu qu'à l'arrivée sur la page */
 #fond-page .cal-fond{animation-iteration-count:1}
+
+/* Calendrier : copie floutée du fond (son opacité suit le défilement) */
+#fond-page .cal-fond{opacity:calc(.22 * var(--net,1))}
+:root[data-dx="sombre"] #fond-page .cal-fond,:root[data-dx="profond"] #fond-page .cal-fond{opacity:calc(.34 * var(--net,1))}
+#fond-page .cal-fond.fond-flou{filter:blur(18px) saturate(1.1);transform:scale(1.12);animation:none;transition:none}
+#fond-page .cal-fond.fond-flou{opacity:calc(.22 * var(--flou,0))}
+:root[data-dx="sombre"] #fond-page .cal-fond.fond-flou,:root[data-dx="profond"] #fond-page .cal-fond.fond-flou{opacity:calc(.34 * var(--flou,0))}
