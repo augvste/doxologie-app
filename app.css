@@ -2417,3 +2417,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .cal-leg i.f,:root[data-dx="sombre"] .cal-j .pts i.f,:root[data-dx="sombre"] .cal-p-f i{background:#5b9bff}
 :root[data-dx="sombre"] .cal-leg i.c,:root[data-dx="sombre"] .cal-j .pts i.c,:root[data-dx="sombre"] .cal-p.cal-p-c i{background:#4cc27a}
 .cal-p i.libre{background:var(--pale)}
+
+/* accueil : la pastille du jeûne devient celle du carême (vert) pendant les carêmes */
+.point.point-careme{background:#2e9a52}
+:root[data-dx="sombre"] .point.point-careme{background:#4cc27a}

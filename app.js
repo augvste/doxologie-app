@@ -618,7 +618,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
   ${herosAccueil(j)}
   <div class="accueil-jour pad">
     <p class="it salut">${salut}</p>
-    <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune"><span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(etat.paroisse) : 'Votre paroisse'}</span></button>${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
+    <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune">${(() => { const c = caremeDu(etat.jour); return c ? `<span class="point point-careme"></span>${esc(c[0])}` : `<span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}`; })()}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(etat.paroisse) : 'Votre paroisse'}</span></button>${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
   </div>
   ${blocsAccueil({
     cal: () => `
@@ -1052,14 +1052,17 @@ function fonduCal(seulement) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   $$(seulement || '#defile .cal-grille, #defile .cal-mois, #defile .cal-fiche, #defile .cal-liste, #defile .cal-cars').forEach(e => e.animate([{ opacity: seulement ? .25 : 0, transform: seulement ? 'translateY(4px)' : 'none' }, { opacity: 1, transform: 'none' }], { duration: seulement ? 320 : 260, easing: 'ease-out' }));
 }
+/* carêmes selon le calendrier choisi (dates civiles) : [nom, période, début, fin] */
+function listeCaremes() { return etat.calendrier === 'julien'
+    ? [['Carême de la Nativité', 'du 28 novembre 2026 au 6 janvier 2027', '2026-11-28', '2027-01-06'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'du 28 juin au 11 juillet 2027', '2027-06-28', '2027-07-11'], ['Jeûne de la Dormition', 'du 14 au 27 août 2027', '2027-08-14', '2027-08-27']]
+    : [['Carême de la Nativité', 'du 15 novembre au 24 décembre 2026', '2026-11-15', '2026-12-24'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'le 28 juin 2027 (un seul jour cette année)', '2027-06-28', '2027-06-28'], ['Jeûne de la Dormition', 'du 1ᵉʳ au 14 août 2027', '2027-08-01', '2027-08-14']]; }
+function caremeDu(iso) { return listeCaremes().find(c => iso >= c[2] && iso <= c[3]); }
 PAGES.calendrier = { onglet: 'calendrier', rendre() {
   const [a, m] = etat.mois, prem = new Date(a, m, 1), nb = new Date(a, m + 1, 0).getDate();
   const dec = etat.semaine === 'dimanche' ? prem.getDay() : (prem.getDay() + 6) % 7; /* premier jour de la semaine : réglage */
   const choisi = etat.jourChoisi || AUJ;
   /* carêmes selon le calendrier choisi (dates civiles ; Pâques 2027 le 2 mai pour les deux calendriers) */
-  const careme = etat.calendrier === 'julien'
-    ? [['Carême de la Nativité', 'du 28 novembre 2026 au 6 janvier 2027', '2026-11-28', '2027-01-06'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'du 28 juin au 11 juillet 2027', '2027-06-28', '2027-07-11'], ['Jeûne de la Dormition', 'du 14 au 27 août 2027', '2027-08-14', '2027-08-27']]
-    : [['Carême de la Nativité', 'du 15 novembre au 24 décembre 2026', '2026-11-15', '2026-12-24'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'le 28 juin 2027 (un seul jour cette année)', '2027-06-28', '2027-06-28'], ['Jeûne de la Dormition', 'du 1ᵉʳ au 14 août 2027', '2027-08-01', '2027-08-14']];
+  const careme = listeCaremes();
   const enCareme = iso => careme.some(c => iso >= c[2] && iso <= c[3]);
   let cases = '<span></span>'.repeat(dec);
   for (let k = 1; k <= nb; k++) {
