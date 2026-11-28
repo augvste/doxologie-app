@@ -1951,3 +1951,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2-points i.fait{background:rgba(255,255,255,.75)}
 .heros2-points i.on{background:rgba(255,255,255,.4)}
 .heros2-points i.on::after{background:#fff}
+
+/* déroulant : conteneur animé, toujours rogné ; marges du texte en padding (rien ne bouge à la fin) */
+.dt-corps{overflow:hidden}
+.fete-exp .dt-corps p{margin:0;padding:8px 0 2px}
+.fete-exp.acc .dt-corps p{padding-bottom:0}

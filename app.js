@@ -941,26 +941,27 @@ const FETES_TXT = {
   '2026-09-08': 'Naissance de la Vierge Marie, fille de Joachim et Anne, restés longtemps sans enfant. C’est la première grande fête de l’année liturgique, qui commence le 1ᵉʳ septembre : l’aube du salut.',
   '2026-09-14': 'L’Église rappelle la découverte de la Croix du Christ à Jérusalem par sainte Hélène, au IVᵉ siècle, et son élévation devant le peuple. La Croix, instrument de mort, devient signe de victoire. C’est un jour de jeûne.',
 };
-/* déroulants (<details>) : ouverture et fermeture en douceur (hauteur + fondu du texte) */
+/* déroulants (<details>) : ouverture et fermeture en douceur.
+   On anime un conteneur ordinaire (.dt-corps, toujours en overflow:hidden) plutôt que le <details> lui-même :
+   aucune mise en page ne change à la fin, donc pas de saut (notamment sur Safari). */
 document.addEventListener('click', e => {
   const s = e.target.closest('details > summary'); if (!s) return;
-  const d = s.parentElement;
+  const d = s.parentElement, c = d.querySelector(':scope > .dt-corps'); if (!c) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   e.preventDefault();
-  if (d._anim) d._anim.cancel();
-  const corps = [...d.children].filter(x => x !== s);
-  corps.forEach(x => x.getAnimations().forEach(an => an.cancel()));
-  const h0 = d.getBoundingClientRect().height, ouvrir = !d.open;
+  const ouvrir = !d.classList.contains('ouvert');
+  const hAct = d.open ? c.getBoundingClientRect().height : 0;
+  c.getAnimations().forEach(a => a.cancel()); [...c.children].forEach(x => x.getAnimations().forEach(a => a.cancel()));
+  d._anim = null;
   if (ouvrir) d.open = true;
-  let h1; if (ouvrir) h1 = d.getBoundingClientRect().height; else { d.open = false; h1 = d.getBoundingClientRect().height; d.open = true; }
-  d.style.overflow = 'hidden';
-  const duree = ouvrir ? 520 : 380, courbe = 'cubic-bezier(.22,.8,.25,1)';
-  d._anim = d.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: duree, easing: courbe });
-  corps.forEach(x => x.animate(ouvrir ? [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: ouvrir ? 420 : 200, delay: ouvrir ? 170 : 0, easing: 'ease-out', fill: ouvrir ? 'backwards' : 'forwards' }));
-  d._anim.onfinish = () => { if (!ouvrir) d.open = false; d.style.overflow = ''; d._anim = null; };
-  d._anim.oncancel = () => { d.style.overflow = ''; };
+  const hFin = ouvrir ? c.getBoundingClientRect().height : 0, hDep = hAct;
+  d.classList.toggle('ouvert', ouvrir);
+  const an = c.animate([{ height: hDep + 'px' }, { height: hFin + 'px' }], { duration: ouvrir ? 560 : 400, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'forwards' });
+  [...c.children].forEach(x => x.animate(ouvrir ? [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ouvrir ? 460 : 220, delay: ouvrir ? 120 : 0, easing: 'ease-out', fill: 'both' }));
+  d._anim = an;
+  an.onfinish = () => { if (d._anim !== an) return; if (!ouvrir) d.open = false; c.getAnimations().forEach(a => a.cancel()); [...c.children].forEach(x => x.getAnimations().forEach(a => a.cancel())); d._anim = null; };
 });
-const expFete = (iso, cls = '') => FETES_TXT[iso] ? `<details class="fete-exp ${cls}"><summary><span>Comprendre la fête</span>${sv('<path d="M6 9l6 6 6-6"/>', 14)}</summary><p>${FETES_TXT[iso]}</p></details>` : '';
+const expFete = (iso, cls = '') => FETES_TXT[iso] ? `<details class="fete-exp ${cls}"><summary><span>Comprendre la fête</span>${sv('<path d="M6 9l6 6 6-6"/>', 14)}</summary><div class="dt-corps"><p>${FETES_TXT[iso]}</p></div></details>` : '';
 const FETES = { '2026-11-21': 'Entrée au Temple de la Très Sainte Mère de Dieu', '2026-12-25': 'Nativité de notre Seigneur Jésus-Christ', '2027-01-06': 'Théophanie de notre Seigneur', '2027-02-02': 'Sainte Rencontre du Seigneur', '2026-09-08': 'Nativité de la Très Sainte Mère de Dieu', '2026-09-14': 'Exaltation de la Sainte Croix' };
 function jeune(d) {
   const iso = isoDe(d), m = d.getMonth() + 1, j = d.getDate();
