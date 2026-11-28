@@ -1930,3 +1930,5 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .heros2{transition:--teinte 1.2s ease}
 .heros2>.heros2-diapo{background:linear-gradient(var(--teinte) 46%,color-mix(in srgb,var(--teinte) 45%,var(--fond)) 70%,var(--fond) 94%)}
 :root[data-dx="sombre"] .heros2>.heros2-diapo,:root[data-dx="profond"] .heros2>.heros2-diapo{background:linear-gradient(color-mix(in srgb,var(--teinte) 55%,#000) 46%,color-mix(in srgb,var(--teinte) 22%,var(--fond)) 70%,var(--fond) 94%)}
+/* Héros : résumé de la vie en blanc, légère ombre noire pour la lecture */
+.heros2 .resume{color:#fff;opacity:1;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.45)}
