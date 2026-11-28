@@ -549,7 +549,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     const f = Object.entries(FETES).filter(([k]) => k >= etat.jour).sort().slice(0, 1);
     if (!f.length) return '';
     const d = dateDe(f[0][0]), titreF = f[0][0] === etat.jour ? 'Fête du jour' : 'Prochaine fête';
-    return `<section class="sec sec-cal"><div class="acc-cal-bloc"><button class="acc-cal" data-go="calendrier">
+    return `<section class="sec sec-cal"><div class="acc-cal-bloc"><button class="acc-cal" data-act="cal-fete-${f[0][0]}">
       ${f[0] && FETES_IMG[f[0][0]] ? `<span class="acc-cal-ico"><img src="${FETES_IMG[f[0][0]]}" alt=""></span>` : `<span class="acc-cal-date"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${MOIS_C[d.getMonth()]}</small></span>`}
       <span class="acc-cal-tx"><span class="acc-cal-h">${titreF}</span>${f.map(([k, n]) => `<span class="acc-cal-f"><b>${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</b> ${esc(n)}</span>`).join('')}</span>
       <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>${f[0] ? expFete(f[0][0], 'acc') : ''}</div></section>`; })()}
@@ -557,12 +557,15 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     <div class="sec-tete"><div><h2 class="h2">Fêtés ce jour</h2></div><button class="lien-souligne" data-go="saints"><span>Tous les saints</span>${I.fleche}</button></div>
     <div class="carrousel">${j.fetes.filter(id => !idsHeros(j).includes(id)).map(id => { const x = D.SAINTS[id]; return `<button class="carte-saint" data-go="saint-${id}">${x.image ? `<img src="${x.image}" alt="">` : `<span class="lettre-fond">${x.nom.replace(/^(Saint|Vénérable Père)\s+/, '')[0]}</span>`}<span class="nom">${titreCarte(nomCourt(x.nom))}${x.auteur ? `<span class="aut">${x.auteur}</span>` : ''}</span><span class="fl">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 13)}</span></button>`; }).join('')}</div>
   </section>${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '-->'}
-  <section class="sec sec-radio pad">${carteRadio()}</section>
   <section class="sec sec-priere">
     <div class="grandes-cartes">
       ${soir() ? `<button class="grande-carte gc-priere" data-go="priere-soir"><img src="v/bandeau-soir.svg" alt=""><span class="in"><span class="sur">À cette heure</span><span class="t">Prières du soir</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>`
         : `<button class="grande-carte gc-priere gc-matin gc-ville" data-go="priere-matin"><img src="v/matin-ville-carte.jpg" alt=""><span class="in"><span class="sur">À cette heure</span><span class="t">Prières du matin</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>`}
     </div>
+  </section>
+  <section class="sec sec-radio-t">
+    <div class="sec-tete"><div><h2 class="h2">Radio</h2></div></div>
+    <div class="sec-radio pad">${carteRadio()}</div>
   </section>
   <section class="sec">
     <div class="sec-tete"><div><h2 class="h2">Lectures du jour</h2></div></div>
@@ -1588,6 +1591,13 @@ function action(a, el) {
     if (a === 'jour-auj') etat.jour = AUJ;
     else { const d = dateDe(etat.jour); d.setDate(d.getDate() + (a === 'jour+1' ? 1 : -1)); const iso = isoDe(d); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; }
     return changerJourHeros(a === 'jour-1' ? -1 : 1);
+  }
+  if (a.startsWith('cal-fete-')) { /* accueil : ouvrir le calendrier sur le jour de la fête, fiche du jour en vue */
+    const iso = a.slice(9), [y, mo] = iso.split('-').map(Number); etat.jourChoisi = iso; etat.mois = [y, mo - 1];
+    aller('calendrier');
+    const voir = (n = 0) => { const fi = $('#defile .cal-fiche'); if (!fi) return n < 20 && setTimeout(() => voir(n + 1), 50);
+      defile.scrollTo({ top: Math.max(0, fi.getBoundingClientRect().top - defile.getBoundingClientRect().top + defile.scrollTop - 110), behavior: 'smooth' }); };
+    return setTimeout(voir, 120);
   }
   if (a.startsWith('jourcal-')) { const iso = a.slice(8); etat.jourChoisi = iso; const [y, mo] = iso.split('-').map(Number); etat.mois = [y, mo - 1]; rendre(); return fonduCal(); }
   if (a.startsWith('ouvrir-jour-')) { etat.jour = a.slice(12); return aller('aujourdhui'); }

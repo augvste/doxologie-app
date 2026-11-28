@@ -1842,3 +1842,11 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .fete-exp.acc{margin:0 12px;padding:10px 2px 12px}
 .fete-exp.acc p{margin-bottom:0}
 @media (prefers-reduced-motion:reduce){.fete-exp[open] p{animation:none}}
+
+/* Accueil : radio sous les prières, avec son titre */
+.sec-radio-t .sec-radio{margin-top:0}
+.sec-cal+.sec-priere,.sec+.sec-priere{margin-top:22px}
+/* Carte de prière : « À cette heure » en haut, le titre au milieu à gauche */
+.grande-carte.gc-priere .in{position:static}
+.grande-carte.gc-priere .sur{position:absolute;top:16px;left:18px;z-index:2}
+.grande-carte.gc-priere .t{position:relative;z-index:2;margin-top:0}
