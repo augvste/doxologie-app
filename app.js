@@ -1711,7 +1711,7 @@ function feuilleAffichage() {
 }
 function feuilleReglagesBible(seul) {
   const ICB = { livre: '<path d="M12 6.4C9.9 5 7.2 4.5 3.8 4.8v13.5c3.4-.3 6.1.2 8.2 1.6zM12 6.4c2.1-1.4 4.8-1.9 8.2-1.6v13.5c-3.4-.3-6.1.2-8.2 1.6z"/>',
-    croix: '<path d="M12 3v18M7.5 7.5h9M8.5 15.5l7-2"/>', lignes: '<path d="M5 7h14M5 11h14M5 15h9M5 19h6"/>' };
+    croix: '<path d="M9.5 12.5h-3l-2 2v-2H4a1.5 1.5 0 01-1.5-1.5V4.5A1.5 1.5 0 014 3h9a1.5 1.5 0 011.5 1.5v5"/><path d="M5.6 10.6L8 4.9l2.1 5M6.5 8.6h2.8"/><path d="M12.5 9.5H20a1.5 1.5 0 011.5 1.5v6.5A1.5 1.5 0 0120 19h-.5v2l-2-2h-5a1.5 1.5 0 01-1.5-1.5V11a1.5 1.5 0 011.5-1.5z"/><path d="M16.25 11.3v1.3M13.8 12.9h4.9M14.6 12.9c.6 2.3 1.9 3.7 3.9 4.4M17.9 12.9c-.6 2.3-1.9 3.7-3.9 4.4"/>', lignes: '<path d="M5 7h14M5 11h14M5 15h9M5 19h6"/>' };
   const liste = (i, t, act, opts, val) => `<label class="rg-l rg-sel"><span class="rg-i">${sv(ICB[i], 17)}</span><span class="rg-t">${t}</span><span class="rg-v"><select data-menu="${act}" aria-label="${t}">${opts.map(([v, l]) => `<option value="${v}"${val === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>`;
   const seg = (nom, opts, val) => `<div class="seg" style="margin:0;border:0" data-rb="${nom}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${val === v}">${t}</button>`).join('')}</div>`;
   const tit = t => `<p class="eb gris" style="margin:26px 4px 12px">${t}</p>`;
