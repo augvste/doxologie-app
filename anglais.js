@@ -277,6 +277,9 @@ window.EN = { t: {
   'Comme l’app': 'Like the app',
   'Blanc': 'White',
   'Crème': 'Cream',
+  'Un mot : miséricorde, lumière…': 'A word: mercy, light…',
+  'Fermer la recherche': 'Close search',
+  'Aucun verset trouvé. Seuls quelques textes sont chargés dans cette démo.': 'No verse found. Only a few texts are loaded in this demo.',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

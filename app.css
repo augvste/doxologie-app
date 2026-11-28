@@ -2371,3 +2371,19 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* sombre : numéros de versets et bulles de commentaires en blanc */
 :root[data-dx="sombre"] .bib-texte .verset sup,:root[data-dx="sombre"] .bib-para .verset sup,:root[data-dx="sombre"] .bib-suite sup,:root[data-dx="sombre"] .v-com{color:#fff}
+
+/* Bible : recherche intégrée en haut (comme sur la carte) */
+.bib-barre .bc-cache{display:none!important}
+.bc{flex:1;min-width:0;position:relative;animation:cc-entre .24s cubic-bezier(.2,.8,.3,1) both}
+.bc.sort{animation:cc-entre .2s cubic-bezier(.4,0,1,1) reverse both}
+.bc-champ{height:42px;background:var(--carte);box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px -8px rgba(0,0,0,.22)}
+:root[data-dx="sombre"] .bc-champ{background:#2a2a2d;box-shadow:none}
+.bc-portee{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.bc-portee::-webkit-scrollbar{display:none}
+.bc-portee button{flex:none;height:30px;padding:0 12px;border-radius:999px;background:var(--gris);font-size:13px;font-weight:600;color:var(--doux)}
+.bc-portee button[aria-pressed="true"]{background:var(--titre);color:var(--fond)}
+.bc-res{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:56vh;z-index:3;box-shadow:var(--ombre)}
+.bc-l small{margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.bc-l b{white-space:normal;font-family:"EB Garamond",Georgia,serif;font-size:17px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bc-l mark{background:color-mix(in srgb,var(--titre) 14%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.bc-res{background:var(--carte)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--trait)}

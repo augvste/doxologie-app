@@ -204,7 +204,7 @@ let bibY = 0;
 defile.addEventListener('scroll', () => {
   const y = defile.scrollTop, d = y - bibY, racine = document.documentElement;
   const bible = !!defile.querySelector('.bib-barre:not(.fixe)');
-  if (!bible || y < 90) racine.classList.remove('bib-cache');
+  if (!bible || y < 90 || racine.classList.contains('bib-cherche-on')) racine.classList.remove('bib-cache');
   else if (d > 6) racine.classList.add('bib-cache');
   else if (d < -6) racine.classList.remove('bib-cache');
   if (Math.abs(d) > 6 || y < 90) bibY = y;
@@ -1744,6 +1744,35 @@ function majSauv(anime = true) {
     : `<p class="sv-vide">${onglet === 'notes' ? 'Aucune note pour l’instant. Touchez un verset, puis « Note », pour écrire.' : 'Aucun verset surligné dans cette couleur. Touchez un verset pour le surligner.'}</p>`;
   if (anime && !matchMedia('(prefers-reduced-motion: reduce)').matches) zl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
 }
+/* Recherche dans la Bible, façon Plans : le champ prend la place de la barre du haut, résultats dans une carte juste dessous */
+function corpusBible() { return D.JEAN1.fr.map((t, i) => ['Jean 1, ' + (i + 1), t]).concat(...Object.values(D.LECTURES).map(L => { let n = L.debut; return L.v.map(t => { const m = t.match(/^(\d+)\|(.*)$/); if (m) { n = +m[1]; t = m[2]; } return [L.ref.replace(/\.[\d\-, ;.]+$/, '') + ', ' + (n++), t]; }); })); }
+function bibleChercheOuvrir() {
+  const barre = $('#defile .bib-barre:not(.fixe)'); if (!barre || $('.bc', barre)) return;
+  document.documentElement.classList.remove('bib-cache'); document.documentElement.classList.add('bib-cherche-on');
+  [...barre.children].forEach(x => x.classList.add('bc-cache'));
+  barre.insertAdjacentHTML('beforeend', `<div class="bc"><label class="cc-champ bc-champ">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="bc-q" type="search" placeholder="Un mot : miséricorde, lumière…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher dans la Bible"><button class="cc-x" data-act="bible-cherche-fermer" aria-label="Fermer la recherche">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 15)}</button></label>
+    <div class="bc-portee">${[['tout', 'Toute la Bible'], ['at', 'Ancien Testament'], ['nt', 'Nouveau Testament']].map(([k, t], i) => `<button data-bcp="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
+    <div class="cc-res bc-res" id="bc-res"></div></div>`);
+  const q = $('#bc-q'), corpus = corpusBible(); let portee = 'tout';
+  const maj = () => {
+    const v = sansAccent(q.value.trim()), box = $('#bc-res'); if (!box) return;
+    if (v.length < 2) { box.innerHTML = ''; return; }
+    const r = portee === 'at' ? [] : corpus.filter(([, t]) => sansAccent(t).includes(v));
+    const fort = t => esc(t).replace(new RegExp(q.value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark>${m}</mark>`);
+    box.innerHTML = r.length ? `<p class="cc-h">Versets<span>${r.length}</span></p>${r.slice(0, 30).map(([ref, t]) => { const k = ref.startsWith('Jean 1, ') ? +ref.slice(8) - 1 : null;
+      return `<button class="cc-l bc-l" ${k != null ? `data-act="bible-cherche-aller-${k}"` : 'data-act="bientot"'}><small>${esc(ref)}</small><b>${fort(t)}</b></button>`; }).join('')}`
+      : `<p class="cc-vide">Aucun verset trouvé. Seuls quelques textes sont chargés dans cette démo.</p>`;
+  };
+  q.addEventListener('input', maj);
+  $$('[data-bcp]', barre).forEach(b => b.onclick = () => { portee = b.dataset.bcp; $$('[data-bcp]', barre).forEach(x => x.setAttribute('aria-pressed', x === b)); maj(); });
+  q.focus();
+}
+function bibleChercheFermer(vite) {
+  const bc = $('.bc'), barre = bc && bc.parentElement; document.documentElement.classList.remove('bib-cherche-on');
+  const finir = () => { bc?.remove(); if (barre) [...barre.children].forEach(x => { x.classList.remove('bc-cache'); if (!vite) { x.classList.remove('cc-revient'); void x.offsetWidth; x.classList.add('cc-revient'); } }); };
+  if (!bc || vite) return finir();
+  bc.classList.add('sort'); setTimeout(finir, 200);
+}
 function feuilleRechercheBible() {
   const corpus = D.JEAN1.fr.map((t, i) => ['Jean 1, ' + (i + 1), t]).concat(...Object.values(D.LECTURES).map(L => { let n = L.debut; return L.v.map(t => { const m = t.match(/^(\d+)\|(.*)$/); if (m) { n = +m[1]; t = m[2]; } return [L.ref.replace(/\.[\d\-, ;.]+$/, '') + ', ' + (n++), t]; }); }));
   let portee = 'Toute la Bible';
@@ -2140,7 +2169,9 @@ function action(a, el) {
   if (a === 'sauvegardes') return feuilleSauvegardes();
   if (a.startsWith('sauv-onglet-')) { etat.ongletSauv = a.slice(12); return majSauv(); }
   if (a.startsWith('sauv-')) { const f = a.slice(5); if (f === 'favoris') return dire('Favoris : bientôt'); etat.filtreSauv = f; return $('#fe .sv-liste') ? majSauv() : feuilleSauvegardes(); }
-  if (a === 'cherche-bible') return feuilleRechercheBible();
+  if (a === 'bible-cherche-fermer') return bibleChercheFermer();
+  if (a.startsWith('bible-cherche-aller-')) { const k = +a.slice(20); bibleChercheFermer(true); return action('aller-verset-' + k); }
+  if (a === 'cherche-bible') return bibleChercheOuvrir();
   if (a === 'affichage') return feuilleAffichage();
   if (a === 'reglages-bible') return feuilleReglagesBible();
   if (a.startsWith('langue1-')) { const l = a.slice(8); if (LANGUES1[l]) { etat.langue1 = l; ecrire('langue1', l); } const ap = $('#fe #apercu'); if (ap) ap.textContent = APERCU[etat.langue1]; rendre(); return; }
