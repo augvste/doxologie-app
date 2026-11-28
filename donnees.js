@@ -256,7 +256,7 @@ const PRIERES = {
     ['Notre Père…'],
     ['Christ notre Dieu, bénis la nourriture et la boisson de tes serviteurs, car tu es saint, maintenant et toujours et aux siècles des siècles. Amen.']
   ] },
-  apresRepas: { titre: 'Après le repas', sous: 'Action de grâce', image: 'v/repas-apres-jardin.jpg', blocs: [
+  apresRepas: { titre: 'Après le repas', sous: 'Action de grâce', image: 'v/repas-apres-emmaus.jpg', blocs: [
     ['Nous te rendons grâce, Christ notre Dieu, de nous avoir rassasiés de tes biens terrestres ; ne nous prive pas non plus de ton Royaume céleste.'],
     ['Comme tu es venu au milieu de tes disciples, ô Sauveur, en leur donnant la paix, viens aussi parmi nous et sauve-nous. Amen.']
   ] }
