@@ -1964,3 +1964,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* Calendrier : nouvelle coupole en fond, légèrement floutée */
 .cal-fond{filter:blur(3px) saturate(1.05);transform:scale(1.04)}
+/* Calendrier : la coupole commence dès le bloc du calendrier (en verre, on la voit à travers) */
+.cal-fond{top:60px;bottom:-120px;height:auto;object-position:50% 20%;-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.55) 70px,#000 160px,#000 82%,transparent);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.55) 70px,#000 160px,#000 82%,transparent)}
+.cal-carte{background:color-mix(in srgb,var(--carte) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
