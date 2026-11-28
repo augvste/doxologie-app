@@ -2195,7 +2195,7 @@ function action(a, el) {
   if (a === 'continu-off') { etat.continue = false; ecrire('continue', false); rendre(); return; }
   if (a === 'voir-chapitres') { const t = $('#defile .chap-liste'); if (t) defile.scrollTo({ top: defile.scrollTop + t.getBoundingClientRect().top - defile.getBoundingClientRect().top - 90, behavior: 'smooth' }); return; }
   if (a.startsWith('bibcont-')) { etat.continue = a.endsWith('oui'); ecrire('continue', etat.continue); return; }
-  if (a === 'choisir-livre') return feuilleLivres(null);
+  if (a === 'choisir-livre') { if ($('#fe')) fermerFeuille(false); return aller('livres'); }
   if (a === 'choisir-chap') return feuilleChapitres('jean');
   if (a === 'choisir-chapitre') return feuilleLivres('jean');
   if (a === 'livre-chap') { if (el.dataset.livre === 'jean' && el.dataset.chap === '1') { fermerFeuille(true); etat.verset = null; if (route.nom !== 'bible') aller('bible'); else rendre(); return; } return dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`); }
