@@ -2536,3 +2536,14 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2 .bloc:not(.bloc-bible) .date.place~.corps,.heros2 .bloc:not(.bloc-bible) .corps{padding-bottom:88px}
 .heros2 .bloc:not(.bloc-bible) .corps .resume{font-size:14.5px;line-height:1.35}
 .heros2 .bloc:not(.bloc-bible) .date.place~.corps,.heros2 .bloc:not(.bloc-bible) .corps{padding-bottom:104px;margin-top:12px}
+/* Accueil, diapos des saints : sans résumé, le bouton « Lire la vie » seul et centré ; héros moins haut pour remonter la suite de la page */
+.heros2 .bloc:not(.bloc-bible) .corps .resume{display:none}
+.heros2 .bloc:not(.bloc-bible) .corps{justify-content:center}
+.heros2{height:540px}
+/* points du carrousel tout en bas, boutons juste au-dessus : plus de grand vide sous le héros */
+.heros2 .heros2-points{bottom:20px}
+.heros2 .heros2-texte{bottom:58px}
+.heros2 .bloc:not(.bloc-bible) .date.place~.corps,.heros2 .bloc:not(.bloc-bible) .corps{padding-bottom:0;min-height:0}
+.heros2 .bloc:not(.bloc-bible) .corps .cta.cta-vie{margin:0 auto}
+.heros2{height:520px}
+.bloc-bible .hb-haut{transform:translateY(-44px)}
