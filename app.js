@@ -699,7 +699,6 @@ PAGES.saint = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre(id) {
     <div class="vi-actions">
       <button class="vi-b${fav ? ' on' : ''}" data-act="fav-${id}" aria-pressed="${fav}">${fav ? sv('<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" fill="currentColor"/>', 18) : I.coeur}${fav ? 'Dans vos favoris' : 'Favori'}</button>
       <button class="vi-b" data-act="partager">${I.partage}Partager</button>
-      ${s.vie ? `<button class="vi-b vi-aa" data-act="affichage" aria-label="Taille du texte">Aa</button>` : ''}
     </div>
     <div class="pr-filet"></div>
   </div>
