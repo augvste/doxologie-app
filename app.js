@@ -545,14 +545,13 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     <p class="it salut">${salut}</p>
     <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune"><span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(etat.paroisse) : 'Votre paroisse'}</span></button>${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
   </div>
-  ${(() => { /* petit bloc calendrier : la date du jour et les fêtes du mois */
-    const d = dateDe(etat.jour), cle = etat.jour.slice(0, 7);
-    let f = Object.entries(FETES).filter(([k]) => k.startsWith(cle));
-    const titreF = f.length ? 'Fêtes du mois' : 'Prochaine fête';
-    if (!f.length) f = Object.entries(FETES).filter(([k]) => k > etat.jour).sort().slice(0, 1);
+  ${(() => { /* petit bloc calendrier : la prochaine grande fête (une seule) */
+    const f = Object.entries(FETES).filter(([k]) => k >= etat.jour).sort().slice(0, 1);
+    if (!f.length) return '';
+    const d = dateDe(f[0][0]), titreF = f[0][0] === etat.jour ? 'Fête du jour' : 'Prochaine fête';
     return `<section class="sec sec-cal"><div class="acc-cal-bloc"><button class="acc-cal" data-go="calendrier">
       ${f[0] && FETES_IMG[f[0][0]] ? `<span class="acc-cal-ico"><img src="${FETES_IMG[f[0][0]]}" alt=""></span>` : `<span class="acc-cal-date"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${MOIS_C[d.getMonth()]}</small></span>`}
-      <span class="acc-cal-tx"><span class="acc-cal-h">${titreF}</span>${f.slice(0, 2).map(([k, n]) => `<span class="acc-cal-f"><b>${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</b> ${esc(n)}</span>`).join('')}</span>
+      <span class="acc-cal-tx"><span class="acc-cal-h">${titreF}</span>${f.map(([k, n]) => `<span class="acc-cal-f"><b>${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</b> ${esc(n)}</span>`).join('')}</span>
       <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>${f[0] ? expFete(f[0][0], 'acc') : ''}</div></section>`; })()}
   ${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '<!--'}<section class="sec">
     <div class="sec-tete"><div><h2 class="h2">Fêtés ce jour</h2></div><button class="lien-souligne" data-go="saints"><span>Tous les saints</span>${I.fleche}</button></div>

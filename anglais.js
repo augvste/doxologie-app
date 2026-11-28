@@ -132,6 +132,7 @@ window.EN = { t: {
   'Quarante jours après sa naissance, Jésus est présenté au Temple par Marie et Joseph. Le vieillard Syméon le reçoit dans ses bras et reconnaît en lui le Sauveur ; la prophétesse Anne l’annonce à tous.': 'Forty days after his birth, Jesus is presented in the Temple by Mary and Joseph. The elder Simeon takes him in his arms and recognises the Saviour; the prophetess Anna proclaims him to all.',
   'Naissance de la Vierge Marie, fille de Joachim et Anne, restés longtemps sans enfant. C’est la première grande fête de l’année liturgique, qui commence le 1ᵉʳ septembre : l’aube du salut.': 'Birth of the Virgin Mary, daughter of Joachim and Anna, who had long been childless. It is the first great feast of the liturgical year, which begins on 1 September: the dawn of salvation.',
   'L’Église rappelle la découverte de la Croix du Christ à Jérusalem par sainte Hélène, au IVᵉ siècle, et son élévation devant le peuple. La Croix, instrument de mort, devient signe de victoire. C’est un jour de jeûne.': 'The Church recalls the finding of the Cross of Christ in Jerusalem by Saint Helena in the 4th century, and its elevation before the people. The Cross, an instrument of death, becomes a sign of victory. It is a fast day.',
+  'Fête du jour': 'Feast today',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
