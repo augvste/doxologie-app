@@ -432,9 +432,41 @@ function radioMaj() {
   let m = $('#radio-mini');
   if (RADIO.joue && !$('#defile .radio')) {   /* (la page qui s'efface ne compte pas) */
     if (!m) { m = document.createElement('div'); m.id = 'radio-mini'; app.appendChild(m); }
-    m.className = 'radio-mini'; m.innerHTML = `<button class="rm-carre" data-act="radio-pop" aria-label="Radio Doxologie" aria-expanded="${!!$('#radio-pop')}"><img src="v/radio-ange.jpg" alt="">${egaliseur}</button>`;
+    m.className = 'radio-mini rm-' + lire('radioCoin', 'bg'); m.innerHTML = `<button class="rm-carre" data-act="radio-pop" aria-label="Radio Doxologie" aria-expanded="${!!$('#radio-pop')}"><img src="v/radio-ange.jpg" alt="">${egaliseur}</button>`;
   } else if (m) m.remove();
 }
+/* Petit bloc radio : on le fait glisser avec le doigt, il se range dans le coin le plus proche (haut / bas, gauche / droite) et y reste */
+(() => {
+  let m = null, x0 = 0, y0 = 0, bx = 0, by = 0, bouge = false, empeche = false;
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest('#radio-mini'); if (!el) return;
+    m = el; x0 = e.clientX; y0 = e.clientY; bouge = false;
+    const r = el.getBoundingClientRect(), a = app.getBoundingClientRect(); bx = r.left - a.left; by = r.top - a.top;
+  });
+  document.addEventListener('pointermove', e => {
+    if (!m) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!bouge) { if (Math.hypot(dx, dy) < 7) return; bouge = true; fermerRadioPop();
+      m.style.transition = 'none'; m.style.animation = 'none'; m.style.left = bx + 'px'; m.style.top = by + 'px'; m.style.right = 'auto'; m.style.bottom = 'auto'; m.classList.add('rm-tient'); }
+    m.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const fin = e => {
+    if (!m) return; const el = m; m = null; if (!bouge) return;
+    empeche = true; setTimeout(() => { empeche = false; }, 350);
+    const a = app.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2 - a.left, cy = r.top + r.height / 2 - a.top;
+    const coin = (cy < a.height / 2 ? 'h' : 'b') + (cx < a.width / 2 ? 'g' : 'd');
+    ecrire('radioCoin', coin);
+    /* on mesure la place d'arrivée, puis on y glisse en douceur depuis l'endroit où le doigt l'a lâché */
+    el.classList.remove('rm-bg', 'rm-bd', 'rm-hg', 'rm-hd', 'rm-tient'); el.classList.add('rm-' + coin);
+    el.style.cssText = 'animation:none'; const r2 = el.getBoundingClientRect();
+    el.animate([{ transform: `translate(${r.left - r2.left}px, ${r.top - r2.top}px) scale(1.06)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+  };
+  document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
+  /* après un glissement, le doigt levé ne doit pas ouvrir la radio */
+  document.addEventListener('click', e => { if (empeche && e.target.closest('#radio-mini')) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 async function radioTitre() {
   if (RADIO.local || RADIO.dem) return;
   try { const r = await (await fetch(RADIO.etat, { cache: 'no-store' })).json(); const s = [].concat(r.icestats.source)[0];
@@ -685,6 +717,10 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     carte: () => `
   <section class="sec">
     <div class="grandes-cartes"><button class="grande-carte gc-carte-acc" data-go="carte"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Près de vous</span><span class="t">Paroisses et reliques</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></div>
+  </section>`,
+    gaules: () => `
+  <section class="sec">
+    <div class="grandes-cartes"><button class="grande-carte gc-gaules-acc" data-go="gaules"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Collection</span><span class="t">Vies des saints<br>des Gaules</span><span class="st">Les saints de nos terres</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></div>
   </section>`,
     saints: () => `
   <section class="sec">
@@ -958,15 +994,23 @@ PAGES.bible = { onglet: 'bible', rendre() {
 /* icônes des fêtes (à compléter) */
 const FETES_IMG = { '2026-11-21': 'v/fetes/entree-temple.jpg', '2026-12-25': 'v/fetes/nativite.jpg', '2027-01-06': 'v/fetes/theophanie.jpg', '2027-02-02': 'v/fetes/rencontre.jpg', '2026-09-08': 'v/fetes/nativite-mdd.jpg', '2026-09-14': 'v/fetes/exaltation.jpg' };
 /* Accueil personnalisable : ordre et choix des blocs (gardés sur l'appareil) */
-const BLOCS_ACC = [['cal', 'Prochaine fête'], ['fetes', 'Fêtés ce jour'], ['priere', 'Prière de l’heure'], ['radio', 'Radio'], ['lectures', 'Lectures du jour'], ['videos', 'Nos vidéos'], ['carte', 'Paroisses et reliques'], ['saints', 'Vies des saints']];
-const ACC_DEFAUT = ['cal', 'fetes', 'priere', 'radio', 'lectures', 'videos'];
-const ordreAcc = () => { const o = lire('accueil', null); return Array.isArray(o) ? o.filter(k => BLOCS_ACC.some(b => b[0] === k)) : ACC_DEFAUT.slice(); };
+const BLOCS_ACC = [['cal', 'Prochaine fête'], ['fetes', 'Fêtés ce jour'], ['priere', 'Prière de l’heure'], ['radio', 'Radio'], ['lectures', 'Lectures du jour'], ['videos', 'Nos vidéos'], ['carte', 'Paroisses et reliques'], ['saints', 'Vies des saints'], ['gaules', 'Saints des Gaules']];
+const ACC_DEFAUT = ['cal', 'fetes', 'priere', 'radio', 'lectures', 'gaules', 'videos'];
+/* blocs toujours présents sur l'accueil : on peut les déplacer, pas les retirer */
+const ACC_FIXES = ['fetes', 'lectures'];
+const ordreAcc = () => {
+  const s = lire('accueil', null); if (!Array.isArray(s)) return ACC_DEFAUT.slice();
+  const o = s.filter(k => BLOCS_ACC.some(b => b[0] === k));
+  ACC_FIXES.forEach(k => { if (!o.includes(k)) o.push(k); });
+  /* nouveau bloc « Saints des Gaules » : ajouté une fois (après les lectures) pour ceux qui avaient déjà personnalisé l'accueil */
+  if (!lire('accGaules', false)) { ecrire('accGaules', true); if (!o.includes('gaules')) { const i = o.indexOf('lectures'); o.splice(i < 0 ? o.length : i + 1, 0, 'gaules'); ecrire('accueil', o); } }
+  return o; };
 function blocsAccueil(B) { return ordreAcc().map(k => B[k] ? B[k]() : '').join('\n'); }
 function listePerso() {
   const o = ordreAcc(), nom = k => BLOCS_ACC.find(b => b[0] === k)[1];
   const fl = d => sv(d, 16);
   const vis = o.map(k => `<div class="pa-l" data-k="${k}">
-      <button class="pa-b pa-moins" data-act="acc-retirer-${k}" aria-label="Retirer">${fl('<path d="M6 12h12"/>')}</button>
+      ${ACC_FIXES.includes(k) ? `<span class="pa-b pa-fixe" aria-label="Bloc toujours affiché" title="Toujours affiché">${fl('<rect x="6" y="10.5" width="12" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>')}</span>` : `<button class="pa-b pa-moins" data-act="acc-retirer-${k}" aria-label="Retirer">${fl('<path d="M6 12h12"/>')}</button>`}
       <span class="pa-n">${nom(k)}</span>
       <span class="pa-grip" aria-label="Glisser pour déplacer">${fl('<path d="M5 8h14M5 12h14M5 16h14"/>')}</span></div>`).join('');
   const caches = BLOCS_ACC.filter(b => !o.includes(b[0]));
@@ -2167,7 +2211,7 @@ function action(a, el) {
     const o = ordreAcc(), i = o.indexOf(k);
     if (op === 'haut' && i > 0) [o[i - 1], o[i]] = [o[i], o[i - 1]];
     if (op === 'bas' && i >= 0 && i < o.length - 1) [o[i + 1], o[i]] = [o[i], o[i + 1]];
-    if (op === 'retirer' && i >= 0) o.splice(i, 1);
+    if (op === 'retirer' && i >= 0 && !ACC_FIXES.includes(k)) o.splice(i, 1);
     if (op === 'ajout' && i < 0) o.push(k);
     return majPerso(o);
   }

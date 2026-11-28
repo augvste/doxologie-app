@@ -285,6 +285,9 @@ window.EN = { t: {
   'Psautier et Sagesse · 9 livres': 'Psalter and Wisdom · 9 books',
   'Petits et grands prophètes · 21 livres': 'Minor and major prophets · 21 books',
   'Mgr Paul Guérin, Les Petits Bollandistes': 'Mgr Paul Guérin, The Petits Bollandistes',
+  'Saints des Gaules': 'Saints of Gaul',
+  'Les saints de nos terres': 'The saints of our lands',
+  'Toujours affiché': 'Always shown',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
