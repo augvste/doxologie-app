@@ -273,11 +273,34 @@ function changerJourHeros(sens) {
 /* Héros : une diapo toutes les 10 s, en fondu ; glisser du doigt pour changer ; le petit trait actif se remplit */
 const HEROS_MS = 10000;
 let herosEl = null, herosEtape = 0, herosDebut = 0;
+/* teinte du héros : la couleur d'ensemble du bas de l'image, qui se fond ensuite dans le fond de page */
+const TEINTES = {};
+function teinteImage(img) {
+  const src = img.getAttribute('src');
+  if (TEINTES[src]) return Promise.resolve(TEINTES[src]);
+  return (img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); })).then(() => {
+    try {
+      const c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, 0, img.naturalHeight * .45, img.naturalWidth, img.naturalHeight * .4, 0, 0, 24, 24);
+      const d = x.getImageData(0, 0, 24, 24).data; let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      r /= n; g /= n; b /= n;
+      /* un peu plus vive et plus claire, pour une transition douce vers le blanc */
+      const m = (r + g + b) / 3, sat = 1.25, cl = .18;
+      const f = v => Math.round(Math.min(255, (m + (v - m) * sat) * (1 - cl) + 255 * cl));
+      return (TEINTES[src] = `rgb(${f(r)}, ${f(g)}, ${f(b)})`);
+    } catch (e) { return null; }
+  });
+}
+function teinteHeros(h, k) {
+  const img = h.querySelectorAll('.heros2-imgs img')[k]; if (!img) return;
+  teinteImage(img).then(t => { if (t && herosEtape === k) h.style.setProperty('--teinte', t); });
+}
 function herosMontrer(h, k) {
   const ns = +h.dataset.saints, pts = h.querySelectorAll('.heros2-points i');
   herosEtape = k; herosDebut = Date.now();
   const choisir = (sel, idx) => { const c = h.querySelector(sel); [...c.children].forEach((x, i) => x.classList.toggle('on', i === idx)); };
-  choisir('.heros2-imgs', k); choisir('.pile-blocs', k);
+  choisir('.heros2-imgs', k); choisir('.pile-blocs', k); teinteHeros(h, k);
   /* la date reste fixe : posée sur l'emplacement réservé du saint affiché (même hauteur pour tous) */
   const df = h.querySelector('.date-fixe'), pl = h.querySelectorAll('.pile-blocs .bloc')[k].querySelector('.place');
   df.classList.toggle('cache', !pl); if (pl) df.style.top = pl.offsetTop + 'px';

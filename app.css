@@ -1920,9 +1920,13 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .b-mail input{height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--trait);background:var(--carte2);color:var(--titre);font:inherit;font-size:15px}
 .fete-exp.acc p{font-family:var(--sans);font-size:14.5px;line-height:1.5}
 
-/* Héros de l'accueil : dégradé du bas plus court */
-.heros2-diapo img:not(.heros-livre){-webkit-mask-image:linear-gradient(rgba(0,0,0,1.000) 56.0%,rgba(0,0,0,0.976) 58.4%,rgba(0,0,0,0.905) 60.8%,rgba(0,0,0,0.794) 63.2%,rgba(0,0,0,0.655) 65.6%,rgba(0,0,0,0.500) 68.0%,rgba(0,0,0,0.345) 70.4%,rgba(0,0,0,0.206) 72.8%,rgba(0,0,0,0.095) 75.2%,rgba(0,0,0,0.024) 77.6%,rgba(0,0,0,0.000) 80.0%);mask-image:linear-gradient(rgba(0,0,0,1.000) 56.0%,rgba(0,0,0,0.976) 58.4%,rgba(0,0,0,0.905) 60.8%,rgba(0,0,0,0.794) 63.2%,rgba(0,0,0,0.655) 65.6%,rgba(0,0,0,0.500) 68.0%,rgba(0,0,0,0.345) 70.4%,rgba(0,0,0,0.206) 72.8%,rgba(0,0,0,0.095) 75.2%,rgba(0,0,0,0.024) 77.6%,rgba(0,0,0,0.000) 80.0%)}
 
 /* l’animation des déroulants est faite en JS (plus douce) */
 .fete-exp[open] p{animation:none}
 .fete-exp summary svg{transition:transform .45s cubic-bezier(.22,.8,.25,1)}
+
+/* Héros : sous l'image, sa couleur d'ensemble qui passe doucement au fond de page (blanc en clair) */
+@property --teinte{syntax:"<color>";inherits:true;initial-value:#d9cfc2}
+.heros2{transition:--teinte 1.2s ease}
+.heros2>.heros2-diapo{background:linear-gradient(var(--teinte) 46%,color-mix(in srgb,var(--teinte) 45%,var(--fond)) 70%,var(--fond) 94%)}
+:root[data-dx="sombre"] .heros2>.heros2-diapo,:root[data-dx="profond"] .heros2>.heros2-diapo{background:linear-gradient(color-mix(in srgb,var(--teinte) 55%,#000) 46%,color-mix(in srgb,var(--teinte) 22%,var(--fond)) 70%,var(--fond) 94%)}
