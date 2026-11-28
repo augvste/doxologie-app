@@ -2507,3 +2507,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .feuille-compte .cp-tete img{width:56px;height:56px;border-radius:0;margin:0 auto 14px;display:block;object-fit:contain;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
 .feuille-compte .cp-tete .titre2 span{display:block;text-align:center;align-items:center}
 .feuille-compte .cp-tete p{margin:12px auto 0;max-width:300px;text-align:center}
+
+/* Accueil, diapo « Reprendre la lecture » : l'icône du livre (saint Jean) dans le bloc, à la place du manuscrit */
+.heros2-diapo img.heros-livre.heros-icone,.heros-livre.heros-icone{width:104px;height:104px;border-radius:22px;object-position:50% 30%;box-shadow:0 18px 30px -12px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.2),0 0 0 1px rgba(255,255,255,.18)}
