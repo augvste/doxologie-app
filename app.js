@@ -808,6 +808,7 @@ const GAULES_NOV = [
 ];
 const MOIS_C = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const VIE_IRENEE = {"id": "irenee", "nom": "Saint Irénée de Lyon", "titre": "Évêque de Lyon, théologien", "dates": "Vers 130/140 – vers 200", "ville": "Lyon", "fete": "Fêté le 23 août", "image": "v/irenee.jpg", "chapeau": "Venu d’Asie Mineure, disciple d’un disciple de l’apôtre Jean, Irénée fut évêque de Lyon et le premier grand théologien de l’Église en Gaule.", "article": [{"h": "De Smyrne à Lyon", "p": ["Irénée naît en Asie Mineure, vers 130-140. Dans une lettre conservée par Eusèbe de Césarée, il se souvient d’avoir écouté, adolescent, l’évêque Polycarpe de Smyrne raconter ce qu’il avait entendu de l’apôtre Jean et des autres témoins du Seigneur. Ce lien direct avec la génération apostolique fonde l’autorité de son témoignage.", "On ne sait pas quand il vint en Gaule. Lyon, carrefour commercial, abritait alors une communauté chrétienne de langue grecque, liée aux Églises d’Asie. Irénée y est prêtre quand éclate la persécution de 177."]}, {"h": "Les martyrs de Lyon", "p": ["En 177, des chrétiens de Lyon et de Vienne sont arrêtés, torturés et exécutés : l’évêque Pothin, presque nonagénaire, meurt en prison ; la jeune esclave Blandine est livrée aux bêtes dans l’amphithéâtre. La lettre que les survivants adressent aux Églises d’Asie et de Phrygie, conservée par Eusèbe, est l’un des plus anciens et des plus bouleversants documents du christianisme en Gaule.", "Irénée, envoyé à Rome pendant la persécution, échappe au martyre. À son retour, il succède à Pothin comme évêque de Lyon."]}, {"h": "Contre les hérésies", "p": ["Irénée affronte les doctrines gnostiques, qui opposaient au Dieu créateur un Dieu supérieur et méprisaient la chair. Dans son grand ouvrage, la « Dénonciation et réfutation de la gnose au nom menteur », dit Contre les hérésies, il expose ces systèmes, puis leur oppose la foi transmise par les apôtres, gardée dans les Églises par la succession des évêques et résumée dans la « règle de vérité ».", "Pour Irénée, un seul et même Dieu crée et sauve. Le Fils de Dieu « récapitule » en lui toute l’histoire humaine : nouvel Adam, il reprend le chemin de l’humanité pour le conduire à son accomplissement. Le salut n’est pas une fuite hors du corps, mais la vie de l’homme tout entier, chair comprise, dans la communion de Dieu."], "citation": ["Factus est quod sumus nos, uti nos perficeret esse quod est ipse.", "Il est devenu ce que nous sommes, pour faire de nous ce qu’il est lui-même.", "Contre les hérésies, V, préface"]}, {"h": "Un artisan de paix", "p": ["Vers 190, l’évêque de Rome Victor veut exclure de la communion les Églises d’Asie, qui célèbrent Pâques à une date différente. Irénée lui écrit pour l’en dissuader : les anciens, rappelle-t-il, avaient gardé la paix malgré ces différences. Eusèbe note qu’il portait bien son nom, qui signifie « pacifique »."]}, {"h": "Mémoire", "p": ["On ignore la date et les circonstances de sa mort ; la tradition qui fait de lui un martyr est tardive. Son tombeau était vénéré dans la crypte de l’église Saint-Irénée de Lyon, saccagée en 1562. Ses œuvres, écrites en grec, ne nous sont parvenues qu’en traduction : latine pour le Contre les hérésies, arménienne pour la Démonstration de la prédication apostolique.", "L’Église orthodoxe le commémore le 23 août comme hiéromartyr ; l’Occident le fête le 28 juin. Sa théologie de la récapitulation et de la divinisation de l’homme est très présente chez les théologiens orthodoxes."]}], "reperes": [["Naissance", "Asie Mineure, vers 130-140"], ["Évêque", "Lyon, après 177"], ["Mort", "Vers 200"], ["Fête", "23 août"]], "oeuvres": [["Contre les hérésies (Adversus haereses)", "Cinq livres ; original grec perdu, traduction latine ancienne complète."], ["Démonstration de la prédication apostolique", "Exposé de la foi ; conservé en arménien."]], "sources": ["Eusèbe de Césarée, Histoire ecclésiastique, V (lettre des Églises de Lyon et de Vienne ; Irénée).", "A. Rousseau, L. Doutreleau et al. (éd., trad.), Irénée de Lyon, Contre les hérésies, Paris, Cerf, Sources chrétiennes 100, 152-153, 210-211, 263-264, 293-294.", "A. Rousseau (éd., trad.), Démonstration de la prédication apostolique, Sources chrétiennes 406, 1995."], "credit": "Icône : Ted, CC BY-SA 2.0 (Wikimedia Commons)"};
 PAGES.gaules = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
   /* Vies des saints des Gaules : mêmes codes que les pages de livres (en-tête flouté, vignette, cartes blanches, listes ; pas de doré) */
   const m = etat.moisGaules ?? 10, lus = GAULES_NOV.filter(x => x.lu).length, nov = m === 10;
@@ -816,29 +817,50 @@ PAGES.gaules = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
   const fl = sv('<path d="M9 6l6 6-6 6"/>', 16);
   const ligne = x => `<button class="fl-nom gl2-l" data-act="bientot"><span class="gl2-date"><b>${x.j}</b><small>nov.</small></span><span class="fl-n">${esc(x.nom)}<em>${esc(x.sous)}</em></span>${x.lu ? '<span class="gl2-lu">Lu</span>' : ''}<span class="lv-ch">${fl}</span></button>`;
   return `<section class="ch-tete gl2-tete">
-    <img class="ch-fond" src="v/gaules-heros.jpg" alt="">
-    <div class="ch-haut">
-      <span class="ch-couv"><img src="v/gaules-heros.jpg" alt="Icône de la synaxe des saints des Gaules"></span>
-      <div class="ch-info"><p class="ch-eb">Collection</p><h1>Saints des Gaules</h1><p class="ch-meta"><span>491 vies</span><span>·</span><span>Petits Bollandistes</span></p></div>
-    </div>
+    <img class="ch-fond" src="v/irenee.jpg" alt="">
+    <button class="ch-haut gl2-une" data-go="gvie-irenee">
+      <span class="ch-couv"><img src="v/irenee.jpg" alt="Icône de saint Irénée de Lyon"></span>
+      <span class="ch-info"><span class="ch-eb">Saint du jour</span><span class="gl2-nom">Saint Irénée de Lyon</span><span class="ch-meta"><span>Évêque de Lyon</span><span>·</span><span>Lire sa vie</span></span></span>
+    </button>
   </section>
   <div class="ch-corps gl2">
-    <button class="lv-rep gl2-jour" data-act="bientot">
-      <span class="gl2-med">${medaillon(duJour)}</span>
-      <span class="lv-rep-t"><small>${estDuJour ? 'Saint du jour' : `À découvrir · ${duJour.j} nov.`}</small><b>${esc(duJour.nom)}</b><em>${esc(duJour.sous)}</em></span>
-      <span class="lv-rep-go">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}</span>
-    </button>
     <div class="gl2-stats"><div><b>491</b><span>vies</span></div><div><b>12</b><span>mois</span></div><div><b>${lus}</b><span>lues</span></div><button data-act="bientot">${sv('<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l2 3-2 3M18 14l2 3-2 3"/>', 18)}<span>Au hasard</span></button></div>
     <p class="fl-groupe gl2-h">Au fil de l’année</p>
     <div class="gl-mois gl2-mois">${MOIS_C.map((t, i) => `<button data-act="gmois-${i}" aria-pressed="${i === m}">${t}</button>`).join('')}</div>
     <p class="fl-groupe">Saints ${de}${mot}<span>${nov ? GAULES_NOV.length + ' dans cette démo' : ''}</span></p>
     ${nov ? `<div class="fl-carte">${GAULES_NOV.map(ligne).join('')}</div>` : `<div class="fl-carte gl2-vide"><p>Dans cette démo, seul le mois de novembre est rempli.</p></div>`}
-    <p class="fl-groupe">Par catégorie</p>
-    <div class="gl2-cats">${[['Évêques', 217], ['Moines', 102], ['Martyrs', 96], ['Vierges', 76]].map(([t, n]) => `<button data-act="bientot"><b>${t}</b><span>${n} vies</span></button>`).join('')}</div>
     <div class="lv-verset gl2-apropos"><small>À propos</small><p>Les vies des saints d’Occident, des premiers siècles jusqu’au schisme : évêques des Gaules, moines, martyrs et vierges que l’Église orthodoxe vénère aussi.</p><span>D’après Mgr Paul Guérin, Les Petits Bollandistes</span></div>
   </div>`;
 }, apres() { const b = $('.gl-mois [aria-pressed="true"]'); if (b) b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2; } };
 
+/* Vie d'un saint des Gaules (exemple : saint Irénée de Lyon, d'après la rubrique Occident du site) */
+PAGES.gvie = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
+  const s = VIE_IRENEE, mots = s.article.flatMap(a => a.p).join(' ').split(/\s+/).length, minutes = Math.max(1, Math.round(mots / 200));
+  const cit = c => `<figure class="gv-cit"><blockquote lang="la">${esc(c[0])}</blockquote><p>« ${esc(c[1])} »</p><figcaption>${esc(c[2])}</figcaption></figure>`;
+  return `<div class="vi-progres" data-fixe aria-hidden="true"><i></i></div>
+  <div class="heros vi-heros gv-heros"><img src="${s.image}" alt="Icône de saint Irénée de Lyon"></div>
+  <div class="vi-tete pad">
+    <p class="vi-eb">Saints des Gaules · ${esc(s.fete)}</p>
+    <p class="vi-honneur">Saint</p>
+    <h1 class="vi-nom">Irénée de Lyon</h1>
+    <p class="vi-duree">${sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 15)}${minutes} min de lecture · ${esc(s.titre)}</p>
+    <div class="vi-actions"><button class="vi-b" data-act="bientot">${I.coeur}Favori</button><button class="vi-b" data-act="partager">${I.partage}Partager</button></div>
+    <div class="pr-filet"></div>
+  </div>
+  <div class="lecture pad vi-texte gv-texte" style="font-size:${etat.police + 2}px">
+    <p class="gv-chapeau">${esc(s.chapeau)}</p>
+    <div class="gv-reperes">${s.reperes.map(([t, v]) => `<div><small>${esc(t)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+    ${s.article.map((a, i) => `<h2 class="gv-h">${esc(a.h)}</h2>${a.p.map((p, k) => `<p${!i && !k ? ' class="gv-lettrine"' : ''}>${esc(p)}</p>`).join('')}${a.citation ? cit(a.citation) : ''}`).join('')}
+  </div>
+  <div class="pad gv-bas">
+    <p class="fl-groupe">Ses œuvres</p>
+    <div class="fl-carte">${s.oeuvres.map(([t, d]) => `<div class="gv-o"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>
+    <p class="fl-groupe">Sources</p>
+    <div class="fl-carte gv-src">${s.sources.map(x => `<p>${esc(x)}</p>`).join('')}</div>
+    <p class="gv-credit">${esc(s.credit)}</p>
+    <div class="vi-fin"><span class="lc-croix">✣</span><p class="vi-src">D’après la rubrique <b>Occident</b> de Doxologie</p></div>
+  </div>`;
+} };
 /* Lectures du jour */
 PAGES.lecture = { onglet: 'aujourdhui', haut: 'retour', retourVers: 'aujourdhui', image: true, rendre(type) {
   const apo = type === 'apotre', j = jourDonnees(), L = D.LECTURES[apo ? j.apotre : j.evangile];

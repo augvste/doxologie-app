@@ -2606,3 +2606,36 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .gl2-cats b{font-size:16px;font-weight:700;color:var(--titre)}
 .gl2-cats span{font-size:12.5px;color:var(--doux)}
 :root[data-dx="sombre"] .gl2-stats>*:not(button),:root[data-dx="sombre"] .gl2-cats button,:root[data-dx="sombre"] .gl2-jour{box-shadow:none}
+
+/* Saints des Gaules : l'en-tête montre le saint du jour (toucher = sa vie) */
+.gl2-une{display:flex;gap:18px;align-items:flex-end;width:100%;text-align:left;color:inherit}
+.gl2-une:active{opacity:.85}
+.gl2-une .ch-info{display:flex;flex-direction:column}
+.gl2-nom{display:block;margin:8px 0 0;font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.03em;color:#fff}
+.gl2-tete .ch-couv img{object-position:50% 30%}
+.gl2 .gl2-stats{margin-top:4px}
+/* Vie d'un saint des Gaules */
+.gv-heros img{object-position:50% 30%}
+.gv-chapeau{font-size:1.08em;line-height:1.5;font-style:italic;color:var(--titre);margin:0 0 18px}
+.gv-reperes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;font-family:var(--sans)}
+.gv-reperes div{padding:12px 14px;border-radius:16px;background:var(--carte);box-shadow:var(--ombre);display:flex;flex-direction:column;gap:3px}
+.gv-reperes div:last-child{grid-column:1/-1}
+.gv-reperes small{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--doux)}
+.gv-reperes b{font-size:14.5px;font-weight:600;color:var(--titre);line-height:1.3}
+.gv-h{margin:30px 0 8px;font-family:var(--sans);font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--titre)}
+.gv-lettrine::first-letter{float:left;font-size:3.3em;line-height:.9;margin:4px 8px 0 0;font-weight:600;color:var(--titre)}
+.gv-cit{margin:22px 0;padding:18px 18px 16px;border-radius:20px;background:var(--carte);box-shadow:var(--ombre)}
+.gv-cit blockquote{margin:0;font-style:italic;color:var(--doux);font-size:.92em}
+.gv-cit p{margin:8px 0 6px;font-size:1.05em;color:var(--titre)}
+.gv-cit figcaption{font-family:var(--sans);font-size:12.5px;color:var(--doux)}
+.gv-bas{margin-top:10px}
+.gv-o{display:flex;flex-direction:column;gap:3px;padding:13px 16px}
+.gv-o + .gv-o{border-top:1px solid var(--trait)}
+.gv-o b{font-size:15px;color:var(--titre)}
+.gv-o span{font-size:13px;color:var(--doux);line-height:1.4}
+.gv-src p{margin:0;padding:12px 16px;font-size:13px;line-height:1.45;color:var(--doux)}
+.gv-src p + p{border-top:1px solid var(--trait)}
+.gv-credit{margin:12px 4px 0;font-size:11.5px;color:var(--pale)}
+:root[data-dx="sombre"] .gv-reperes div,:root[data-dx="sombre"] .gv-cit{box-shadow:none}
+.gv-chapeau{font-size:.95em;line-height:1.5}
+.gv-reperes div:last-child{grid-column:auto}
