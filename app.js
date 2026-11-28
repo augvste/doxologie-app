@@ -172,7 +172,8 @@ function barreHaut(cfg) {
       : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib" data-act="menu" aria-label="Menu">${I.menu}</button>`;
   }
   haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '');
-  haut.innerHTML = g + `<div class="icones">${d}</div>`;
+  /* barre inchangée : on ne la redessine pas (sinon les icônes rejouent leur apparition, effet de flash) */
+  const html = g + `<div class="icones">${d}</div>`; if (haut._html !== html) { haut.innerHTML = html; haut._html = html; }
 }
 function majVoile() { haut.classList.toggle('voile', defile.scrollTop > 30); haut.style.setProperty('--voile-haut', Math.min(1, defile.scrollTop / 90).toFixed(3)); const h = $('#enhaut'); if (h) h.hidden = defile.scrollTop < 900; }
 defile.addEventListener('scroll', majVoile, { passive: true });
@@ -971,9 +972,9 @@ function jeune(d) {
   return d.getDay() === 3 || d.getDay() === 5;
 }
 /* calendrier : le contenu qui change (grille, fiche, listes) apparaît en fondu */
-function fonduCal() {
+function fonduCal(seulement) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  $$('#defile .cal-grille, #defile .cal-mois, #defile .cal-fiche, #defile .cal-liste, #defile .cal-cars').forEach(e => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }));
+  $$(seulement || '#defile .cal-grille, #defile .cal-mois, #defile .cal-fiche, #defile .cal-liste, #defile .cal-cars').forEach(e => e.animate([{ opacity: seulement ? .25 : 0, transform: seulement ? 'translateY(4px)' : 'none' }, { opacity: 1, transform: 'none' }], { duration: seulement ? 320 : 260, easing: 'ease-out' }));
 }
 PAGES.calendrier = { onglet: 'calendrier', rendre() {
   const [a, m] = etat.mois, prem = new Date(a, m, 1), nb = new Date(a, m + 1, 0).getDate();
@@ -1776,7 +1777,7 @@ function action(a, el) {
       defile.scrollTo({ top: Math.max(0, fi.getBoundingClientRect().top - defile.getBoundingClientRect().top + defile.scrollTop - 110), behavior: 'smooth' }); };
     return setTimeout(voir, 120);
   }
-  if (a.startsWith('jourcal-')) { const iso = a.slice(8); etat.jourChoisi = iso; const [y, mo] = iso.split('-').map(Number); etat.mois = [y, mo - 1]; rendre(); return fonduCal(); }
+  if (a.startsWith('jourcal-')) { const iso = a.slice(8), [y, mo] = iso.split('-').map(Number), memeMois = etat.mois[0] === y && etat.mois[1] === mo - 1; etat.jourChoisi = iso; etat.mois = [y, mo - 1]; rendre(); return fonduCal(memeMois ? '#defile .cal-fiche' : null); }
   if (a.startsWith('ouvrir-jour-')) { etat.jour = a.slice(12); return aller('aujourdhui'); }
   if (a === 'cal-auj') { etat.jourChoisi = AUJ; etat.mois = [+AUJ.slice(0, 4), +AUJ.slice(5, 7) - 1]; rendre(); return fonduCal(); }
   if (a.startsWith('mois')) { let [y, m] = etat.mois; m += a === 'mois+1' ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; rendre(); return fonduCal(); }
@@ -1915,7 +1916,10 @@ function rendre(nouvellePage) {
   $$('[data-fixe]', defile).forEach(x => sc.appendChild(x));
   /* fonds de page qui restent immobiles pendant le défilement (derrière les blocs) */
   let fp = $('#fond-page'); if (!fp) { fp = document.createElement('div'); fp.id = 'fond-page'; defile.before(fp); }
-  fp.innerHTML = ''; $$('[data-fond]', defile).forEach(x => fp.appendChild(x));
+  /* même fond qu'avant (ex. : changement de jour dans le calendrier) : on garde l'ancien, sans le recharger ni le refaire apparaître */
+  const nvFonds = $$('[data-fond]', defile), cle = x => x.getAttribute('src') + '|' + x.className;
+  if (!nouvellePage && nvFonds.length && nvFonds.map(cle).join() === [...fp.children].map(cle).join()) nvFonds.forEach(x => x.remove());
+  else { fp.innerHTML = ''; nvFonds.forEach(x => fp.appendChild(x)); }
   if (P.apres) P.apres(route.p);
   radioMaj(); chargementImages(defile);
   if (nouvellePage && !etat.avance && positions[location.hash || '#aujourdhui']) {

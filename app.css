@@ -1974,3 +1974,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
   -webkit-mask-image:linear-gradient(transparent 60px,rgba(0,0,0,.55) 130px,#000 220px);mask-image:linear-gradient(transparent 60px,rgba(0,0,0,.55) 130px,#000 220px)}
 @keyframes fond-entre{from{opacity:0}}
 .cal::before{background:radial-gradient(120% 60% at 85% 0%,color-mix(in srgb,var(--or-vif) 22%,transparent),transparent 60%),radial-gradient(90% 50% at 0% 18%,color-mix(in srgb,#6fb3e8 18%,transparent),transparent 65%)}
+
+/* fond immobile : il n'apparaît en fondu qu'à l'arrivée sur la page */
+#fond-page .cal-fond{animation-iteration-count:1}
