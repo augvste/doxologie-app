@@ -280,6 +280,10 @@ window.EN = { t: {
   'Un mot : miséricorde, lumière…': 'A word: mercy, light…',
   'Fermer la recherche': 'Close search',
   'Aucun verset trouvé. Seuls quelques textes sont chargés dans cette démo.': 'No verse found. Only a few texts are loaded in this demo.',
+  'Livres poétiques et sapientiaux': 'Poetic and wisdom books',
+  'De Josué aux Maccabées · 19 livres': 'From Joshua to Maccabees · 19 books',
+  'Psautier et Sagesse · 8 livres': 'Psalter and Wisdom · 8 books',
+  'Grands et petits prophètes · 19 livres': 'Major and minor prophets · 19 books',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
