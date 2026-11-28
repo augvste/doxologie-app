@@ -953,8 +953,9 @@ const FETES_TXT = {
   '2026-09-14': 'L’Église rappelle la découverte de la Croix du Christ à Jérusalem par sainte Hélène, au IVᵉ siècle, et son élévation devant le peuple. La Croix, instrument de mort, devient signe de victoire. C’est un jour de jeûne.',
 };
 document.addEventListener('change', e => {
-  const s = e.target.closest('select[data-sel="semaine"]'); if (!s) return;
-  etat.semaine = s.value === 'dimanche' ? 'dimanche' : 'lundi'; ecrire('semaine', etat.semaine);
+  const s = e.target.closest('select[data-menu]'); if (!s) return;
+  if (s.dataset.menu === 'semaine') { etat.semaine = s.value === 'dimanche' ? 'dimanche' : 'lundi'; ecrire('semaine', etat.semaine); return; }
+  action(s.dataset.menu + '-' + s.value, s);
 });
 /* déroulants (<details>) : ouverture et fermeture en douceur.
    On anime un conteneur ordinaire (.dt-corps, toujours en overflow:hidden) plutôt que le <details> lui-même :
@@ -1125,6 +1126,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     merci: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
     poisson: '<path d="M21.5 12c-1.8-3.4-4.6-5.4-8-5.4S7.4 8.6 6.2 12c1.2 3.4 3.9 5.4 7.3 5.4s6.2-2 8-5.4z"/><path d="M6.2 12L2.5 8v8z"/><circle cx="16.8" cy="11" r="1" fill="currentColor" stroke="none"/>'
   };
+  const menu = (i, t, act, opts, val) => `<label class="rg-l rg-sel">${ic(ICO[i])}<span class="rg-t">${t}</span><span class="rg-v"><select data-menu="${act}" aria-label="${t}">${opts.map(([v, l]) => `<option value="${v}"${val === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>`;
   const choix = (act, opts, val) => `<div class="rg-seg">${opts.map(([v, l]) => `<button data-act="${act}-${v}" aria-pressed="${val === v}">${l}</button>`).join('')}</div>`;
   const inter = (k, i, t, s) => `<div class="rg-l">${ic(ICO[i])}<span class="rg-t">${t}${s ? `<small>${s}</small>` : ''}</span><button class="inter" role="switch" aria-checked="${n[k]}" data-act="notif-${k}" aria-label="${t}"></button></div>`;
   const lien = (attr, i, t, v = '') => `<button class="rg-l" ${attr}>${ic(ICO[i])}<span class="rg-t">${t}</span>${v ? `<span class="rg-v">${v}</span>` : ''}${ch}</button>`;
@@ -1146,14 +1148,14 @@ PAGES.parametres = { haut: 'fermer', rendre() {
 
     <p class="rg-h">Préférences</p>
     <div class="rg-g">
-      ${bloc('cal', 'Calendrier', choix('cal', [['revise', 'Révisé'], ['julien', 'Julien']], etat.calendrier))}
-      <label class="rg-l rg-sel">${ic(ICO.cal)}<span class="rg-t">Début de semaine</span><span class="rg-v"><select data-sel="semaine" aria-label="Premier jour de la semaine">${[['lundi', 'Lundi'], ['dimanche', 'Dimanche']].map(([v, l]) => `<option value="${v}"${etat.semaine === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>
-      ${bloc('livre', 'Usage des lectures', choix('usage', [['grec', 'Grec'], ['slave', 'Slave']], etat.usage))}
+      ${menu('cal', 'Calendrier', 'cal', [['revise', 'Révisé'], ['julien', 'Julien']], etat.calendrier)}
+      ${menu('cal', 'Début de semaine', 'semaine', [['lundi', 'Lundi'], ['dimanche', 'Dimanche']], etat.semaine)}
+      ${menu('livre', 'Usage des lectures', 'usage', [['grec', 'Grec'], ['slave', 'Slave']], etat.usage)}
     </div>
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
 
     <p class="rg-h">Apparence</p>
-    <div class="rg-g">${bloc('theme', 'Thème', choix('theme', [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre'], ['profond', 'Noir']], etat.theme))}</div>
+    <div class="rg-g">${menu('theme', 'Thème', 'theme', [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre'], ['profond', 'Noir']], etat.theme)}</div>
     <p class="rg-note">« Noir » éteint complètement le fond, pour la lecture de nuit.</p>
 
     <p class="rg-h">Notifications</p>
@@ -1164,7 +1166,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <p class="rg-h">Général</p>
     <div class="rg-g">
       ${lien('data-go="liste-paroisses"', 'eglise', 'Ma paroisse', 'À choisir')}
-      ${bloc('langue', 'Langue', `<div class="rg-seg"><button data-act="langue-fr" aria-pressed="${etat.langue !== 'en'}"><span lang="fr">Français</span></button><button data-act="langue-en" aria-pressed="${etat.langue === 'en'}"><span lang="en">English</span></button></div>`)}
+      ${menu('langue', 'Langue', 'langue', [['fr', 'Français'], ['en', 'English']], etat.langue === 'en' ? 'en' : 'fr')}
     </div>
 
     <p class="rg-h">Aide</p>
