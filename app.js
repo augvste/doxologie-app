@@ -1855,7 +1855,7 @@ function feuilleChapitres(id) {
 function feuilleCommentaires(k) {
   const v = k ?? etat.verset ?? 0, n = nbCom(v);
   const coms = D.COMMENTAIRES.slice(0, Math.max(1, Math.min(n, D.COMMENTAIRES.length)));
-  feuille(`${teteFeuille('La Bible', 'Commentaires des Pères', '')}
+  feuille(`${teteFeuille('La Bible', 'Commentaires patristiques', '')}
     <div class="cp-verset"><small>Jean 1, ${v + 1}</small><p>${esc(D.JEAN1.fr[v])}</p></div>
     <p class="cp-n">${n} commentaire${n > 1 ? 's' : ''}</p>
     ${coms.map((c, i) => `<article class="cp-carte">
