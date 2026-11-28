@@ -283,7 +283,7 @@ window.EN = { t: {
   'Livres poétiques et sapientiaux': 'Poetic and wisdom books',
   'De Josué aux Maccabées · 19 livres': 'From Joshua to Maccabees · 19 books',
   'Psautier et Sagesse · 8 livres': 'Psalter and Wisdom · 8 books',
-  'Grands et petits prophètes · 19 livres': 'Major and minor prophets · 19 books',
+  'Petits et grands prophètes · 19 livres': 'Minor and major prophets · 19 books',
   'Mgr Paul Guérin, Les Petits Bollandistes': 'Mgr Paul Guérin, The Petits Bollandistes',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
