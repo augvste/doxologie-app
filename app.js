@@ -720,6 +720,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
   </section>`,
     gaules: () => `
   <section class="sec">
+    <div class="sec-tete"><div><h2 class="h2">Découvrez nos saints</h2></div></div>
     <div class="grandes-cartes"><button class="grande-carte gc-gaules-acc" data-go="gaules"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Collection</span><span class="t">Vies des saints<br>des Gaules</span><span class="st">Les saints de nos terres</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></div>
   </section>`,
     saints: () => `
