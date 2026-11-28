@@ -600,7 +600,7 @@ PAGES.chapitres = { onglet: 'bible', haut: 'retour', image: true, rendre(id) {
   </section>
   <div class="ch-corps">
     <button class="ch-reprendre" ${jean ? 'data-go="bible"' : `data-act="ouvrir-chap" data-livre="${L.id}" data-chap="1"`}>
-      <span class="ch-r-ic">${jean ? anneau : ''}<b>${jean ? 1 : sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4z"/>', 18)}</b></span>
+      <span class="ch-r-ic">${jean ? anneau : ''}<b>${jean ? 1 : sv('<path d="M8 5.2v13.6a.9.9 0 001.4.75l10.2-6.8a.9.9 0 000-1.5L9.4 4.45A.9.9 0 008 5.2z" fill="currentColor" stroke="none"/>', 17)}</b></span>
       <span class="ch-r-tx"><small>${jean ? 'Reprendre' : 'Commencer'}</small><b>${psaumes ? 'Psaume' : 'Chapitre'} 1${jean ? `, verset ${v + 1}` : ''}</b><span>${jean ? esc(D.JEAN1.fr[v]) : `Le début ${psaumes ? 'du Psautier' : 'du livre'}`}</span></span>
       <span class="ch-r-fl">${fl}</span>
     </button>
