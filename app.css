@@ -2639,3 +2639,4 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .gv-reperes div,:root[data-dx="sombre"] .gv-cit{box-shadow:none}
 .gv-chapeau{font-size:.95em;line-height:1.5}
 .gv-reperes div:last-child{grid-column:auto}
+.gv-heros img,.gl2-tete .ch-couv img{object-position:50% 22%}
