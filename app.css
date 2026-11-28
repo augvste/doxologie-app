@@ -1819,3 +1819,11 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .acc-cal-date{background:var(--carte)}
 .acc-cal-ico{width:58px;height:64px;flex:none;border-radius:14px;overflow:hidden}
 .acc-cal-ico img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+
+/* Calendrier : fond de coupole (comme la maquette « Style du site ») — en bas de page, pâle, en fondu vers le haut */
+.cal::before,.cal::after{display:none}
+.cal{padding-bottom:40px}
+.cal-fond{position:absolute;left:0;right:0;bottom:0;width:100%;height:760px;object-fit:cover;object-position:50% 30%;opacity:.22;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.55) 48%,#000 78%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.18) 22%,rgba(0,0,0,.55) 48%,#000 78%)}
+:root[data-dx="sombre"] .cal-fond,:root[data-dx="profond"] .cal-fond{opacity:.5}
+.cal-fond{bottom:-120px;height:880px}
+:root[data-dx="sombre"] .cal-fond,:root[data-dx="profond"] .cal-fond{opacity:.34}

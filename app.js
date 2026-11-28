@@ -866,7 +866,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
       ${s ? `<button class="cal-saint" data-act="ouvrir-jour-${choisi}">${medaillon(s)}<span><small>Saint du jour</small>${esc(nomCourt(s.nom))}</span><span class="cal-go">Ouvrir ${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`
         : `<p class="cal-note">Démo : les saints et les lectures de ce jour ne sont pas encore chargés (seuls le 26 et le 27 novembre le sont).</p>`}
     </div>`;
-  return `<div class="cal" style="padding-top:84px">
+  return `<div class="cal" style="padding-top:84px"><img class="cal-fond" src="v/cal-coupole.jpg" alt="">
     <h1 class="h1 pad cal-titre" style="font-size:44px;font-weight:600">Calendrier</h1>
     <div class="cal-carte">
       <div class="cal-tete">
