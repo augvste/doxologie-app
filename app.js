@@ -1197,6 +1197,14 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
     </div>
     ${fiche}
     ${fetesMois.length ? `<p class="rg-h cal-h">Grandes fêtes du mois</p><div class="cal-liste">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}">${FETES_IMG[k] ? `<span class="cal-ico"><img src="${FETES_IMG[k]}" alt=""></span>` : `<span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span>`}<span class="cal-nom">${FETES_IMG[k] ? `<small class="cal-nom-d">${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</small>` : ''}${esc(n)}</span></button>`).join('')}</div>` : ''}
+    <p class="rg-h cal-h">Découvrez nos saints</p>
+    <section class="sec cal-saints">
+    <div class="carrousel">${Object.entries(D.SAINTS).filter(([, x]) => x.image && /^(Saints?|Sainte|Vénérable)/.test(x.nom)).map(([id, x]) => `<button class="carte-saint" data-go="saint-${id}"><img src="${x.image}" alt=""><span class="nom">${titreCarte(nomCourt(x.nom))}</span><span class="fl">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 13)}</span></button>`).join('')}</div>
+    <div class="grandes-cartes">
+      <button class="grande-carte gc-gaules-acc" data-go="gaules"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Collection</span><span class="t">Vies des saints<br>des Gaules</span><span class="st">Les saints de nos terres</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
+      <button class="grande-carte gc-saints-acc" data-go="saints"><img src="v/georges-icone.jpg" alt=""><span class="in"><span class="sur">Synaxaire</span><span class="t">Vies des saints<br>du jour</span><span class="st">Tous les saints fêtés aujourd’hui</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
+    </div>
+    </section>
     <p class="rg-h cal-h">Carêmes</p>
     <div class="cal-cars">${careme.filter(c => c[3] >= AUJ).map(c => { const enCours = c[2] <= AUJ, tot = jours(c[2], c[3]) + 1, fait = enCours ? jours(c[2], AUJ) + 1 : 0;
       return `<div class="cal-car${enCours ? ' en-cours' : ''}"><div class="cal-car-l"><span class="cal-nom">${c[0]}</span>${enCours ? `<span class="cal-badge">En cours</span>` : `<span class="cal-badge cal-avenir">À venir</span>`}</div><small>${c[1]}</small>${enCours ? `<div class="cal-barre"><i style="width:${Math.round(fait / tot * 100)}%"></i></div><small class="cal-reste">Jour ${fait} sur ${tot} · encore ${tot - fait} jour${tot - fait > 1 ? 's' : ''}</small>` : `<small class="cal-reste">Dans ${jours(AUJ, c[2])} jour${jours(AUJ, c[2]) > 1 ? 's' : ''} · ${tot} jour${tot > 1 ? 's' : ''} de jeûne</small>`}</div>`; }).join('')}</div>

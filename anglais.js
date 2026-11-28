@@ -296,6 +296,7 @@ window.EN = { t: {
   'Martyrs': 'Martyrs',
   'Vierges': 'Virgins',
   'À propos': 'About',
+  'Découvrez nos saints': 'Discover our saints', 'Vies des saints<br>du jour': 'Lives of the saints<br>of the day', 'Tous les saints fêtés aujourd’hui': 'All the saints celebrated today',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

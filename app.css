@@ -2658,3 +2658,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .gl2-ico svg{width:24px;height:24px}
 .gl2-l{gap:10px}
 .gl2-credits{margin:14px 4px 0;font-size:11px;line-height:1.45;color:var(--pale)}
+/* Calendrier : « Découvrez nos saints » (cartes des saints + collections) */
+.cal-saints{margin-top:0}
+.cal-saints .grandes-cartes{margin-top:14px}
