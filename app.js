@@ -789,10 +789,19 @@ PAGES.saints = { onglet: 'aujourdhui', haut: 'retour', rendre() {
     <h2 class="titre2 vs-titre"><span class="l1">Vies</span><span class="l2">des saints</span></h2>
     <p class="vs-compte">${nSyn + nGau} saints fêtés ce jour</p>
   </div>
+  <div class="vs-decouvrir">
+  <div class="vs-dc-tete pad"><h2 class="h2">Découvrez nos saints</h2><button class="lien-souligne" data-go="calendrier"><span>Calendrier</span>${I.fleche}</button></div>
+  ${(() => { /* petit calendrier de la semaine : choisir un jour pour voir ses saints */
+    const d0 = dateDe(etat.jour), lun = new Date(d0); lun.setDate(d0.getDate() - (d0.getDay() + 6) % 7);
+    const jrs = etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    return `<div class="vs-sem">${jrs.map((l, i) => { const x = new Date(lun); x.setDate(lun.getDate() + i); const iso = isoDe(x), plein = !!D.JOURS[iso];
+      return `<button class="vs-jr${plein ? ' plein' : ''}" data-act="vsjour-${iso}" aria-pressed="${iso === etat.jour}"><small>${l}</small><b>${x.getDate()}</b><i></i></button>`; }).join('')}</div>
+    <p class="vs-sem-mois">${MOIS[lun.getMonth()][0].toUpperCase() + MOIS[lun.getMonth()].slice(1)} ${lun.getFullYear()}</p>`; })()}
   <div class="seg vs-seg"><button data-act="ong-synaxaire" aria-pressed="${syn}">Synaxaire <em>(${nSyn})</em></button><button data-act="ong-gaulois" aria-pressed="${!syn}">Saints Gaulois <em>(${nGau})</em></button></div>
   ${syn ? '' : `<button class="gl-carte" data-go="gaules"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Collection</span><span class="t">Vies des saints<br>des Gaules</span></span></button>`}
   <p class="groupe-titre vs-source">${syn ? 'Synaxaire du père Macaire de Simonos-Pétra' : 'Les Petits Bollandistes'}</p>
-  ${syn ? lignesSyn : lignesGau}`;
+  ${syn ? lignesSyn : lignesGau}
+  </div>`;
 } };
 
 /* Vies des saints des Gaules (collection des Petits Bollandistes) */
@@ -1197,14 +1206,6 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
     </div>
     ${fiche}
     ${fetesMois.length ? `<p class="rg-h cal-h">Grandes fêtes du mois</p><div class="cal-liste">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}">${FETES_IMG[k] ? `<span class="cal-ico"><img src="${FETES_IMG[k]}" alt=""></span>` : `<span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span>`}<span class="cal-nom">${FETES_IMG[k] ? `<small class="cal-nom-d">${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</small>` : ''}${esc(n)}</span></button>`).join('')}</div>` : ''}
-    <p class="rg-h cal-h">Découvrez nos saints</p>
-    <section class="sec cal-saints">
-    <div class="carrousel">${Object.entries(D.SAINTS).filter(([, x]) => x.image && /^(Saints?|Sainte|Vénérable)/.test(x.nom)).map(([id, x]) => `<button class="carte-saint" data-go="saint-${id}"><img src="${x.image}" alt=""><span class="nom">${titreCarte(nomCourt(x.nom))}</span><span class="fl">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 13)}</span></button>`).join('')}</div>
-    <div class="grandes-cartes">
-      <button class="grande-carte gc-gaules-acc" data-go="gaules"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Collection</span><span class="t">Vies des saints<br>des Gaules</span><span class="st">Les saints de nos terres</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
-      <button class="grande-carte gc-saints-acc" data-go="saints"><img src="v/georges-icone.jpg" alt=""><span class="in"><span class="sur">Synaxaire</span><span class="t">Vies des saints<br>du jour</span><span class="st">Tous les saints fêtés aujourd’hui</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
-    </div>
-    </section>
     <p class="rg-h cal-h">Carêmes</p>
     <div class="cal-cars">${careme.filter(c => c[3] >= AUJ).map(c => { const enCours = c[2] <= AUJ, tot = jours(c[2], c[3]) + 1, fait = enCours ? jours(c[2], AUJ) + 1 : 0;
       return `<div class="cal-car${enCours ? ' en-cours' : ''}"><div class="cal-car-l"><span class="cal-nom">${c[0]}</span>${enCours ? `<span class="cal-badge">En cours</span>` : `<span class="cal-badge cal-avenir">À venir</span>`}</div><small>${c[1]}</small>${enCours ? `<div class="cal-barre"><i style="width:${Math.round(fait / tot * 100)}%"></i></div><small class="cal-reste">Jour ${fait} sur ${tot} · encore ${tot - fait} jour${tot - fait > 1 ? 's' : ''}</small>` : `<small class="cal-reste">Dans ${jours(AUJ, c[2])} jour${jours(AUJ, c[2]) > 1 ? 's' : ''} · ${tot} jour${tot > 1 ? 's' : ''} de jeûne</small>`}</div>`; }).join('')}</div>
@@ -2270,6 +2271,7 @@ function action(a, el) {
   if (a.startsWith('mois')) { let [y, m] = etat.mois; m += a === 'mois+1' ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; rendre(); return fonduCal(); }
   if (a.startsWith('gmois-')) { etat.moisGaules = +a.slice(6); return rendre(); }
   if (a.startsWith('ong-')) { etat.ongletSaints = a.slice(4); return rendre(); }
+  if (a.startsWith('vsjour-')) { const iso = a.slice(7); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; return rendre(); }
   if (a.startsWith('fav-')) { const id = a.slice(4), i = etat.favoris.indexOf(id); if (i < 0) etat.favoris.push(id); else etat.favoris.splice(i, 1); ecrire('favoris', etat.favoris); dire(i < 0 ? 'Ajouté à vos favoris' : 'Retiré de vos favoris'); return rendre(); }
   if (a === 'partager') { if (navigator.share) navigator.share({ title: 'Doxologie', url: 'https://doxologie.fr' }).catch(() => {}); else dire('Lien copié'); return; }
   if (a === 'signaler') return el && el.closest('.signaler') ? bulleSignaler(el) : feuilleSignaler();
