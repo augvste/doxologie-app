@@ -1827,3 +1827,18 @@ img[src*="logo-couleur"]{border-radius:0!important}
 :root[data-dx="sombre"] .cal-fond,:root[data-dx="profond"] .cal-fond{opacity:.5}
 .cal-fond{bottom:-120px;height:880px}
 :root[data-dx="sombre"] .cal-fond,:root[data-dx="profond"] .cal-fond{opacity:.34}
+
+/* Paragraphe déroulant qui explique la fête (calendrier et accueil) */
+.fete-exp{margin-top:12px;border-top:1px solid var(--trait);padding-top:10px}
+.fete-exp summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--titre);-webkit-tap-highlight-color:transparent}
+.fete-exp summary::-webkit-details-marker{display:none}
+.fete-exp summary svg{transition:transform .25s;color:var(--doux)}
+.fete-exp[open] summary svg{transform:rotate(180deg)}
+.fete-exp p{margin:8px 0 2px;font-family:var(--serif, Georgia, serif);font-size:15.5px;line-height:1.5;color:var(--texte)}
+.fete-exp[open] p{animation:fete-exp .3s ease-out}
+@keyframes fete-exp{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.acc-cal-bloc{border-radius:22px;background:var(--carte2);border:1px solid var(--trait);overflow:hidden}
+.acc-cal-bloc .acc-cal{border:0;border-radius:0;background:none}
+.fete-exp.acc{margin:0 12px;padding:10px 2px 12px}
+.fete-exp.acc p{margin-bottom:0}
+@media (prefers-reduced-motion:reduce){.fete-exp[open] p{animation:none}}

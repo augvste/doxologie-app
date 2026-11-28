@@ -550,10 +550,10 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     let f = Object.entries(FETES).filter(([k]) => k.startsWith(cle));
     const titreF = f.length ? 'Fêtes du mois' : 'Prochaine fête';
     if (!f.length) f = Object.entries(FETES).filter(([k]) => k > etat.jour).sort().slice(0, 1);
-    return `<section class="sec sec-cal"><button class="acc-cal" data-go="calendrier">
+    return `<section class="sec sec-cal"><div class="acc-cal-bloc"><button class="acc-cal" data-go="calendrier">
       ${f[0] && FETES_IMG[f[0][0]] ? `<span class="acc-cal-ico"><img src="${FETES_IMG[f[0][0]]}" alt=""></span>` : `<span class="acc-cal-date"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${MOIS_C[d.getMonth()]}</small></span>`}
       <span class="acc-cal-tx"><span class="acc-cal-h">${titreF}</span>${f.slice(0, 2).map(([k, n]) => `<span class="acc-cal-f"><b>${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</b> ${esc(n)}</span>`).join('')}</span>
-      <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></section>`; })()}
+      <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>${f[0] ? expFete(f[0][0], 'acc') : ''}</div></section>`; })()}
   ${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '<!--'}<section class="sec">
     <div class="sec-tete"><div><h2 class="h2">Fêtés ce jour</h2></div><button class="lien-souligne" data-go="saints"><span>Tous les saints</span>${I.fleche}</button></div>
     <div class="carrousel">${j.fetes.filter(id => !idsHeros(j).includes(id)).map(id => { const x = D.SAINTS[id]; return `<button class="carte-saint" data-go="saint-${id}">${x.image ? `<img src="${x.image}" alt="">` : `<span class="lettre-fond">${x.nom.replace(/^(Saint|Vénérable Père)\s+/, '')[0]}</span>`}<span class="nom">${titreCarte(nomCourt(x.nom))}${x.auteur ? `<span class="aut">${x.auteur}</span>` : ''}</span><span class="fl">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 13)}</span></button>`; }).join('')}</div>
@@ -823,6 +823,16 @@ PAGES.bible = { onglet: 'bible', rendre() {
 /* Calendrier */
 /* icônes des fêtes (à compléter) */
 const FETES_IMG = { '2026-11-21': 'v/il-est-digne2.jpg' };
+/* explication courte de chaque fête (paragraphe déroulant) */
+const FETES_TXT = {
+  '2026-11-21': 'Vers l’âge de trois ans, la Vierge Marie est conduite par ses parents, Joachim et Anne, au Temple de Jérusalem pour y être consacrée à Dieu. Elle y grandit dans la prière jusqu’à ses fiançailles avec Joseph. L’Église voit en elle le vrai Temple, qui accueillera le Christ.',
+  '2026-12-25': 'Le Fils de Dieu naît de la Vierge Marie à Bethléem : Dieu se fait homme pour que l’homme soit uni à Dieu. Les bergers et les mages viennent l’adorer. La fête est préparée par le carême de la Nativité.',
+  '2027-01-06': 'Le Christ est baptisé dans le Jourdain par saint Jean-Baptiste. La Trinité se manifeste : la voix du Père se fait entendre, l’Esprit descend comme une colombe. Ce jour-là, l’Église bénit solennellement les eaux.',
+  '2027-02-02': 'Quarante jours après sa naissance, Jésus est présenté au Temple par Marie et Joseph. Le vieillard Syméon le reçoit dans ses bras et reconnaît en lui le Sauveur ; la prophétesse Anne l’annonce à tous.',
+  '2026-09-08': 'Naissance de la Vierge Marie, fille de Joachim et Anne, restés longtemps sans enfant. C’est la première grande fête de l’année liturgique, qui commence le 1ᵉʳ septembre : l’aube du salut.',
+  '2026-09-14': 'L’Église rappelle la découverte de la Croix du Christ à Jérusalem par sainte Hélène, au IVᵉ siècle, et son élévation devant le peuple. La Croix, instrument de mort, devient signe de victoire. C’est un jour de jeûne.',
+};
+const expFete = (iso, cls = '') => FETES_TXT[iso] ? `<details class="fete-exp ${cls}"><summary><span>Comprendre la fête</span>${sv('<path d="M6 9l6 6 6-6"/>', 14)}</summary><p>${FETES_TXT[iso]}</p></details>` : '';
 const FETES = { '2026-11-21': 'Entrée au Temple de la Très Sainte Mère de Dieu', '2026-12-25': 'Nativité de notre Seigneur Jésus-Christ', '2027-01-06': 'Théophanie de notre Seigneur', '2027-02-02': 'Sainte Rencontre du Seigneur', '2026-09-08': 'Nativité de la Très Sainte Mère de Dieu', '2026-09-14': 'Exaltation de la Sainte Croix' };
 function jeune(d) {
   const iso = isoDe(d), m = d.getMonth() + 1, j = d.getDate();
@@ -863,6 +873,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
       <h2>${dd.getDate()} ${MOIS[dd.getMonth()]}${dd.getFullYear() !== new Date().getFullYear() ? ' ' + dd.getFullYear() : ''}</h2>
       ${f ? `<p class="cal-fete">${esc(f)}</p>` : ''}
       <div class="cal-ps">${pastilles}</div>
+      ${f ? expFete(choisi) : ''}
       ${s ? `<button class="cal-saint" data-act="ouvrir-jour-${choisi}">${medaillon(s)}<span><small>Saint du jour</small>${esc(nomCourt(s.nom))}</span><span class="cal-go">Ouvrir ${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`
         : `<p class="cal-note">Démo : les saints et les lectures de ce jour ne sont pas encore chargés (seuls le 26 et le 27 novembre le sont).</p>`}
     </div>`;
