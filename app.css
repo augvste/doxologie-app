@@ -1850,3 +1850,41 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .grande-carte.gc-priere .in{position:static}
 .grande-carte.gc-priere .sur{position:absolute;top:16px;left:18px;z-index:2}
 .grande-carte.gc-priere .t{position:relative;z-index:2;margin-top:0}
+
+/* Accueil : bouton « Personnaliser » en bas, feuille de réglage des blocs */
+.signaler.acc-bas{flex-direction:column;align-items:center;gap:10px}
+.grande-carte.gc-carte-acc{background:#3e5a4a}
+.grande-carte.gc-carte-acc::before{background:linear-gradient(90deg,rgba(30,50,40,.85) 25%,rgba(30,50,40,0) 75%)}
+.grande-carte.gc-saints-acc{background:#5a3a22}
+.grande-carte.gc-saints-acc img{object-position:50% 25%}
+.grande-carte.gc-saints-acc::before{background:linear-gradient(90deg,rgba(50,30,15,.9) 30%,rgba(50,30,15,0) 80%)}
+.pa-intro{margin-top:4px}
+.pa-h{margin:18px 4px 7px;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}
+.pa-g{border-radius:16px;background:var(--carte2);border:1px solid var(--trait);overflow:hidden}
+.pa-l{display:flex;align-items:center;gap:6px;width:100%;min-height:52px;padding:6px 8px 6px 16px;text-align:left;color:var(--titre)}
+.pa-l+.pa-l{border-top:1px solid var(--trait)}
+.pa-n{flex:1;min-width:0;font-size:16px;font-weight:500}
+.pa-b{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--titre);background:var(--carte)}
+.pa-b:disabled{opacity:.3}
+.pa-moins{color:#c0392b}
+.pa-plus{color:#2e8b57}
+:root[data-dx="sombre"] .pa-moins,:root[data-dx="profond"] .pa-moins{color:#ff7a6e}
+:root[data-dx="sombre"] .pa-plus,:root[data-dx="profond"] .pa-plus{color:#6fd39a}
+.pa-vide{margin:0;padding:16px;color:var(--doux);font-size:15px}
+.pa-raz{display:block;margin:16px auto 4px;font-size:14.5px;font-weight:600;color:var(--doux);text-decoration:underline;text-underline-offset:3px}
+/* Remerciements */
+.mc{}
+.mc-sur{margin:0 20px 6px}
+.mc-titre{margin:0 20px 14px}
+.mc-titre .l2{color:#8f7330}
+:root[data-dx="sombre"] .mc-sur,:root[data-dx="sombre"] .mc-titre .l2,:root[data-dx="profond"] .mc-sur,:root[data-dx="profond"] .mc-titre .l2{color:var(--or-vif)}
+.mc-intro{margin:0 20px 6px;font-size:17px;line-height:1.5;color:var(--doux)}
+.mc-l{min-height:58px;padding:14px 18px}
+.mc-l .rg-t{font-weight:600;font-size:16.5px}
+.mc-l .rg-t small{display:block;margin-top:3px;font-weight:400;font-size:14.5px;color:var(--doux)}
+.mc-l+.mc-l{border-top:1px solid var(--trait)}
+.mc-merci{padding:4px 18px}
+.mc-merci p{margin:14px 0;font-size:16px;line-height:1.6;color:var(--texte)}
+.mc-merci b{font-weight:600;color:var(--titre)}
+.mc-gloire{margin:34px 20px 10px;text-align:center;font-family:var(--ital);font-style:italic;font-size:27px;color:#8f7330}
+:root[data-dx="sombre"] .mc-gloire,:root[data-dx="profond"] .mc-gloire{color:var(--or-vif)}

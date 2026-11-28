@@ -545,6 +545,8 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     <p class="it salut">${salut}</p>
     <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune"><span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(etat.paroisse) : 'Votre paroisse'}</span></button>${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
   </div>
+  ${blocsAccueil({
+    cal: () => `
   ${(() => { /* petit bloc calendrier : la prochaine grande fête (une seule) */
     const f = Object.entries(FETES).filter(([k]) => k >= etat.jour).sort().slice(0, 1);
     if (!f.length) return '';
@@ -552,33 +554,47 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     return `<section class="sec sec-cal"><div class="acc-cal-bloc"><button class="acc-cal" data-act="cal-fete-${f[0][0]}">
       ${f[0] && FETES_IMG[f[0][0]] ? `<span class="acc-cal-ico"><img src="${FETES_IMG[f[0][0]]}" alt=""></span>` : `<span class="acc-cal-date"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${MOIS_C[d.getMonth()]}</small></span>`}
       <span class="acc-cal-tx"><span class="acc-cal-h">${titreF}</span>${f.map(([k, n]) => `<span class="acc-cal-f"><b>${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</b> ${esc(n)}</span>`).join('')}</span>
-      <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>${f[0] ? expFete(f[0][0], 'acc') : ''}</div></section>`; })()}
+      <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>${f[0] ? expFete(f[0][0], 'acc') : ''}</div></section>`; })()}`,
+    fetes: () => `
   ${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '<!--'}<section class="sec">
     <div class="sec-tete"><div><h2 class="h2">Fêtés ce jour</h2></div><button class="lien-souligne" data-go="saints"><span>Tous les saints</span>${I.fleche}</button></div>
     <div class="carrousel">${j.fetes.filter(id => !idsHeros(j).includes(id)).map(id => { const x = D.SAINTS[id]; return `<button class="carte-saint" data-go="saint-${id}">${x.image ? `<img src="${x.image}" alt="">` : `<span class="lettre-fond">${x.nom.replace(/^(Saint|Vénérable Père)\s+/, '')[0]}</span>`}<span class="nom">${titreCarte(nomCourt(x.nom))}${x.auteur ? `<span class="aut">${x.auteur}</span>` : ''}</span><span class="fl">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 13)}</span></button>`; }).join('')}</div>
-  </section>${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '-->'}
+  </section>${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '-->'}`,
+    priere: () => `
   <section class="sec sec-priere">
     <div class="grandes-cartes">
       ${soir() ? `<button class="grande-carte gc-priere" data-go="priere-soir"><img src="v/bandeau-soir.svg" alt=""><span class="in"><span class="sur">À cette heure</span><span class="t">Prières du soir</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>`
         : `<button class="grande-carte gc-priere gc-matin gc-ville" data-go="priere-matin"><img src="v/matin-ville-carte.jpg" alt=""><span class="in"><span class="sur">À cette heure</span><span class="t">Prières du matin</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>`}
     </div>
-  </section>
+  </section>`,
+    radio: () => `
   <section class="sec sec-radio-t">
     <div class="sec-tete"><div><h2 class="h2">Radio</h2></div></div>
     <div class="sec-radio pad">${carteRadio()}</div>
-  </section>
+  </section>`,
+    lectures: () => `
   <section class="sec">
     <div class="sec-tete"><div><h2 class="h2">Lectures du jour</h2></div></div>
     <div class="grandes-cartes">
       <button class="grande-carte gc-ecr" data-go="lecture-apotre"><img src="v/ecritures-manuscrit.jpg" alt=""><span class="in"><span class="t">Saintes Écritures<br>du jour</span><span class="st">L’Apôtre et l’Évangile</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
       <button class="grande-carte gc-hymno" data-go="hymnographie"><img src="v/hymno.jpg" alt=""><span class="in"><span class="t">Hymnographie<br>du jour</span><span class="st">Tropaires et kondakia</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
     </div>
-  </section>
+  </section>`,
+    videos: () => `
   <section class="sec">
     <div class="sec-tete"><div><h2 class="h2">Nos vidéos</h2></div><button class="lien-souligne" data-go="videos"><span>Voir tout</span>${I.fleche}</button></div>
     <div class="carrousel videos-accueil">${V.hero.filter(v => v.id !== '3PUnryNS0HM').map(v => carteVideo(v, true)).join('')}</div>
-  </section>
-  <div class="signaler"><button data-act="signaler">${I.drapeau}Signaler un bug ou une erreur</button></div>`;
+  </section>`,
+    carte: () => `
+  <section class="sec">
+    <div class="grandes-cartes"><button class="grande-carte gc-carte-acc" data-go="carte"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Près de vous</span><span class="t">Paroisses et reliques</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></div>
+  </section>`,
+    saints: () => `
+  <section class="sec">
+    <div class="grandes-cartes"><button class="grande-carte gc-saints-acc" data-go="saints"><img src="v/georges-icone.jpg" alt=""><span class="in"><span class="sur">Synaxaire</span><span class="t">Vies des saints</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></div>
+  </section>`,
+  })}
+  <div class="signaler acc-bas"><button data-act="perso-accueil">${sv('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>', 16)}Personnaliser l’accueil</button><button data-act="signaler">${I.drapeau}Signaler un bug ou une erreur</button></div>`;
 } };
 function carteVideo(v, montrerCat) {
   return `<a class="carte-video" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><span class="vign"><img src="v/thumbs/${v.id}.jpg" alt="" loading="lazy">${v.d ? `<span class="duree">${esc(v.d)}</span>` : ''}</span><h4>${esc(v.t)}</h4><span class="meta">${montrerCat ? esc(v.who || v.a || '') : esc((v.a || v.who || '') + (v.v ? ' · ' + v.v : ''))}</span></a>`;
@@ -824,7 +840,34 @@ PAGES.bible = { onglet: 'bible', rendre() {
 
 /* Calendrier */
 /* icônes des fêtes (à compléter) */
-const FETES_IMG = { '2026-11-21': 'v/il-est-digne2.jpg' };
+const FETES_IMG = { '2026-11-21': 'v/il-est-digne2.jpg', '2026-12-25': 'v/fetes/nativite.jpg', '2027-01-06': 'v/fetes/theophanie.jpg', '2027-02-02': 'v/fetes/rencontre.jpg', '2026-09-08': 'v/fetes/nativite-mdd.jpg', '2026-09-14': 'v/fetes/exaltation.jpg' };
+/* Accueil personnalisable : ordre et choix des blocs (gardés sur l'appareil) */
+const BLOCS_ACC = [['cal', 'Prochaine fête'], ['fetes', 'Fêtés ce jour'], ['priere', 'Prière de l’heure'], ['radio', 'Radio'], ['lectures', 'Lectures du jour'], ['videos', 'Nos vidéos'], ['carte', 'Paroisses et reliques'], ['saints', 'Vies des saints']];
+const ACC_DEFAUT = ['cal', 'fetes', 'priere', 'radio', 'lectures', 'videos'];
+const ordreAcc = () => { const o = lire('accueil', null); return Array.isArray(o) ? o.filter(k => BLOCS_ACC.some(b => b[0] === k)) : ACC_DEFAUT.slice(); };
+function blocsAccueil(B) { return ordreAcc().map(k => B[k] ? B[k]() : '').join('\n'); }
+function listePerso() {
+  const o = ordreAcc(), nom = k => BLOCS_ACC.find(b => b[0] === k)[1];
+  const fl = d => sv(d, 16);
+  const vis = o.map((k, i) => `<div class="pa-l" data-k="${k}"><span class="pa-n">${nom(k)}</span>
+      <button class="pa-b" data-act="acc-haut-${k}" aria-label="Monter" ${i === 0 ? 'disabled' : ''}>${fl('<path d="M12 18V6M6.5 11.5L12 6l5.5 5.5"/>')}</button>
+      <button class="pa-b" data-act="acc-bas-${k}" aria-label="Descendre" ${i === o.length - 1 ? 'disabled' : ''}>${fl('<path d="M12 6v12M6.5 12.5L12 18l5.5-5.5"/>')}</button>
+      <button class="pa-b pa-moins" data-act="acc-retirer-${k}" aria-label="Retirer">${fl('<path d="M6 12h12"/>')}</button></div>`).join('');
+  const caches = BLOCS_ACC.filter(b => !o.includes(b[0]));
+  return `<p class="pa-h">Sur l’accueil</p><div class="pa-g">${vis || '<p class="pa-vide">Aucun bloc : ajoutez-en ci-dessous.</p>'}</div>
+    ${caches.length ? `<p class="pa-h">À ajouter</p><div class="pa-g">${caches.map(([k, n]) => `<button class="pa-l pa-ajout" data-act="acc-ajout-${k}"><span class="pa-n">${n}</span><span class="pa-b pa-plus">${fl('<path d="M12 6v12M6 12h12"/>')}</span></button>`).join('')}</div>` : ''}`;
+}
+function feuillePerso() {
+  feuille(teteFeuille('Accueil', 'Personnaliser', 'l’accueil') + `<p class="feuille-txt pa-intro">Changez l’ordre des blocs, retirez ceux dont vous n’avez pas besoin, ajoutez-en d’autres.</p>
+    <div class="pa-liste">${listePerso()}</div>
+    <button class="pa-raz" data-act="acc-raz">Rétablir l’accueil d’origine</button>
+    <button class="sig-envoyer" data-ferme>Terminé</button>`);
+}
+function majPerso(o) {
+  if (o) ecrire('accueil', o); else { try { localStorage.removeItem('dx2-accueil'); } catch (e) {} }
+  const l = $('#fe .pa-liste'); if (l) l.innerHTML = listePerso();
+  const y = defile.scrollTop; rendre(); defile.scrollTop = y;
+}
 /* explication courte de chaque fête (paragraphe déroulant) */
 const FETES_TXT = {
   '2026-11-21': 'Vers l’âge de trois ans, la Vierge Marie est conduite par ses parents, Joachim et Anne, au Temple de Jérusalem pour y être consacrée à Dieu. Elle y grandit dans la prière jusqu’à ses fiançailles avec Joseph. L’Église voit en elle le vrai Temple, qui accueillera le Christ.',
@@ -940,6 +983,27 @@ PAGES.priere = { onglet: 'prieres', haut: 'retour', image: true, rendre(id) {
 } };
 
 /* Paramètres */
+/* Remerciements */
+PAGES.merci = { haut: 'retour', rendre() {
+  const ch = `<span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span>`;
+  const src = [['Synaxaire du hiéromoine Macaire de Simonos-Pétra', 'Vies des saints'], ['Père Denis Guillaume', 'Ménées, Pentecostaire, Triode'], ['Protodiacre Alexandre Kedroff', 'Tropaires et kondakia des grandes fêtes'], ['Les Petits Bollandistes', 'Vies des saints d’Occident'], ['Orthodox Church in America (OCA)', 'Vies des saints'], ['OrthoCal.info · theotex.org', 'Calendrier et lectures']];
+  return `<div class="rg mc">
+    <p class="gl-sur mc-sur">Doxologie</p>
+    <h2 class="titre2 mc-titre"><span class="l1">Nos</span><span class="l2">remerciements</span></h2>
+    <p class="mc-intro">Ce projet existe grâce à la générosité et au dévouement de beaucoup.</p>
+    <p class="rg-h">Développement</p>
+    <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Paco Arantes</span></div></div>
+    <p class="rg-h">Sources liturgiques</p>
+    <div class="rg-g">${src.map(([t, s]) => `<div class="rg-l mc-l"><span class="rg-t">${t}<small>${s}</small></span></div>`).join('')}</div>
+    <p class="rg-h">Merci</p>
+    <div class="rg-g mc-merci">
+      <p>À <b>David, Séraphin, Gabriel, Adrien, Daniel, Syméon, Sophrony, Mathieu, Christella, Vladimir et Marie</b>, pour leur soutien et leurs suggestions tout au long de ce travail.</p>
+      <p>À <b>nos chers pères</b>, pour leurs bénédictions, sans lesquelles rien n’aurait été entrepris.</p>
+      <p>À <b>nos donateurs</b> : ce projet n’aurait pas vu le jour sans leur générosité. C’est grâce à eux que l’application est, et demeurera, gratuite pour tous.</p>
+    </div>
+    <p class="mc-gloire">Gloire à Dieu pour toutes choses.</p>
+  </div>`;
+} };
 PAGES.parametres = { haut: 'fermer', rendre() {
   const n = etat.notifs;
   const ch = `<span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span>`;
@@ -1592,6 +1656,17 @@ function action(a, el) {
     else { const d = dateDe(etat.jour); d.setDate(d.getDate() + (a === 'jour+1' ? 1 : -1)); const iso = isoDe(d); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; }
     return changerJourHeros(a === 'jour-1' ? -1 : 1);
   }
+  if (a === 'perso-accueil') return feuillePerso();
+  if (a === 'acc-raz') return majPerso(null);
+  if (a.startsWith('acc-')) {
+    const [, op, k] = a.match(/^acc-(haut|bas|retirer|ajout)-(\w+)$/) || []; if (!op) return;
+    const o = ordreAcc(), i = o.indexOf(k);
+    if (op === 'haut' && i > 0) [o[i - 1], o[i]] = [o[i], o[i - 1]];
+    if (op === 'bas' && i >= 0 && i < o.length - 1) [o[i + 1], o[i]] = [o[i], o[i + 1]];
+    if (op === 'retirer' && i >= 0) o.splice(i, 1);
+    if (op === 'ajout' && i < 0) o.push(k);
+    return majPerso(o);
+  }
   if (a.startsWith('cal-fete-')) { /* accueil : ouvrir le calendrier sur le jour de la fête, fiche du jour en vue */
     const iso = a.slice(9), [y, mo] = iso.split('-').map(Number); etat.jourChoisi = iso; etat.mois = [y, mo - 1];
     aller('calendrier');
@@ -1655,7 +1730,7 @@ function action(a, el) {
   if (a === 'compte') return etat.compte ? feuilleMonCompte() : feuilleCompte();
   if (a === 'tuto') return lancerTuto();
   if (a === 'raz') { etat.surl = {}; etat.notes = {}; ecrire('surl', {}); ecrire('notes', {}); return dire('Progression remise à zéro'); }
-  if (a === 'merci') return modal(`<div class="tete"><h2>Remerciements</h2><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button></div><p style="line-height:1.6;font-size:17px;margin:0">Merci aux traducteurs, aux paroisses et à tous ceux qui font vivre Doxologie par leurs prières et leurs dons.</p>`);
+  if (a === 'merci') return aller('merci');
   /* Carte */
   if (a === 'carte-cherche') return carteChercheOuvrir();
   if (a === 'carte-cherche-fermer') return carteChercheFermer();
