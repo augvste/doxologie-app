@@ -1961,3 +1961,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2-texte{bottom:32px}
 .heros2 .bloc .cta{margin-top:52px}
 .heros2-points{bottom:91px}
+
+/* Calendrier : nouvelle coupole en fond, légèrement floutée */
+.cal-fond{filter:blur(3px) saturate(1.05);transform:scale(1.04)}
