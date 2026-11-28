@@ -171,6 +171,13 @@ function flouFond() {
 addEventListener('hashchange', () => { route = lireHash(); etat.verset = null; rendre(true); });
 
 /* ---------- barre du haut ---------- */
+/* photo du compte (icône du saint patron), sinon l'initiale, sinon une silhouette */
+function photoProfil() {
+  const c = etat.compte, im = c && c.patron && imageSaint(c.patron);
+  if (im) return `<span class="ib-av"><img src="${im}" alt=""></span>`;
+  if (c && c.prenom) return `<span class="ib-av ib-av-l">${esc(c.prenom[0].toUpperCase())}</span>`;
+  return `<span class="ib-av ib-av-vide">${sv('<circle cx="12" cy="9" r="3.6"/><path d="M5.2 19.5c1.2-3.4 3.8-5.2 6.8-5.2s5.6 1.8 6.8 5.2"/>', 18)}</span>`;
+}
 function barreHaut(cfg) {
   const logo = `<button class="logo" data-go="aujourdhui" aria-label="Doxologie, accueil"><img src="v/logo-couleur.svg" alt=""><span>Doxologie</span></button>`;
   let g = logo, d = '';
@@ -178,8 +185,8 @@ function barreHaut(cfg) {
   if (cfg.haut === 'fermer') d = `<button class="ib verre fermer-haut" data-act="retour" aria-label="Fermer">${I.croix}</button>`;
   else if (cfg.haut !== 'retour') {
     d = etat.menu
-      ? `<button class="ib verre" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre" data-go="parametres" aria-label="Paramètres">${I.rouage}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
-      : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib" data-act="menu" aria-label="Menu">${I.menu}</button>`;
+      ? `<button class="ib verre" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
+      : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
   }
   haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '');
   /* barre inchangée : on ne la redessine pas (sinon les icônes rejouent leur apparition, effet de flash) */
@@ -1048,15 +1055,15 @@ PAGES.prieres = { onglet: 'prieres', rendre() {
   const carte = (id, img, lib) => `<button data-go="priere-${id}" style="position:relative;display:block;height:146px;border-radius:20px;overflow:hidden;box-shadow:var(--ombre)"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.7))"></span><span style="position:absolute;left:10px;right:8px;bottom:9px;color:#fff;font-weight:700;font-size:15px;line-height:1.15;text-align:left">${lib}</span></button>`;
   return `<div style="padding-top:116px">
     <h1 class="h1 pad" style="font-size:44px;font-weight:600">Prières</h1>
-    <button data-go="priere-${s ? 'soir' : 'matin'}" style="position:relative;display:block;width:calc(100% - 28px);margin:22px 14px 0;height:178px;border-radius:24px;overflow:hidden;box-shadow:var(--ombre);background:${s ? '#232a58' : '#a9755f'}"${s ? '' : ' class="pr-ville"'}><img src="v/${s ? 'bandeau-soir.svg' : 'matin-ville-carte.jpg'}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:relative;display:block;padding:22px 18px;text-align:left;color:#fff"><span class="eb" style="color:${s ? '#f2a59c' : '#f0d27a'}">À cette heure</span><span style="display:block;font-size:26px;font-weight:700;margin-top:8px">Prières du ${s ? 'soir' : 'matin'}</span><span style="display:block;opacity:.85;margin-top:4px;font-size:15px">${s ? 'Avant le repos' : 'Au lever'}</span><span style="display:inline-flex;align-items:center;gap:10px;margin-top:18px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.55);font-weight:600">Commencer ${I.fleche}</span></span></button>
-    <h2 class="h2 pad" style="margin:34px 0 14px">En un clic</h2>
-    <div class="pad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${carte('initiales', 'v/initiales-chapelet.jpg', 'Prières initiales')}${carte('psaume50', 'v/psaume50.jpg', 'Psaume 50')}${carte('symbole', 'v/credo-main.jpg', 'Credo')}${carte('notrePere', 'v/notre-pere.jpg', 'Notre Père')}${carte('ilEstDigne', 'v/il-est-digne2.jpg', 'Il est digne')}${carte('route', 'v/priere-route.jpg', 'Prière pour la route')}</div>
-    <h2 class="h2 pad" style="margin:34px 0 14px">Au fil de la journée</h2>
-    <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button class="pr-heure" data-go="priere-${s ? 'soir' : 'matin'}" style="position:relative;display:block;width:calc(100% - 28px);margin:22px 14px 0;height:178px;border-radius:24px;overflow:hidden;box-shadow:var(--ombre);background:${s ? '#232a58' : '#a9755f'}"${s ? '' : ' class="pr-ville"'}><img src="v/${s ? 'bandeau-soir.svg' : 'matin-ville-carte.jpg'}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:relative;display:block;padding:22px 18px;text-align:left;color:#fff"><span class="eb" style="color:${s ? '#f2a59c' : '#f0d27a'}">À cette heure</span><span style="display:block;font-size:26px;font-weight:700;margin-top:8px">Prières du ${s ? 'soir' : 'matin'}</span><span style="display:block;opacity:.85;margin-top:4px;font-size:15px">${s ? 'Avant le repos' : 'Au lever'}</span><span style="display:inline-flex;align-items:center;gap:10px;margin-top:18px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.55);font-weight:600">Commencer ${I.fleche}</span></span></button>
+    <h2 class="h2 pad pr-c1" style="margin:34px 0 14px">En un clic</h2>
+    <div class="pad pr-g1" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${carte('initiales', 'v/initiales-chapelet.jpg', 'Prières initiales')}${carte('psaume50', 'v/psaume50.jpg', 'Psaume 50')}${carte('symbole', 'v/credo-main.jpg', 'Credo')}${carte('notrePere', 'v/notre-pere.jpg', 'Notre Père')}${carte('ilEstDigne', 'v/il-est-digne2.jpg', 'Il est digne')}${carte('route', 'v/priere-route.jpg', 'Prière pour la route')}</div>
+    <h2 class="h2 pad pr-c2" style="margin:34px 0 14px">Au fil de la journée</h2>
+    <div class="pad pr-g2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       ${[['matin', 'linear-gradient(#b98670,#d98a68)', '#fff', 'matin-ville-carte.jpg'], ['soir', 'linear-gradient(#2a2f6e,#5b4b9a)', '#fff', 'fond-soir.svg']].map(([id, bg, c, img]) => { const p = D.PRIERES[id]; return `<button data-go="priere-${id}" style="position:relative;display:block;height:214px;border-radius:22px;overflow:hidden;background:${bg};color:${c};text-align:left;box-shadow:var(--ombre)"><img src="v/${img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9${id === 'matin' ? ';object-position:72% 50%' : ''}">${id === 'matin' ? '<span style="position:absolute;inset:0;background:linear-gradient(rgba(90,62,52,.7),rgba(90,62,52,.1) 70%)"></span>' : ''}<span style="position:relative;display:block;padding:14px"><span style="display:block;font-size:16.5px;font-weight:700">${p.titre}</span><span style="display:block;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.3;margin-top:8px;opacity:.9">${p.citation}</span><span style="display:block;font-weight:600;font-size:13px;margin-top:6px;opacity:.75">— ${p.ref}</span></span><span style="position:absolute;left:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</span></button>`; }).join('')}
     </div>
-    <h2 class="h2 pad" style="margin:34px 0 14px">À table</h2>
-    <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${['avantRepas', 'apresRepas'].map(id => { const p = D.PRIERES[id]; return `<button data-go="priere-${id}" style="position:relative;display:block;height:214px;border-radius:22px;overflow:hidden;box-shadow:var(--ombre)"><img src="${p.image}" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.7))"></span><span style="position:absolute;left:12px;bottom:12px;color:#fff;text-align:left"><span style="display:block;font-weight:700;font-size:19px">${p.titre}</span><span style="display:block;font-size:13.5px;opacity:.85">${p.sous}</span></span></button>`; }).join('')}</div>
+    <h2 class="h2 pad pr-c3" style="margin:34px 0 14px">À table</h2>
+    <div class="pad pr-g3" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${['avantRepas', 'apresRepas'].map(id => { const p = D.PRIERES[id]; return `<button data-go="priere-${id}" style="position:relative;display:block;height:214px;border-radius:22px;overflow:hidden;box-shadow:var(--ombre)"><img src="${p.image}" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.7))"></span><span style="position:absolute;left:12px;bottom:12px;color:#fff;text-align:left"><span style="display:block;font-weight:700;font-size:19px">${p.titre}</span><span style="display:block;font-size:13.5px;opacity:.85">${p.sous}</span></span></button>`; }).join('')}</div>
   </div>`;
 } };
 PAGES.priere = { onglet: 'prieres', haut: 'retour', image: true, rendre(id) {
@@ -1973,18 +1980,35 @@ route = lireHash();
 rendre(true);
 /* ---------- visite guidée : un projecteur sur chaque fonction de l'accueil, une bulle qui l'explique ---------- */
 const TUTO = [
-  { c: true, t: 'Bienvenue dans', it: 'Doxologie', p: 'Une courte visite des principales fonctions de l’app. Une minute à peine.' },
-  { s: '.heros2 .cta', t: 'Le saint du jour', p: 'Lisez sa vie en un toucher. Glissez l’image pour découvrir les autres saints fêtés.' },
-  { s: '.date-fixe', t: 'Changer de jour', p: 'Les flèches parcourent le calendrier liturgique : saints, lectures et jeûnes de chaque jour.' },
-  { s: ['[data-act="ton"]', '[data-act="jeune"]'], t: 'Ton et jeûne', p: 'Le ton de la semaine et le jeûne en cours. Touchez-les pour en savoir plus.' },
-  { s: '.sec-radio', t: 'La radio', p: 'Chants liturgiques en direct ou à la demande, avec les paroles et leur traduction.' },
-  { s: '.sec-priere', t: 'À cette heure', p: 'La prière qui convient au moment : le matin, le soir, avant et après le repas.' },
-  { page: 'carte', s: '#onglets [data-go="carte"]', t: 'La carte', p: 'Paroisses, lieux de la vie des saints et reliques à vénérer. Changez de catégorie en haut de la carte.' },
-  { page: 'bible', s: '#onglets [data-go="bible"]', t: 'La Bible', p: 'Touchez un verset pour le surligner, l’annoter ou lire les commentaires des Pères.' },
-  { page: 'calendrier', s: '#onglets [data-go="calendrier"]', t: 'Le calendrier', p: 'Fêtes, jeûnes et lectures de toute l’année. Touchez un jour pour l’ouvrir.' },
-  { page: 'prieres', s: '#onglets [data-go="prieres"]', t: 'Les prières', p: 'Prières du matin et du soir, et pour chaque circonstance de la vie.' },
-  { s: '#haut [data-act="recherche"]', t: 'Rechercher', p: 'Un saint, une prière, un verset, une paroisse : tout se trouve ici.' },
-  { s: '#haut [data-act="menu"]', t: 'Menu et réglages', p: 'Votre compte, votre saint patron, les rappels et le thème de l’app.' },
+  { c: true, t: 'Bienvenue dans', it: 'Doxologie', p: 'Une courte visite des principales fonctions de l’app, page par page.' },
+  /* — Accueil — */
+  { g: 'Accueil', s: '.heros2 .cta', t: 'Le saint du jour', p: 'Lisez sa vie en un toucher. Glissez l’image pour découvrir les autres saints fêtés.' },
+  { g: 'Accueil', s: '.date-fixe', t: 'Changer de jour', p: 'Les flèches parcourent le calendrier liturgique : saints, lectures et jeûnes de chaque jour.' },
+  { g: 'Accueil', s: ['[data-act="ton"]', '[data-act="jeune"]'], t: 'Ton et jeûne', p: 'Le ton de la semaine et le jeûne en cours. Touchez-les pour en savoir plus.' },
+  { g: 'Accueil', s: '.sec-cal', t: 'La prochaine fête', p: 'Son icône, sa date et, en dépliant, une courte explication. Touchez-la pour l’ouvrir dans le calendrier.' },
+  { g: 'Accueil', s: '.sec-priere', t: 'À cette heure', p: 'La prière qui convient au moment : le matin, le soir, avant et après le repas.' },
+  { g: 'Accueil', s: '.sec-radio-t', t: 'La radio', p: 'Chants liturgiques en direct ou à la demande, avec les paroles et leur traduction.' },
+  { g: 'Accueil', s: '[data-act="perso-accueil"]', t: 'Votre accueil', p: 'Changez l’ordre des blocs, retirez-en ou ajoutez-en d’autres, à votre goût.' },
+  { g: 'Accueil', s: '#haut [data-act="recherche"]', t: 'Rechercher', p: 'Un saint, une prière, un verset, une paroisse : tout se trouve ici.' },
+  { g: 'Accueil', s: '#haut .ib-profil', t: 'Votre profil', p: 'Il ouvre le menu : notifications et réglages de votre compte, de votre saint patron et de l’app.' },
+  /* — Carte — */
+  { g: 'Carte', page: 'carte', s: '.seg-carte', t: 'Trois cartes en une', p: 'Paroisses, lieux de la vie des saints et reliques à vénérer : choisissez la catégorie en haut.' },
+  { g: 'Carte', page: 'carte', s: '.carte-barre .carrousel', t: 'Affiner', p: 'Cherchez un lieu, ou filtrez par juridiction, langue des offices et calendrier.' },
+  { g: 'Carte', page: 'carte', s: ['.carte-ctrl[data-go="liste-paroisses"]', '.carte-ctrl[data-act="ma-position"]', '.carte-ctrl[data-act="calques"]'], t: 'Les boutons', p: 'La liste des lieux, votre position sur la carte, et le choix du fond de carte.' },
+  /* — Bible — */
+  { g: 'Bible', page: 'bible', pre: () => { etat.verset = null; rendre(); }, s: ['[data-go="livres"].bib-puce', '[data-go="chapitres-jean"].bib-puce'], t: 'Livres et chapitres', p: 'Passez d’un livre ou d’un chapitre à l’autre.' },
+  { g: 'Bible', page: 'bible', pre: () => { etat.verset = null; rendre(); }, s: '.verset[data-act="verset-0"]', t: 'Choisir un verset', p: 'Touchez un verset pour le sélectionner : surlignez-le, annotez-le ou partagez-le.' },
+  { g: 'Bible', page: 'bible', pre: () => { etat.verset = 0; rendre(); }, s: '[data-act="commentaires"]', t: 'Les commentaires des Pères', p: 'Pour le verset choisi, lisez ce qu’en disent saint Cyrille, saint Jean Chrysostome et les autres Pères.' },
+  { g: 'Bible', page: 'bible', pre: () => { etat.verset = null; rendre(); }, s: '[data-act="sauvegardes"]', t: 'Vos versets', p: 'Les versets surlignés et vos notes, réunis au même endroit.' },
+  /* — Calendrier — */
+  { g: 'Calendrier', page: 'calendrier', s: '.cal-tete', t: 'Changer de mois', p: 'Les flèches font défiler les mois. Touchez un jour pour voir ses saints, son ton et son jeûne.' },
+  { g: 'Calendrier', page: 'calendrier', s: '.cal-liste', t: 'Les grandes fêtes', p: 'Les fêtes du mois affiché. Touchez-en une pour aller à son jour.' },
+  { g: 'Calendrier', page: 'calendrier', s: '.cal-cars', t: 'Les carêmes', p: 'Le carême en cours, son avancement, et ceux à venir selon votre calendrier.' },
+  /* — Prières — */
+  { g: 'Prières', page: 'prieres', s: '.pr-heure', t: 'À cette heure', p: 'La prière du moment, toujours en tête.' },
+  { g: 'Prières', page: 'prieres', s: ['.pr-c1', '.pr-g1'], t: 'En un clic', p: 'Les prières les plus courtes : prières initiales, Psaume 50, Credo, Notre Père…' },
+  { g: 'Prières', page: 'prieres', s: ['.pr-c2', '.pr-g2'], t: 'Au fil de la journée', p: 'Les prières du matin et du soir, en entier.' },
+  { g: 'Prières', page: 'prieres', s: ['.pr-c3', '.pr-g3'], t: 'À table', p: 'La bénédiction avant le repas et l’action de grâce après.' },
   { c: true, fin: true, t: 'À vous de', it: 'jouer', p: 'Vous pourrez revoir cette visite à tout moment dans les réglages.' }
 ];
 let tutoI = 0, tutoTrou = null, tutoAnim = 0;
@@ -2019,11 +2043,23 @@ function lancerTuto() {
   if (route.nom !== 'aujourdhui') { aller('aujourdhui'); setTimeout(go, 450); } else go();
 }
 function finTuto() {
+  if (etat.verset != null) { etat.verset = null; if (route.nom === 'bible') rendre(); }
   ecrire('tuto', true);
   const t = $('#tuto'); if (!t) return;
   t.classList.add('sort'); setTimeout(() => t.remove(), 320);
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* attend que la page ait fini de défiler (sinon la zone éclairée serait mesurée trop tôt) */
+function finDefil(cible) {
+  /* on attend que la page soit arrivée à sa position (ou ne bouge plus), au plus 1,4 s */
+  const max = defile.scrollHeight - defile.clientHeight, but = cible == null ? null : Math.max(0, Math.min(max, cible));
+  const t0 = performance.now(); let avant = -1, calme = 0;
+  return new Promise(ok => { const voir = () => {
+    const y = defile.scrollTop, dt = performance.now() - t0; calme = Math.abs(y - avant) < 1 ? calme + 1 : 0; avant = y;
+    if (but != null ? Math.abs(y - but) < 2 && calme >= 1 : calme >= 3 && dt > 200) return ok();
+    if (dt > 1400) return ok();
+    setTimeout(voir, 40); }; voir(); });
+}
 async function etapeTuto() {
   const t = $('#tuto'); if (!t) return;
   const E = TUTO[tutoI], spot = $('.tuto-spot', t), carte = $('.tuto-carte', t), n = TUTO.length;
@@ -2038,6 +2074,7 @@ async function etapeTuto() {
     t.classList.remove('bouge'); carte.classList.remove('cache');
   }
   t.classList.toggle('sur-page', !!E.page);
+  if (E.pre) { E.pre(); await new Promise(z => setTimeout(z, 160)); if (!$('#tuto')) return; }
   let r = null;
   if (!E.c) {
     const els = [].concat(E.s).map(s => $(s)).filter(Boolean);
@@ -2045,13 +2082,14 @@ async function etapeTuto() {
       /* faire venir dans l'écran ce qui est plus bas dans la page */
       const b0 = els[0].getBoundingClientRect();
       if (defile.contains(els[0]) && (b0.top < A.top + 90 || b0.bottom > A.bottom - 200)) {
-        defile.scrollTo({ top: defile.scrollTop + b0.top - A.top - 150, behavior: reduced ? 'auto' : 'smooth' });
-        t.classList.add('bouge'); await new Promise(z => setTimeout(z, 420)); t.classList.remove('bouge');
+        const cible = defile.scrollTop + b0.top - A.top - 150;
+        defile.scrollTo({ top: cible, behavior: reduced ? 'auto' : 'smooth' });
+        t.classList.add('bouge'); await finDefil(cible); t.classList.remove('bouge');
       }
       /* barre du haut et onglets : on remonte la page pour les montrer dans leur état habituel */
       else if (!defile.contains(els[0]) && defile.scrollTop > 10) {
         defile.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-        t.classList.add('bouge'); await new Promise(z => setTimeout(z, 450)); t.classList.remove('bouge');
+        t.classList.add('bouge'); await finDefil(0); t.classList.remove('bouge');
       }
       const R = els.map(e => e.getBoundingClientRect());
       r = { l: Math.min(...R.map(x => x.left)) - A.left, t: Math.min(...R.map(x => x.top)) - A.top, r: Math.max(...R.map(x => x.right)) - A.left, b: Math.max(...R.map(x => x.bottom)) - A.top };
@@ -2069,7 +2107,7 @@ async function etapeTuto() {
     ? `${E.fin ? `<span class="tuto-ok">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 30)}</span>` : '<img class="tuto-logo" src="v/logo-couleur.svg" alt="">'}
        <h2 class="titre2"><span class="l1">${E.t}</span><span class="l2">${E.it}</span></h2><p>${E.p}</p>
        ${E.fin ? `<button class="tuto-btn" data-tuto="fin">Commencer</button>` : `<button class="tuto-btn" data-tuto="suiv">Faire la visite</button><button class="tuto-passer" data-tuto="fin">Plus tard</button>`}`
-    : `<p class="tuto-n">${tutoI} / ${n - 2}</p><h3>${E.t}</h3><p>${E.p}</p>
+    : `<p class="tuto-n">${E.g ? `<span class="tuto-g">${E.g}</span> · ` : ''}${tutoI} / ${n - 2}</p><h3>${E.t}</h3><p>${E.p}</p>
        <div class="tuto-bas">${points}<span>${tutoI > 1 ? `<button class="tuto-prec" data-tuto="prec" aria-label="Précédent">${sv('<path d="M15 6l-6 6 6 6"/>', 18)}</button>` : ''}<button class="tuto-btn tuto-suiv" data-tuto="suiv">${tutoI === n - 2 ? 'Terminer' : 'Suivant'}</button></span></div>
        <button class="tuto-x" data-tuto="fin" aria-label="Passer la visite">Passer</button>`;
   /* la bulle se place au-dessous de la zone éclairée, ou au-dessus s'il n'y a pas la place */
