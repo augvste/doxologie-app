@@ -192,7 +192,7 @@ function barreHaut(cfg) {
   else if (cfg.haut !== 'retour') {
     d = etat.menu
       ? `<button class="ib verre" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
-      : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
+      : `${route.nom === 'bible' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
   }
   haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '');
   /* barre inchangée : on ne la redessine pas (sinon les icônes rejouent leur apparition, effet de flash) */
