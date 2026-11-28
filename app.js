@@ -280,7 +280,7 @@ function herosAccueil(j) {
   /* une diapo par saint, puis « Reprendre la lecture » ; on passe de l'une à l'autre en fondu */
   const diapos = [...ids.map(id => { const s = D.SAINTS[id]; return {
     img: s.image, titre: titreSaint(nomCourt(s.nom)),
-    corps: `<p class="resume">${esc(s.extrait || `${s.type} · fêté le ${s.fete}`)}</p><button class="cta cta-vie" data-go="saint-${id}"><span>Lire la vie</span>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 18)}</button>` }; }),
+    corps: `<p class="resume">${esc(s.extrait || `${s.type} · fêté le ${s.fete}`)}</p><button class="cta cta-vie" data-go="saint-${id}"><span>Lire la vie</span>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 18)}</button><p class="lus">${sv('<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>', 14)}${nbLecteurs(id).toLocaleString('fr-FR')} personnes ont lu sa vie</p>` }; }),
     { img: 'v/jean-manuscrit.jpg', avant: `<div class="ch-haut hb-haut"><span class="ch-couv"><img src="v/livres/jean.jpg" alt="Icône de saint Jean le Théologien"></span><div class="ch-info"><p class="ch-eb">Reprendre la lecture</p><p class="hb-titre">Jean</p><p class="ch-meta"><span>Chapitre 1</span><span>·</span><span>verset ${v + 1}</span></p></div></div>`, titre: 'Reprendre la lecture · Évangile selon saint Jean', corps: `<div class="cta-duo"><button class="cta" data-go="bible">${livre}Reprendre</button><button class="cta cta-2" data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 18)}Chapitres</button></div>` }];
   const on = i => i ? '' : ' on';
   return `<div class="heros2" data-saints="${ids.length}"><div class="heros2-diapo">
@@ -292,6 +292,8 @@ function herosAccueil(j) {
     <div class="heros2-points">${diapos.map((_, i) => `<button class="pt" aria-label="Diapo ${i + 1}"><i${on(i) ? ' class="on"' : ''}></i></button>`).join('')}</div></div>`;
 }
 /* Changement de jour dans le héros : l'ancienne image s'efface en douceur pendant que le nouveau saint glisse depuis le côté choisi */
+/* nombre de lecteurs d'une vie (démo : chiffre fixe calculé à partir du nom ; dans la vraie app, compté par le serveur) */
+function nbLecteurs(id) { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 100003; return 380 + h % 4200; }
 function changerJourHeros(sens) {
   const avant = $('.heros2 .heros2-imgs img.on');
   const src = avant && avant.getAttribute('src'), flou = avant && avant.classList.contains('flou');

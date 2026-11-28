@@ -331,6 +331,7 @@ r: [
   [/^(\d+) chapitres?$/, (m, n) => n + (n === '1' ? ' chapter' : ' chapters')], [/^(\d+) psaumes$/, '$1 psalms'], [/ · (\d+) livres$/, ' · $1 books'],
   [/^Pentateuque/, 'Pentateuch'], [/^De Josué à Esther/, 'Joshua to Esther'], [/^Psautier et Sagesse/, 'Psalter and Wisdom'], [/^Petits et grands prophètes/, 'Minor and major prophets'],
   [/^Saint Paul, épîtres catholiques, Apocalypse/, 'Saint Paul, catholic epistles, Revelation'], [/^Livres lus dans l’Église/, 'Books read in the Church'],
+  [/^([\d\s\u202f]+) personnes ont lu sa vie$/, (m, n) => n.replace(/[\s\u202f]/g, ',') + ' people have read this life'],
   [/^Jean (\d+), verset (\d+)$/, 'John $1, verse $2'], [/^Ch\. (\d+)$/, 'Ch. $1'],
   [/^Chapitre (\d+) : disponible dans l’app iPhone$/, 'Chapter $1: available in the iPhone app'], [/^Signet ajouté à (.+)$/, 'Bookmark added to $1'],
   [/^(\d+) vidéos$/, '$1 videos'], [/(\d+),(\d) k vues/, '$1.$2K views'], [/(\d+) k vues/, '$1K views'], [/(\d+) vues/, '$1 views'], [/^Avec /, 'With '],
