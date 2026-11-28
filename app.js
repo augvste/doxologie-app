@@ -1446,6 +1446,37 @@ function feuille(html, apres) {
   app.append(v, f); if (apres) apres(f);
   if (etat.retourFeuille) { etat.retourFeuille = false; const y = memFeuille[cleFeuille(f)]; if (y) f.scrollTop = y; }
 }
+/* Calendrier : glisser le doigt à gauche / à droite sur la grille pour changer de mois (la grille suit le doigt, puis le nouveau mois arrive du bon côté) */
+(() => {
+  let g = null, x0 = 0, y0 = 0, dx = 0, sens = 0;
+  const debut = e => {
+    const el = e.target.closest('#defile .cal-grille'); if (!el || e.touches.length > 1) return;
+    g = el; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sens = 0;
+  };
+  const bouge = e => {
+    if (!g) return;
+    const X = e.touches[0].clientX - x0, Y = e.touches[0].clientY - y0;
+    if (!sens) { if (Math.abs(X) > 8 && Math.abs(X) > Math.abs(Y) * 1.3) sens = 1; else if (Math.abs(Y) > 8) { g = null; return; } else return; }
+    if (e.cancelable) e.preventDefault();
+    dx = X; g.style.transition = 'none'; g.style.transform = `translateX(${dx * .85}px)`; g.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 420));
+  };
+  const fin = () => {
+    if (!g) return; const el = g; g = null; if (!sens) return;
+    if (Math.abs(dx) > 55) {
+      const suiv = dx < 0, w = el.offsetWidth;
+      el.style.transition = 'transform .18s ease-in, opacity .18s ease-in'; el.style.transform = `translateX(${suiv ? -w * .5 : w * .5}px)`; el.style.opacity = '0';
+      setTimeout(() => {
+        let [y, m] = etat.mois; m += suiv ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; rendre();
+        const n = $('#defile .cal-grille');
+        n?.animate([{ transform: `translateX(${suiv ? 60 : -60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' });
+        $('#defile .cal-mois')?.animate([{ opacity: 0, transform: `translateX(${suiv ? 16 : -16}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
+      }, 170);
+    } else { el.style.transition = 'transform .3s cubic-bezier(.2,.9,.3,1.1), opacity .3s'; el.style.transform = ''; el.style.opacity = ''; }
+  };
+  document.addEventListener('touchstart', debut, { passive: true });
+  document.addEventListener('touchmove', bouge, { passive: false });
+  document.addEventListener('touchend', fin); document.addEventListener('touchcancel', fin);
+})();
 /* Fermer une fenêtre en la glissant vers le bas avec le doigt (depuis le haut, ou n'importe où quand elle est déjà tout en haut) */
 (() => {
   let f = null, y0 = 0, dy = 0, t0 = 0, actif = false, depuisTete = false;

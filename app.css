@@ -2452,3 +2452,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bib-barre:not(.fixe)>.bib-gauche{justify-self:start}
 .bib-barre:not(.fixe)>.bib-droite{justify-self:end}
 .bib-barre:not(.fixe) .bib-outils button{width:38px}
+
+/* la grille du calendrier se glisse au doigt à l'horizontale ; le défilement vertical reste libre */
+.cal-grille{touch-action:pan-y}
