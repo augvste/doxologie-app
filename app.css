@@ -2455,3 +2455,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* la grille du calendrier se glisse au doigt à l'horizontale ; le défilement vertical reste libre */
 .cal-grille{touch-action:pan-y}
+
+/* le mois qui glisse reste dans la carte du calendrier (rien ne dépasse sur les côtés) */
+.cal-carte{overflow:hidden;overflow:clip}
