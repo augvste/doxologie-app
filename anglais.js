@@ -243,6 +243,9 @@ window.EN = { t: {
   'Sous chaque verset': 'Under each verse',
   'Seule': 'Alone',
   'Affichez le grec, le slavon ou le latin à côté de la traduction.': 'Show the Greek, Slavonic or Latin next to the translation.',
+  'Signets': 'Bookmarks',
+  'Aucune note pour l’instant. Touchez un verset, puis « Note », pour écrire.': 'No notes yet. Tap a verse, then “Note”, to write one.',
+  'Aucun verset surligné dans cette couleur. Touchez un verset pour le surligner.': 'No verse highlighted in this colour. Tap a verse to highlight it.',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

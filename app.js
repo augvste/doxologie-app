@@ -547,21 +547,34 @@ PAGES.livres = { onglet: 'bible', haut: 'retour', image: true, rendre() {
 } };
 PAGES.chapitres = { onglet: 'bible', haut: 'retour', image: true, rendre(id) {
   const L = livreDe(id) || livreDe('jean'), jean = L.id === 'jean', k = LIVRES.indexOf(L.groupe);
-  const unite = L.nom === 'Psautier' ? 'psaumes' : L.n > 1 ? 'chapitres' : 'chapitre';
-  return `<section class="lire-tete chap-tete">
-    ${COUV[L.id] ? `<img class="lire-fond" src="${COUV[L.id]}" alt="">` : `<span class="lire-fond couv-${k % 6}"></span>`}
-    <div class="lire-haut">
-      ${COUV[L.id] ? `<span class="lire-couv petit"><img src="${COUV[L.id]}" alt=""></span>` : `<span class="lire-couv petit couv-t couv-${k % 6}"><span>${esc(L.nom)}</span></span>`}
-      <div class="lire-info"><p class="eb">${esc(L.groupe.t)}</p><h1>${esc(L.nom)}</h1><p class="it lire-n">${L.n} ${unite}</p>
-        <span class="lire-barre"><i style="width:${jean ? (100 / L.n).toFixed(1) : 0}%"></i></span><span class="lire-prog">${jean ? `1 ${L.n > 1 ? 'chapitre lu' : 'lu'} sur ${L.n}` : 'Pas encore commencé'}</span></div>
+  const psaumes = L.nom === 'Psautier', unite = psaumes ? 'psaumes' : L.n > 1 ? 'chapitres' : 'chapitre';
+  const v = lire('lecture', 0), lus = 0, pct = jean ? Math.round(100 * (v + 1) / D.JEAN1.fr.length / L.n) || 1 : 0;
+  const fl = sv('<path d="M9 6l6 6-6 6"/>', 16);
+  const jouer = sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 15);
+  /* anneau de progression : part du livre déjà lue */
+  const r = 19, per = 2 * Math.PI * r;
+  const anneau = `<svg class="ch-anneau" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="${r}"/><circle class="p" cx="23" cy="23" r="${r}" style="stroke-dasharray:${per.toFixed(1)};stroke-dashoffset:${(per * (1 - Math.max(pct, 3) / 100)).toFixed(1)}"/></svg>`;
+  return `<section class="ch-tete">
+    ${COUV[L.id] ? `<img class="ch-fond" src="${COUV[L.id]}" alt="">` : `<span class="ch-fond couv-${k % 6}"></span>`}
+    <div class="ch-haut">
+      ${COUV[L.id] ? `<span class="ch-couv"><img src="${COUV[L.id]}" alt=""></span>` : `<span class="ch-couv couv-t couv-${k % 6}"><span>${esc(L.nom)}</span></span>`}
+      <div class="ch-info"><p class="ch-eb">${esc(L.groupe.t)}</p><h1>${esc(L.nom)}</h1>
+        <p class="ch-meta"><span>${L.n} ${unite}</span>${jean ? `<span>·</span><span>${pct} % lu</span>` : ''}</p></div>
     </div>
-    ${L.n > 1 ? `<div class="lire-btns"><button class="lb-1" data-act="lire-continu" data-livre="${L.id}">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}Lire en continu</button><button class="lb-2" data-act="voir-chapitres">${L.nom === 'Psautier' ? 'Choisir un psaume' : 'Choisir un chapitre'}</button></div>
-    <p class="lire-cont-n">En continu, les ${unite} s’enchaînent sans s’arrêter, ${jean ? 'à partir de là où vous en êtes' : 'du premier au dernier'}.</p>` : ''}
   </section>
-  <div class="sec-tete pad chap-liste" style="margin-top:6px"><h2 class="h2">${L.nom === 'Psautier' ? 'Psaumes' : 'Chapitres'}</h2>${jean ? '<button class="lien-or" data-go="bible">Reprendre au ch. 1</button>' : ''}</div>
-  <div class="chap-grille2 pad">${Array.from({ length: L.n }, (_, i) => `<button data-act="ouvrir-chap" data-livre="${L.id}" data-chap="${i + 1}" class="${jean && i === 0 ? 'en-cours' : ''}">${i + 1}${jean && i === 0 ? '<i></i>' : ''}</button>`).join('')}</div>
-  <div class="chap-legende pad"><span><i class="lu"></i>Lu</span><span><i class="cours"></i>En cours</span><span><i class="alire"></i>À lire</span></div>
-  <p class="chap-note pad">Dans ce prototype, seul le chapitre 1 de saint Jean contient le texte.</p>`;
+  <div class="ch-corps">
+    <button class="ch-reprendre" ${jean ? 'data-go="bible"' : `data-act="ouvrir-chap" data-livre="${L.id}" data-chap="1"`}>
+      <span class="ch-r-ic">${jean ? anneau : ''}<b>${jean ? 1 : sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4z"/>', 18)}</b></span>
+      <span class="ch-r-tx"><small>${jean ? 'Reprendre' : 'Commencer'}</small><b>${psaumes ? 'Psaume' : 'Chapitre'} 1${jean ? `, verset ${v + 1}` : ''}</b><span>${jean ? esc(D.JEAN1.fr[v]) : `Le début ${psaumes ? 'du Psautier' : 'du livre'}`}</span></span>
+      <span class="ch-r-fl">${fl}</span>
+    </button>
+    ${L.n > 1 ? `<button class="ch-continu" data-act="lire-continu" data-livre="${L.id}"><span class="ch-c-ic">${jouer}</span><span class="ch-r-tx"><b>Lire en continu</b><span>Les ${L.n} ${unite} s’enchaînent sans s’arrêter</span></span><span class="ch-r-fl">${fl}</span></button>` : ''}
+    <div class="ch-sec"><h2>${psaumes ? 'Psaumes' : 'Chapitres'}</h2><span>${lus} sur ${L.n} ${psaumes ? 'lus' : 'lus'}</span></div>
+    <div class="ch-grille">${Array.from({ length: L.n }, (_, i) => { const cours = jean && i === 0;
+      return `<button data-act="ouvrir-chap" data-livre="${L.id}" data-chap="${i + 1}"${cours ? ' class="en-cours" aria-current="true"' : ''} aria-label="${psaumes ? 'Psaume' : 'Chapitre'} ${i + 1}${cours ? ', en cours' : ''}">${i + 1}${cours ? `<i style="--p:${Math.round(100 * (v + 1) / D.JEAN1.fr.length)}%"></i>` : ''}</button>`; }).join('')}</div>
+    <div class="ch-legende"><span><i class="cours"></i>En cours</span><span><i class="lu"></i>Lu</span><span><i class="alire"></i>À lire</span></div>
+    <p class="ch-note">Dans ce prototype, seul le chapitre 1 de saint Jean contient le texte.</p>
+  </div>`;
 } };
 
 /* Pâques orthodoxe (comput julien, rendu en date civile : +13 jours entre 1900 et 2099) */
@@ -868,7 +881,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
     ? `<button class="ib verre" style="width:40px;height:40px;background:var(--gris)" data-act="retour" aria-label="Retour">${I.flecheG}</button>
        <button class="btn-gris bib-puce" data-go="livres">Jean ${I.bas}</button><button class="btn-gris bib-puce" data-go="chapitres-jean">Ch. 1 ${I.bas}</button>
        <span style="flex:1"></span>
-       <button class="ib" style="width:38px;color:#d9b13b" data-act="sauvegardes" aria-label="Versets sauvegardés">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22)}</button>
+       <button class="ib" style="width:38px;color:#d9b13b" data-act="sauvegardes" aria-label="Signets">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22)}</button>
        <button class="bib-cherche" data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 18)}</button>
        <button class="ib bib-roue" style="width:38px" data-act="reglages-bible" aria-label="Réglages de la Bible">${I.rouage}</button>`
     : `<button class="btn-gris bib-ref" data-act="deselect"><span class="fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>Jean 1, ${sel + 1}</button>
@@ -1653,22 +1666,27 @@ function fermerVerset() {
   setTimeout(() => { etat.verset = null; rendre(); const nb = $('#defile .bib-barre'); nb?.classList.add('revient'); }, 260);
 }
 function feuilleSauvegardes() {
-  feuille(teteFeuille('Surlignages et notes', 'Versets', 'sauvegardés') + `<div class="sv-filtres"></div><div class="sv-liste"></div>`, () => majSauv(false));
+  feuille(teteFeuille('Bible', 'Signets', '') + `<div class="sv-onglets"></div><div class="sv-filtres"></div><div class="sv-liste"></div>`, () => majSauv(false));
 }
 function majSauv(anime = true) {
   const perso = Object.entries(etat.surl).map(([ref, c]) => ({ ref, couleur: c, texte: D.JEAN1.fr[+ref.split(', ')[1] - 1] }));
   const notes = Object.entries(etat.notes).map(([ref, n]) => ({ ref, couleur: 'note', texte: n }));
   const tous = D.SAUVEGARDES.concat(perso, notes);
-  const f = etat.filtreSauv || 'toutes';
+  const onglet = etat.ongletSauv || 'versets', f = etat.filtreSauv && etat.filtreSauv !== 'notes' ? etat.filtreSauv : 'toutes';
   const C = { jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' };
-  const compte = k => tous.filter(x => k === 'toutes' || x.couleur === k || (k === 'notes' && x.couleur === 'note')).length;
-  const vis = tous.filter(x => f === 'toutes' || x.couleur === f || (f === 'notes' && x.couleur === 'note'));
-  const zf = $('#fe .sv-filtres'), zl = $('#fe .sv-liste'); if (!zf || !zl) return;
-  zf.innerHTML = `<button class="sv-f" data-act="sauv-toutes" aria-pressed="${f === 'toutes'}">Tout <i>${compte('toutes')}</i></button>${Object.keys(C).map(c => `<button class="sv-f sv-c" data-act="sauv-${c}" aria-pressed="${f === c}" aria-label="${c}"><span style="background:${C[c]}"></span><i>${compte(c)}</i></button>`).join('')}<button class="sv-f" data-act="sauv-notes" aria-pressed="${f === 'notes'}">${I.note}Notes <i>${compte('notes')}</i></button>`;
+  const versets = tous.filter(x => x.couleur !== 'note'), lesNotes = tous.filter(x => x.couleur === 'note');
+  const compte = k => versets.filter(x => k === 'toutes' || x.couleur === k).length;
+  const vis = onglet === 'notes' ? lesNotes : versets.filter(x => f === 'toutes' || x.couleur === f);
+  const zo = $('#fe .sv-onglets'), zf = $('#fe .sv-filtres'), zl = $('#fe .sv-liste'); if (!zf || !zl || !zo) return;
+  const ong = [['versets', 'Versets', versets.length], ['notes', 'Notes', lesNotes.length]];
+  if (!zo.firstChild) zo.innerHTML = `<div class="seg" style="margin:0 0 14px;border:0">${ong.map(([k, t, n]) => `<button data-act="sauv-onglet-${k}" aria-pressed="${onglet === k}">${t} <em>${n}</em></button>`).join('')}</div>`;
+  else $$('button', zo).forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'sauv-onglet-' + onglet));
+  zf.hidden = onglet !== 'versets';
+  zf.innerHTML = `<button class="sv-f" data-act="sauv-toutes" aria-pressed="${f === 'toutes'}">Toutes <i>${compte('toutes')}</i></button>${Object.keys(C).map(c => `<button class="sv-f sv-c" data-act="sauv-${c}" aria-pressed="${f === c}" aria-label="${c}"><span style="background:${C[c]}"></span><i>${compte(c)}</i></button>`).join('')}`;
   zl.innerHTML = vis.length ? `<div class="sv-g">${vis.map(x => {
     const k = x.ref.startsWith('Jean 1, ') ? +x.ref.slice(8) - 1 : null;
     return `<button class="sv-l" ${k != null ? `data-act="aller-verset-${k}"` : 'data-act="bientot"'}><span class="sv-pt"${x.couleur === 'note' ? '' : ` style="background:${C[x.couleur] || C.jaune}"`}>${x.couleur === 'note' ? I.notePlein : ''}</span><span class="sv-tx"><b>${esc(x.ref)}</b><span>${esc(x.texte)}</span></span>${sv('<path d="M9 6l6 6-6 6"/>', 15)}</button>`; }).join('')}</div>`
-    : `<p class="sv-vide">Rien ici pour l’instant. Touchez un verset pour le surligner ou l’annoter.</p>`;
+    : `<p class="sv-vide">${onglet === 'notes' ? 'Aucune note pour l’instant. Touchez un verset, puis « Note », pour écrire.' : 'Aucun verset surligné dans cette couleur. Touchez un verset pour le surligner.'}</p>`;
   if (anime && !matchMedia('(prefers-reduced-motion: reduce)').matches) zl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
 }
 function feuilleRechercheBible() {
@@ -1932,6 +1950,7 @@ function action(a, el) {
   if (a === 'deselect') return fermerVerset();
   if (a.startsWith('aller-verset-')) { const k = +a.slice(13); fermerFeuille(true); etat.selAnim = true; etat.verset = k; aller('bible'); rendre(); setTimeout(() => { const v = $(`#defile .verset[data-act="verset-${k}"]`); if (v) defile.scrollTo({ top: defile.scrollTop + v.getBoundingClientRect().top - defile.getBoundingClientRect().top - 180, behavior: 'smooth' }); }, 80); return; }
   if (a === 'sauvegardes') return feuilleSauvegardes();
+  if (a.startsWith('sauv-onglet-')) { etat.ongletSauv = a.slice(12); return majSauv(); }
   if (a.startsWith('sauv-')) { const f = a.slice(5); if (f === 'favoris') return dire('Favoris : bientôt'); etat.filtreSauv = f; return $('#fe .sv-liste') ? majSauv() : feuilleSauvegardes(); }
   if (a === 'cherche-bible') return feuilleRechercheBible();
   if (a === 'affichage') return feuilleAffichage();

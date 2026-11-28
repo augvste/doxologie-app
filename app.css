@@ -2121,3 +2121,69 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* réglages de la Bible : listes comme dans Paramètres */
 .feuille .rb-g{margin:0;background:var(--gris);border-radius:18px}
 .feuille .rb-g .rg-l + .rg-l{border-top:1px solid var(--trait)}
+
+/* Signets : onglets Versets / Notes, petites pastilles de couleur pour trier */
+.sv-filtres[hidden]{display:none}
+.sv-filtres .sv-f{height:32px;font-size:14px}
+.sv-filtres .sv-c span{width:16px;height:16px}
+
+/* Bible : police de lecture classique (EB Garamond, comme un livre imprimé ; grec et cyrillique compris) */
+.bib-texte,.bib-suite,.bib-sel-latin p:not(.bib-sur){font-family:"EB Garamond",Garamond,Georgia,serif;font-feature-settings:"kern","liga","onum"}
+.bib-texte:not(.bib-para){font-size:1.08em;line-height:1.6}
+.bib-texte .verset{font-size:1.1em}
+.bib-texte .verset sup,.bib-texte .v-com,.bib-texte .v-note{font-size:.58em}
+.bib-texte .verset sup{font-family:var(--sans)}
+.bib-para .bp{font-size:1.16em;line-height:1.85}
+.bib-para .bp .verset{font-size:1em}
+.bib-para .bp-titre{font-family:"EB Garamond",Georgia,serif;font-weight:600;font-size:1.3em}
+.bib-texte .la{font-family:"EB Garamond",Georgia,serif}
+
+/* Page d'un livre (chapitres) : en-tête sur l'image floutée qui se fond dans la page, cartes, grille */
+.ch-tete{position:relative;overflow:hidden;isolation:isolate;padding:118px 18px 34px;color:#fff}
+.ch-fond{position:absolute;inset:-70px;width:calc(100% + 140px);height:calc(100% + 140px);object-fit:cover;filter:blur(38px) saturate(1.25) brightness(.62);z-index:-2;display:block}
+.ch-tete::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.05) 40%,rgba(0,0,0,0) 62%,color-mix(in srgb,var(--fond) 70%,transparent) 88%,var(--fond))}
+.ch-haut{display:flex;gap:18px;align-items:flex-end}
+.ch-couv{flex:none;width:96px;height:136px;border-radius:12px;overflow:hidden;box-shadow:0 22px 40px -16px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.14)}
+.ch-couv img{width:100%;height:100%;object-fit:cover;display:block}
+.ch-info{flex:1;min-width:0;padding-bottom:6px;text-shadow:0 1px 14px rgba(0,0,0,.35)}
+.ch-eb{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.ch-info h1{margin:8px 0 0;font-size:38px;line-height:1;font-weight:800;letter-spacing:-.035em;color:#fff}
+.ch-meta{display:flex;gap:7px;margin:10px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.82)}
+.ch-corps{padding:0 16px 150px;margin-top:-6px}
+.ch-reprendre,.ch-continu{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:22px;background:var(--carte);box-shadow:var(--ombre);color:var(--titre)}
+.ch-reprendre{padding:14px 14px 14px 14px}
+.ch-continu{margin-top:10px;padding:12px 14px}
+.ch-r-ic{position:relative;flex:none;width:50px;height:50px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--gris)}
+.ch-r-ic b{position:relative;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.ch-anneau{position:absolute;inset:2px;width:46px;height:46px;transform:rotate(-90deg)}
+.ch-anneau circle{fill:none;stroke:color-mix(in srgb,var(--titre) 12%,transparent);stroke-width:3.5}
+.ch-anneau .p{stroke:var(--titre);stroke-linecap:round}
+.ch-c-ic{flex:none;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--titre);color:var(--fond)}
+.ch-c-ic svg{margin-left:2px}
+.ch-r-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ch-r-tx small{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+.ch-r-tx b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.ch-r-tx > span{font-size:14px;line-height:1.35;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-reprendre .ch-r-tx > span{font-family:"EB Garamond",Georgia,serif;font-size:16px}
+.ch-r-fl{flex:none;color:var(--doux);opacity:.7}
+.ch-sec{display:flex;align-items:baseline;justify-content:space-between;margin:30px 2px 14px}
+.ch-sec h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--titre)}
+.ch-sec span{font-size:14px;font-weight:500;color:var(--doux)}
+.ch-grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.ch-grille button{position:relative;aspect-ratio:1/1;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--gris);color:var(--titre);transition:transform .15s}
+.ch-grille button:active{transform:scale(.94)}
+.ch-grille .en-cours{background:var(--titre);color:var(--fond);box-shadow:0 10px 20px -12px rgba(0,0,0,.6)}
+.ch-grille .en-cours i{position:absolute;left:22%;right:22%;bottom:9px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--fond) 30%,transparent);overflow:hidden}
+.ch-grille .en-cours i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);min-width:3px;border-radius:2px;background:var(--fond)}
+.ch-grille .lu{background:var(--carte);box-shadow:inset 0 0 0 1.5px var(--titre)}
+.ch-legende{display:flex;gap:18px;margin:18px 2px 0;font-size:13px;color:var(--doux)}
+.ch-legende span{display:inline-flex;align-items:center;gap:7px}
+.ch-legende i{width:11px;height:11px;border-radius:4px}
+.ch-legende .cours{background:var(--titre)}.ch-legende .lu{box-shadow:inset 0 0 0 1.5px var(--titre)}.ch-legende .alire{background:var(--gris)}
+.ch-note{margin:12px 2px 0;font-size:13px;color:var(--doux)}
+.ch-couv{position:relative}
+.ch-couv.couv-t::before{border-color:rgba(255,255,255,.35)}
+.ch-couv.couv-t span{color:#fff}
+
+/* aucun contour de sélection (focus) dans l'app, à la demande */
+*:focus,*:focus-visible{outline:none!important}
