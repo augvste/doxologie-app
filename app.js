@@ -544,23 +544,41 @@ const livreDe = id => { for (const g of LIVRES) for (const l of g.l) if (l[2] ==
 const couverture = (l, k) => COUV[l[2]] ? `<span class="couv"><img src="${COUV[l[2]]}" alt=""></span>`
   : `<span class="couv couv-t couv-${k % 6}"><span>${esc(l[0])}</span></span>`;
 let filtreLivres = 'tout';
-PAGES.livres = { onglet: 'bible', haut: 'retour', image: true, rendre() {
-  const v = lire('lecture', 0);
-  const groupes = LIVRES.map((g, k) => [g, k]).filter(([g]) => filtreLivres === 'tout' || (filtreLivres === 'nt') === g.nt);
-  return `<section class="lire-tete">
-    <img class="lire-fond" src="${COUV.jean}" alt="">
-    <div class="lire-haut">
-      <span class="lire-couv"><img src="${COUV.jean}" alt=""></span>
-      <div class="lire-info"><p class="eb">Reprendre la lecture</p><h1>Jean</h1><p class="lire-ch">Chapitre 1 · verset ${v + 1}</p>
-        <span class="lire-barre"><i style="width:${Math.max(3, 100 / 21).toFixed(1)}%"></i></span><span class="lire-prog">1 chapitre sur 21</span></div>
+PAGES.livres = { onglet: 'bible', haut: 'retour', rendre() {
+  /* Tous les livres : même style que la fenêtre « Les livres » (cartes blanches, listes, pas de doré) ; un livre ouvre ses chapitres */
+  const v = lire('lecture', 0), pct = Math.max(3, Math.round(100 / 21));
+  const abrev = n => { const m = n.match(/^(\d)\s+(.*)$/), b = (m ? m[2] : n).normalize('NFD').replace(/[̀-ͯ]/g, ''); return (m ? m[1] : '') + b[0].toUpperCase() + b[1]; };
+  const simple = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const fl = sv('<path d="M9 6l6 6-6 6"/>', 16);
+  const groupes = LIVRES.filter(g => filtreLivres === 'tout' || (filtreLivres === 'nt') === g.nt);
+  const nb = groupes.reduce((n, g) => n + g.l.length, 0);
+  return `<div class="rg lv">
+    <p class="lv-eb pad">La Bible · ${nb} livres</p>
+    <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Les livres</h1>
+    <div class="pad">
+      <div class="lv-rep">
+        <span class="lv-rep-couv"><img src="${COUV.jean}" alt=""></span>
+        <div class="lv-rep-t"><small>Reprendre la lecture</small><b>Jean 1, ${v + 1}</b><span class="lv-barre"><i style="width:${pct}%"></i></span><em>1 chapitre sur 21</em></div>
+        <button class="lv-rep-go" data-go="bible" aria-label="Continuer la lecture">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}</button>
+      </div>
+      <div class="lv-rec">${RECENTES.slice(1).map(([t, l, c, s]) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+      <label class="fl-cherche lv-cherche">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="lv-q" type="search" placeholder="Chercher un livre" aria-label="Chercher un livre" autocomplete="off"></label>
+      <div class="seg fl-seg lv-seg">${[['tout', 'Toute la Bible'], ['at', 'Ancien'], ['nt', 'Nouveau']].map(([k, t]) => `<button data-act="filtre-livres" data-f="${k}" aria-pressed="${k === filtreLivres}">${t}</button>`).join('')}</div>
+      <div class="lv-liste">${groupes.map(g => `<section class="lv-g"><p class="fl-groupe">${esc(g.t)}<span>${g.l.length}</span></p>
+        <div class="fl-carte">${g.l.map(l => `<button class="fl-nom lv-l${l[2] === 'jean' ? ' actuel' : ''}" data-go="chapitres-${l[2]}" data-n="${esc(simple(l[0]))}"><span class="fl-ab">${abrev(l[0])}${ICONE_LIVRE[l[2]] ? `<img src="v/livres/${ICONE_LIVRE[l[2]]}.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]} ${l[0] === 'Psautier' ? 'ps.' : 'ch.'}</small><span class="lv-ch">${fl}</span></button>`).join('')}</div></section>`).join('')}
+        <p class="fl-aucun lv-aucun" hidden>Aucun livre ne correspond.</p></div>
+      <div class="lv-verset"><small>Verset du jour</small><p>« Ta parole est une lampe pour mes pas, une lumière sur ma route. »</p><span>Psaume 118 (119), 105</span></div>
     </div>
-    <div class="lire-btns"><button class="lb-1" data-go="bible">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}Continuer</button><button class="lb-2" data-go="chapitres-jean">Chapitres</button></div>
-  </section>
-  <div class="lire-filtres">${[['tout', 'Tout'], ['at', 'Ancien Testament'], ['nt', 'Nouveau Testament']].map(([k, t]) => `<button data-act="filtre-livres" data-f="${k}" aria-pressed="${k === filtreLivres}">${t}</button>`).join('')}</div>
-  ${groupes.map(([g, k]) => `<section class="lire-groupe"><h2 class="h2">${esc(g.t)}</h2><p class="meta">${esc(g.m)}</p>
-    <div class="lire-grille">${g.l.map(l => `<button class="livre" data-go="chapitres-${l[2]}">${couverture(l, k)}<span class="n">${esc(l[0])}</span><span class="c">${l[1]} ${l[0] === 'Psautier' ? 'psaumes' : l[1] > 1 ? 'chapitres' : 'chapitre'}</span></button>`).join('')}</div></section>`).join('')}
-  <div class="lire-verset"><p class="eb">Verset du jour</p><p class="it">« Ta parole est une lampe pour mes pas, une lumière sur ma route. »</p><p class="ref">Psaume 118 (119), 105</p></div>`;
+  </div>`;
 } };
+/* recherche dans « Tous les livres » : on masque les livres qui ne correspondent pas, sans redessiner la page */
+document.addEventListener('input', e => {
+  if (e.target.id !== 'lv-q') return;
+  const q = e.target.value.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let total = 0;
+  $$('#defile .lv-g').forEach(g => { let n = 0; $$('.lv-l', g).forEach(b => { const ok = !q || b.dataset.n.includes(q); b.hidden = !ok; if (ok) n++; }); g.hidden = !n; total += n; });
+  const a = $('#defile .lv-aucun'); if (a) a.hidden = total > 0;
+});
 PAGES.chapitres = { onglet: 'bible', haut: 'retour', image: true, rendre(id) {
   const L = livreDe(id) || livreDe('jean'), jean = L.id === 'jean', k = LIVRES.indexOf(L.groupe);
   const psaumes = L.nom === 'Psautier', unite = psaumes ? 'psaumes' : L.n > 1 ? 'chapitres' : 'chapitre';
