@@ -1750,6 +1750,7 @@ function bibleChercheOuvrir() {
   const barre = $('#defile .bib-barre:not(.fixe)'); if (!barre || $('.bc', barre)) return;
   document.documentElement.classList.remove('bib-cache'); document.documentElement.classList.add('bib-cherche-on');
   [...barre.children].forEach(x => x.classList.add('bc-cache'));
+  if (!$('#bc-voile')) { const vo = document.createElement('div'); vo.id = 'bc-voile'; vo.className = 'bc-voile'; vo.onclick = () => bibleChercheFermer(); vo.style.height = defile.clientHeight + 'px'; vo.style.marginBottom = -defile.clientHeight + 'px'; barre.after(vo); }
   barre.insertAdjacentHTML('beforeend', `<div class="bc"><label class="cc-champ bc-champ">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="bc-q" type="search" placeholder="Un mot : miséricorde, lumière…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher dans la Bible"><button class="cc-x" data-act="bible-cherche-fermer" aria-label="Fermer la recherche">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 15)}</button></label>
     <div class="bc-portee">${[['tout', 'Toute la Bible'], ['at', 'Ancien Testament'], ['nt', 'Nouveau Testament']].map(([k, t], i) => `<button data-bcp="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
     <div class="cc-res bc-res" id="bc-res"></div></div>`);
@@ -1768,10 +1769,10 @@ function bibleChercheOuvrir() {
   q.focus();
 }
 function bibleChercheFermer(vite) {
-  const bc = $('.bc'), barre = bc && bc.parentElement; document.documentElement.classList.remove('bib-cherche-on');
-  const finir = () => { bc?.remove(); if (barre) [...barre.children].forEach(x => { x.classList.remove('bc-cache'); if (!vite) { x.classList.remove('cc-revient'); void x.offsetWidth; x.classList.add('cc-revient'); } }); };
-  if (!bc || vite) return finir();
-  bc.classList.add('sort'); setTimeout(finir, 200);
+  const bc = $('.bc'), barre = bc && bc.parentElement, vo = $('#bc-voile'); document.documentElement.classList.remove('bib-cherche-on');
+  const finir = () => { bc?.remove(); vo?.remove(); if (barre) [...barre.children].forEach((x, i) => { x.classList.remove('bc-cache'); if (!vite) { x.style.animationDelay = (i * 40) + 'ms'; x.classList.remove('bc-revient'); void x.offsetWidth; x.classList.add('bc-revient'); setTimeout(() => { x.classList.remove('bc-revient'); x.style.animationDelay = ''; }, 700); } }); };
+  if (!bc || vite || matchMedia('(prefers-reduced-motion: reduce)').matches) return finir();
+  document.activeElement?.blur(); bc.classList.add('sort'); vo?.classList.add('sort'); setTimeout(finir, 330);
 }
 function feuilleRechercheBible() {
   const corpus = D.JEAN1.fr.map((t, i) => ['Jean 1, ' + (i + 1), t]).concat(...Object.values(D.LECTURES).map(L => { let n = L.debut; return L.v.map(t => { const m = t.match(/^(\d+)\|(.*)$/); if (m) { n = +m[1]; t = m[2]; } return [L.ref.replace(/\.[\d\-, ;.]+$/, '') + ', ' + (n++), t]; }); }));
@@ -2265,7 +2266,7 @@ function chargementTardif(racine) {
   });
 }
 function rendre(nouvellePage) {
-  if (nouvellePage) document.documentElement.classList.remove('bib-cache');
+  if (nouvellePage) { document.documentElement.classList.remove('bib-cache', 'bib-cherche-on'); $('#bc-voile')?.remove(); }
   if (etat.fondBible !== 'auto' || document.documentElement.hasAttribute('data-creme')) appliquerTheme();
   const P = PAGES[route.nom];
   const y = defile.scrollTop;

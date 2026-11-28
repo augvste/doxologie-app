@@ -2387,3 +2387,26 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bc-l b{white-space:normal;font-family:"EB Garamond",Georgia,serif;font-size:17px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bc-l mark{background:color-mix(in srgb,var(--titre) 14%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .bc-res{background:var(--carte)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--trait)}
+
+/* recherche Bible : voile flou derrière, pastilles fondues sur les bords, fermeture animée */
+.bc-voile{position:sticky;top:0;z-index:11;background:color-mix(in srgb,var(--fond) 35%,transparent);-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);animation:bcv-entre .35s ease both}
+.bc-voile.sort{animation:bcv-sort .32s ease forwards;pointer-events:none}
+@keyframes bcv-entre{from{opacity:0}to{opacity:1}}
+@keyframes bcv-sort{from{opacity:1}to{opacity:0}}
+.bc-portee{margin-left:-12px;margin-right:-10px;padding:0 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 22px),transparent)}
+.bc-res{animation:bcr-entre .32s cubic-bezier(.32,.72,0,1) both;transform-origin:top center}
+@keyframes bcr-entre{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.bc.sort{animation:none}
+.bc.sort .bc-res{animation:bcr-sort .22s cubic-bezier(.4,0,1,1) forwards}
+@keyframes bcr-sort{to{opacity:0;transform:translateY(-10px) scale(.97)}}
+.bc.sort .bc-portee{animation:bcp-sort .2s ease forwards}
+@keyframes bcp-sort{to{opacity:0;transform:translateY(-6px)}}
+.bc.sort .bc-champ{transform-origin:right center;animation:bcc-sort .3s .04s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes bcc-sort{to{opacity:0;transform:scaleX(.25)}}
+.bc-revient{animation:bc-revient .42s cubic-bezier(.32,.72,0,1) both}
+@keyframes bc-revient{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
+.bib-barre:not(.fixe) .bc-revient.bib-ref-btn{animation-name:bc-revient}
+/* le flou s'applique directement au texte derrière (plus fiable que backdrop-filter dans la page qui défile) */
+.bc-voile{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#defile .page > :not(.bib-barre):not(.bc-voile){transition:filter .35s ease,opacity .35s ease}
+.bib-cherche-on #defile .page > :not(.bib-barre):not(.bc-voile){filter:blur(7px);opacity:.55}
