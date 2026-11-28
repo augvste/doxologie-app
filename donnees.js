@@ -305,13 +305,13 @@ const PRIERES = {
 };
 
 const PAROISSES = [
-  { nom: 'Cathédrale Saint Alexandre Nevsky', adresse: '12, rue Daru 75008 PARIS · PARIS', juridiction: 'Archevêché des Églises de tradition russe en Europe occidentale', couleur: '#8e1b1b', langues: 'Slavon', calendrier: 'Ancien', image: 'v/p-nevsky.jpg', pos: [48.8776, 2.3020] },
+  { nom: 'Cathédrale Saint Alexandre Nevsky', adresse: '12, rue Daru 75008 PARIS · PARIS', juridiction: 'Patriarcat de Moscou', couleur: '#a3171f', langues: 'Slavon', calendrier: 'Ancien', image: 'v/p-nevsky.jpg', pos: [48.8776, 2.3020] },
   { nom: 'Cathédrale des Saints Archanges Michel, Gabriel et Raphaël', adresse: '9, rue Jean de Beauvais 75005 PARIS · PARIS', juridiction: 'Patriarcat de Roumanie', couleur: '#c98a12', langues: 'Roumain / Français', calendrier: 'Nouveau', image: 'v/p-archanges.jpg', pos: [48.8496, 2.3476] },
   { nom: 'Cathédrale de la Sainte-Trinité', adresse: '1, quai Branly 75007 PARIS · PARIS', juridiction: 'Patriarcat de Moscou', couleur: '#a3171f', langues: 'Slavon / Francais / Moldave', calendrier: 'Ancien', image: 'v/p-trinite.jpg', pos: [48.8614, 2.3007] }
 ];
 const JURIDICTIONS = [
   ['Patriarcat de Moscou', '#a3171f'], ['Patriarcat de Roumanie', '#c98a12'], ['Patriarcat œcuménique', '#1f6fa8'],
-  ['Archevêché de tradition russe', '#8e1b1b'], ['Patriarcat de Serbie', '#c9531c'], ['Patriarcat de Géorgie', '#1e7f78']
+  ['Patriarcat de Serbie', '#c9531c'], ['Patriarcat de Géorgie', '#1e7f78']
 ];
 
 const SAINTS_GAULOIS = [
