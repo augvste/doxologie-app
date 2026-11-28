@@ -2526,3 +2526,13 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .ch-couv img{object-position:50% 25%}
 /* diapo lecture : vignette et titre remontés dans le héros */
 .bloc-bible .hb-haut{margin-bottom:0;transform:translateY(-84px)}
+
+/* Accueil, diapos des saints : le résumé et le bouton « Lire la vie » côte à côte */
+.heros2 .bloc:not(.bloc-bible) .corps{flex-direction:row;align-items:center;justify-content:center;gap:14px;text-align:left}
+.heros2 .bloc:not(.bloc-bible) .corps .resume{flex:1;min-width:0;margin:0;padding:6px 0;text-wrap:pretty;font-size:15px;line-height:1.4}
+.heros2 .bloc:not(.bloc-bible) .corps .cta.cta-vie{flex:none;margin:0;height:46px;padding:0 16px 0 18px;font-size:15px;white-space:nowrap}
+.heros2 .bloc:not(.bloc-bible) .date.place~.corps,.heros2 .bloc:not(.bloc-bible) .corps{min-height:0;padding-bottom:104px;align-items:center}
+.heros2 .bloc:not(.bloc-bible) .corps .resume{padding:0;min-height:0;-webkit-line-clamp:3}
+.heros2 .bloc:not(.bloc-bible) .date.place~.corps,.heros2 .bloc:not(.bloc-bible) .corps{padding-bottom:88px}
+.heros2 .bloc:not(.bloc-bible) .corps .resume{font-size:14.5px;line-height:1.35}
+.heros2 .bloc:not(.bloc-bible) .date.place~.corps,.heros2 .bloc:not(.bloc-bible) .corps{padding-bottom:104px;margin-top:12px}
