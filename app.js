@@ -1,0 +1,1805 @@
+/* Doxologie · app web interactive (reprise de l'app iPhone, novembre 2026) */
+(function () {
+'use strict';
+const D = window.DX, V = window.VIDEOS, F = window.FOND;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $('#app'), defile = $('#defile'), haut = $('#haut'), onglets = $('#onglets');
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- état (gardé sur l'appareil) ---------- */
+const lire = (k, d) => { try { const v = localStorage.getItem('dx2-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem('dx2-' + k, JSON.stringify(v)); } catch (e) {} };
+const AUJ = '2026-11-26';
+const etat = {
+  compte: lire('compte', null),
+  fondCarte: lire('fondCarte', 'plan'),
+  jour: AUJ, menu: false, pile: [],
+  theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), usage: lire('usage', 'slave'),
+  police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), continue: lire('continue', false),
+  surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
+  notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
+  ongletSaints: 'synaxaire', verset: null, filtreVideos: 'Toutes', mois: [2026, 10], jourChoisi: null, filtreJur: null,
+  carte: null, filtreSauv: 'toutes', paroisse: lire('paroisse', null)
+};
+
+/* ---------- icônes ---------- */
+const sv = (d, w = 22, extra = '') => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const I = {
+  loupe: sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 24),
+  menu: sv('<path d="M4 7h16M4 12h16M4 17h16"/>', 24),
+  croix: sv('<path d="M6 6l12 12M18 6L6 18"/>', 22),
+  cloche: sv('<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', 22),
+  rouage: sv('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>', 22),
+  gauche: sv('<path d="M15 5l-7 7 7 7"/>', 22), droite: sv('<path d="M9 5l7 7-7 7"/>', 20), bas: sv('<path d="M6 9l6 6 6-6"/>', 16),
+  fleche: sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 20), flecheG: sv('<path d="M19 12H5M11 6l-6 6 6 6"/>', 22),
+  coeur: sv('<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>', 22),
+  partage: sv('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>', 22),
+  envoyer: sv('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/>', 22),
+  drapeau: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 18),
+  signet: sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 22), crayon: sv('<path d="M4 20l1-4 11-11 3 3-11 11z"/><path d="M14 6l3 3"/>', 22),
+  copier: sv('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>', 22),
+  bulle: sv('<path d="M4 12a8 8 0 1114.9 4L20 20l-4.2-1.1A8 8 0 014 12z"/>', 18),
+  info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 18),
+  langue: sv('<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-2 6-6 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/>', 20),
+  carteLivre: sv('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>', 22),
+  liste: sv('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>', 24),
+  position: `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="#1d6ff2"/></svg>`,
+  calques: sv('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".0"/>', 24),
+  mail: sv('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>', 20),
+  tel: sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>', 20),
+  nav: sv('<path d="M21 3L3 10.5l7.5 3 3 7.5z"/>', 20),
+  globe: sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>', 22),
+  soleil: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>', 20),
+  lune: sv('<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>', 20),
+  luneP: sv('<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" fill="currentColor"/>', 20),
+  cal: sv('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8.5 3v4M15.5 3v4M4 10h16"/>', 20),
+  yt: sv('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>', 22),
+  insta: sv('<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>', 22),
+  discord: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 5.6A16 16 0 0015 4.4l-.5 1a15 15 0 00-5 0l-.5-1A16 16 0 005 5.6C2.5 9.4 1.8 13 2.1 16.6a16 16 0 004.9 2.5l1-1.6a10 10 0 01-1.6-.8l.4-.3a11.5 11.5 0 0010.4 0l.4.3-1.6.8 1 1.6a16 16 0 004.9-2.5c.4-4.2-.7-7.8-2.9-11zM8.8 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>`,
+  retourner: sv('<path d="M4 4v5h5"/><path d="M5.5 15a7 7 0 101.6-8.1L4 9"/>', 18),
+  lecture: sv('<path d="M8 5l11 7-11 7z" fill="currentColor"/>', 20),
+  egliseMini: `<g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 6V-1h10v7M-7 6h14M0-9v5M-1.8-7.2h3.6"/><path d="M0-4c-2.4 1.5-3.4 2.6-3.4 3.8h6.8C3.4-1.4 2.4-2.5 0-4z"/><path d="M-1.4 6V3.4a1.4 1.4 0 012.8 0V6"/></g>`
+};
+const ICONES_MENU = { aujourdhui: 'accueil', carte: 'carte', bible: 'bible', calendrier: 'calendrier', prieres: 'prieres' };
+const icoMenu = (id, plein) => `v/icones/${ICONES_MENU[id]}${plein ? '' : '-contour'}.png?16`;
+const ONGLETS = [
+  ['aujourdhui', 'Aujourd’hui', '<path class="rempli" d="M4 10.2 12 3.5l8 6.7V19a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path class="creux" d="M10 21v-4.4a2 2 0 014 0V21"/>'],
+  ['carte', 'Carte', '<path class="rempli" d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="var(--fond)"/>'],
+  ['bible', 'Bible', '<path class="rempli" d="M9.5 4h8.8A1.7 1.7 0 0120 5.7v12.6a1.7 1.7 0 01-1.7 1.7H9.5z"/><path class="rempli" d="M9.5 4 4.6 6.3a1.6 1.6 0 00-.9 1.4v12.1c0 .9.9 1.4 1.7 1L9.5 20z"/><path class="creux" d="M9.5 4.6v14.8"/><path class="creux" d="M14.8 7.6v6.2M12.6 9.9h4.4"/>'],
+  ['calendrier', 'Calendrier', '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path class="rempli" d="M3.5 9.6V8a3 3 0 013-3h11a3 3 0 013 3v1.6z"/><path d="M8 3v3.6M16 3v3.6"/><g class="jours-pt"><circle cx="8" cy="13.2" r="1.05"/><circle cx="12" cy="13.2" r="1.05"/><circle cx="16" cy="13.2" r="1.05"/><circle cx="8" cy="17" r="1.05"/><circle cx="12" cy="17" r="1.05"/></g>'],
+  ['prieres', 'Prières', '<circle class="rempli" cx="12" cy="4" r="1.6"/><circle class="rempli" cx="16.6" cy="5.6" r="1.6"/><circle class="rempli" cx="18.6" cy="10" r="1.6"/><circle class="rempli" cx="16.8" cy="14.4" r="1.6"/><circle class="rempli" cx="7.4" cy="5.6" r="1.6"/><circle class="rempli" cx="5.4" cy="10" r="1.6"/><circle class="rempli" cx="7.2" cy="14.4" r="1.6"/><path d="M12 16v6M10 19h4"/>']
+];
+
+/* ---------- outils ---------- */
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const JSEM = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const dateDe = (iso) => { const [a, m, j] = iso.split('-').map(Number); return new Date(a, m - 1, j); };
+const isoDe = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dateLongue = (iso) => { const d = dateDe(iso); return JSEM[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]; };
+const dateCourte = (iso) => { const d = dateDe(iso); return d.getDate() + ' ' + MOIS[d.getMonth()]; };
+const jourDonnees = () => D.JOURS[etat.jour] || D.JOURS[AUJ];
+const soir = () => { const h = new Date().getHours(); return h >= 17 || h < 4; };
+const calLib = () => etat.calendrier === 'julien' ? 'Calendrier julien' : 'Calendrier révisé';
+const lettrine = (l) => ['C', 'I'].includes(l) ? `<img class="lettrine orne" src="v/lettrine-orne-${l}.png" alt="${l}">` : ['N', 'C', 'T', 'L', 'J'].includes(l) ? `<img class="lettrine" src="v/lettrine-${l}.svg" alt="${l}">` : `<span class="lettrine-txt">${l}</span>`;
+const SILHOUETTE = '<svg viewBox="0 0 64 80" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="32" cy="30" r="13" fill="currentColor"/><path d="M8 80c0-15 10.7-25 24-25s24 10 24 25z" fill="currentColor"/></svg>';
+const medaillon = (s) => s && s.medaillon ? `<span class="medaillon"><img src="${s.medaillon}" alt=""></span>` : `<span class="medaillon inconnu">${SILHOUETTE}</span>`;
+
+/* ---------- bulle ---------- */
+let bulleT;
+function dire(msg) {
+  const b = $('#bulle'); b.textContent = msg; b.classList.add('vue');
+  clearTimeout(bulleT); bulleT = setTimeout(() => b.classList.remove('vue'), 2000);
+}
+window.dxDire = dire;
+
+/* ---------- langue : anglais (Réglages → Langue). Seule l'interface est traduite (anglais.js) ;
+   la Bible, les prières, les vies, les lectures, les hymnes et les citations restent en français ---------- */
+etat.langue = lire('langue', 'fr');
+const NON_TRADUIT = '.pa-texte,.vi-texte,.lc-texte,.versets,.bib-texte,.pr-texte,.hymne .lecture,.lire-verset .it,.cit-ton blockquote,.bib-cite,.bib-sauv blockquote,script,style,svg,textarea';
+function traduireTexte(s) {
+  const t = s.replace(/\s+/g, ' ').trim();
+  if (!t || !window.EN) return null;
+  if (EN.t[t] != null) return s.replace(t, EN.t[t]);
+  let x = t; for (const [m, r] of EN.r) x = x.replace(m, r);
+  return x === t ? null : s.replace(t, x);
+}
+function traduireNoeud(n) {
+  if (etat.langue !== 'en') return;
+  if (n.nodeType === 3) {
+    const p = n.parentElement; if (!p || p.closest(NON_TRADUIT)) return;
+    const v = traduireTexte(n.nodeValue); if (v != null && v !== n.nodeValue) n.nodeValue = v; return;
+  }
+  if (n.nodeType !== 1 || n.closest(NON_TRADUIT)) return;
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; const liste = [];
+  while ((t = w.nextNode())) liste.push(t);
+  liste.forEach(traduireNoeud);
+  [n, ...n.querySelectorAll('[aria-label],[placeholder],[title]')].forEach(e => ['aria-label', 'placeholder', 'title'].forEach(a => {
+    const v = e.getAttribute && e.getAttribute(a); if (!v) return; const r = traduireTexte(v); if (r != null && r !== v) e.setAttribute(a, r);
+  }));
+}
+new MutationObserver(ms => { if (etat.langue !== 'en') return; for (const m of ms) {
+  if (m.type === 'characterData') traduireNoeud(m.target); else m.addedNodes.forEach(traduireNoeud);
+} }).observe(document.body, { subtree: true, childList: true, characterData: true });
+function appliquerLangue() { document.documentElement.lang = etat.langue === 'en' ? 'en' : 'fr'; if (etat.langue === 'en') traduireNoeud(document.body); }
+
+/* ---------- thème ---------- */
+const media = matchMedia('(prefers-color-scheme: dark)');
+function appliquerTheme() {
+  const t = etat.theme === 'auto' ? (media.matches ? 'sombre' : 'clair') : etat.theme;
+  /* « profond » : le mode sombre, en noir pur (mêmes règles, couleurs plus profondes) */
+  document.documentElement.dataset.dx = t === 'profond' ? 'sombre' : t;
+  if (t === 'profond') document.documentElement.dataset.profond = ''; else delete document.documentElement.dataset.profond;
+  const m = $('meta[name=theme-color]'); if (m) m.content = t === 'profond' ? '#000000' : t === 'sombre' ? '#141414' : '#ffffff';
+  if (window.dxThemeChange) window.dxThemeChange(etat.theme);
+}
+media.addEventListener('change', () => etat.theme === 'auto' && appliquerTheme());
+window.dxTheme = (t) => { etat.theme = t; ecrire('theme', t); appliquerTheme(); if (route.nom === 'parametres') rendre(); };
+
+/* ---------- routes ---------- */
+let route = { nom: 'aujourdhui', p: null };
+function lireHash() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'aujourdhui';
+  const i = h.indexOf('-');
+  const nom = i < 0 ? h : h.slice(0, i), p = i < 0 ? null : h.slice(i + 1);
+  return PAGES[nom] ? { nom, p } : { nom: 'aujourdhui', p: null };
+}
+function aller(cible) {
+  etat.menu = false;
+  if ('#' + cible === location.hash) { defile.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  etat.pile.push(location.hash.slice(1) || 'aujourdhui');
+  location.hash = cible;
+}
+window.dxAller = aller;
+function retour() {
+  const prec = etat.pile.pop();
+  if (prec) { history.back(); } else location.hash = 'aujourdhui';
+}
+addEventListener('hashchange', () => { route = lireHash(); etat.verset = null; rendre(true); });
+
+/* ---------- barre du haut ---------- */
+function barreHaut(cfg) {
+  const logo = `<button class="logo" data-go="aujourdhui" aria-label="Doxologie, accueil"><img src="v/logo-couleur.svg" alt=""><span>Doxologie</span></button>`;
+  let g = logo, d = '';
+  if (cfg.haut === 'retour') g = `<button class="ib verre retour" ${cfg.retourVers ? `data-go="${cfg.retourVers}"` : 'data-act="retour"'} aria-label="Retour">${I.gauche}</button>`;
+  if (cfg.haut === 'fermer') d = `<button class="ib verre fermer-haut" data-act="retour" aria-label="Fermer">${I.croix}</button>`;
+  else if (cfg.haut !== 'retour') {
+    d = etat.menu
+      ? `<button class="ib verre" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre" data-go="parametres" aria-label="Paramètres">${I.rouage}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
+      : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib" data-act="menu" aria-label="Menu">${I.menu}</button>`;
+  }
+  haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '');
+  haut.innerHTML = g + `<div class="icones">${d}</div>`;
+}
+function majVoile() { haut.classList.toggle('voile', defile.scrollTop > 30); haut.style.setProperty('--voile-haut', Math.min(1, defile.scrollTop / 90).toFixed(3)); const h = $('#enhaut'); if (h) h.hidden = defile.scrollTop < 900; }
+defile.addEventListener('scroll', majVoile, { passive: true });
+/* Héros de l'accueil : même animation au défilement que sur le site (l'image descend plus lentement et se rapproche,
+   le titre, la date puis le texte montent et s'effacent par étages, les petits traits disparaissent en premier) */
+let herosRaf = 0;
+function herosDefilement() {
+  herosRaf = 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const y = defile.scrollTop, H = defile.clientHeight;
+  /* image de fond des autres pages (vie d'un saint, lectures, hymnographie…) : même mouvement que sur le site */
+  const fond = document.querySelector('.heros > img, .heros-hymno > img');
+  if (fond) { const m = Math.min(1, Math.max(0, y / H)); fond.style.transform = `translate3d(0, ${22 * m}%, 0) scale(${1 + .14 * m})`; }
+  const h = document.querySelector('.heros2'); if (!h) return;
+  const t = (a, b) => Math.min(1, Math.max(0, (y - a * H) / ((b - a) * H)));
+  const im = h.querySelector('.heros2-imgs'), m = t(0, 1);
+  if (im) im.style.transform = `translate3d(0, ${22 * m}%, 0) scale(${1 + .14 * m})`;
+  [['.bloc h1', 0, .7, -90], ['.bloc .date, .date-fixe', .04, .74, -60], ['.bloc .corps', .08, .78, -36]].forEach(([s, a, b, d]) => {
+    const k = t(a, b);
+    h.querySelectorAll(s).forEach(e => { e.style.translate = `0 ${d * k}px`; e.style.opacity = e.classList.contains('cache') ? '' : 1 - k; });
+  });
+  const pts = h.querySelector('.heros2-points'); if (pts) { const k = t(0, .18); pts.style.opacity = 1 - k; pts.style.transform = `translateY(${12 * k}px)`; }
+}
+defile.addEventListener('scroll', () => { if (!herosRaf) herosRaf = requestAnimationFrame(herosDefilement); }, { passive: true });
+
+function barreOnglets(actif) {
+  onglets.innerHTML = ONGLETS.map(([id, lib]) => `<button data-go="${id}" aria-label="${lib}" title="${lib}" ${id === actif ? 'aria-current="page"' : ''}><span class="ico" style="--ico:url(${icoMenu(id, id === actif)})" aria-hidden="true"></span><span class="lib">${{ aujourdhui: 'Accueil', carte: 'Carte', bible: 'Bible', calendrier: 'Calendrier', prieres: 'Prières' }[id]}</span></button>`).join('');
+}
+
+/* ---------- pages ---------- */
+const PAGES = {};
+
+/* Aujourd'hui : héros plein écran, un saint du jour par page (on glisse de l'un à l'autre) */
+/* nom court pour les cartes « Fêtés ce jour » : « Saint » (ou « Sainte ») + le ou les prénoms seulement */
+const TITRES_NOM = new Set('premier première évêque archevêque métropolite higoumène higoumène disciple disciples martyr martyrs moine moines moniale moniales confesseur confesseurs grand-martyr grande-martyre mégalomartyr hiéromartyr hiéromartyrs hiérarque apôtre apôtres prophète juste justes vénérable vénérables père pères mère prince princesse roi reine ermite stylite fondateur fondatrice patriarche pape diacre prêtre vierge vierges thaumaturge beaucoup autres autre compagnons compagnes leurs ses les nouveau nouveaux nouvelle saint sainte saints saintes bienheureux bienheureuse égale égal'.split(' '));
+function nomCourt(nom) {
+  const fem = /^(Sainte|Saintes|Bienheureuse)\b/.test(nom);
+  let reste = nom.replace(/^(Vénérable Père|Vénérable Mère|Saints?|Saintes?|Bienheureux|Bienheureuse|Hiéromartyr)\s+/, '');
+  const morceaux = reste.split(/\s*,\s*|\s+et\s+/);
+  const prenoms = [];
+  const titre = w => TITRES_NOM.has(w.toLowerCase()) || /^[a-zà-ÿ]/.test(w);
+  morceaux.forEach(m => {
+    let mots = m.trim().split(/\s+/).filter(Boolean);
+    while (mots.length && /^(un|une|l’|le|la|Saint|Sainte)$/i.test(mots[0])) mots.shift();
+    if (mots[0] && /^autre$/i.test(mots[0])) mots.shift();
+    if (!prenoms.length) while (mots.length && titre(mots[0])) mots.shift();   // titres en tête : « Martyrs Moines et Confesseurs… »
+    if (!mots.length || titre(mots[0])) return;                                // « Premier Évêque… », « Beaucoup d’autres »
+    prenoms.push(mots[0]);
+  });
+  if (!prenoms.length) return nom;
+  const liste = prenoms.length === 2 ? prenoms.join(' et ') : prenoms.join(', ');
+  return `${fem ? 'Sainte' : 'Saint'} ${liste}`;
+}
+function titreCarte(nom) {
+  const m = nom.match(/^(Vénérable Père|Saint et Grand-Martyr|Saint Hiéromartyr|Hiéromartyr|Bienheureux|Bienheureuse|Sainte|Saint)\s+(.+)$/);
+  return m ? `<span class="pre">${esc(m[1])}</span><span class="n">${esc(m[2])}</span>` : `<span class="n">${esc(nom)}</span>`;
+}
+function titreSaint(nom) {
+  const m = nom.match(/^(Vénérable Père|Saint et Grand-Martyr|Sainte|Saint)\s+(.+)$/);
+  return m ? `${esc(m[1])}<em>${esc(m[2])}</em>` : `<em>${esc(nom)}</em>`;
+}
+/* saints mis en avant dans le héros (3 au plus, avec image) ; « Fêtés ce jour » montre les autres */
+const idsHeros = j => [j.une, ...(j.fetes || [])].filter((id, i, t) => D.SAINTS[id] && D.SAINTS[id].image && t.indexOf(id) === i).slice(0, 3);
+function herosAccueil(j) {
+  const ids = idsHeros(j);
+  const date = dateLongue(etat.jour); const dateC = date[0].toUpperCase() + date.slice(1);
+  const livre = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3.5h11.3c.6 0 1 .4 1 1v15H7.3a2.3 2.3 0 0 1-2.3-2.3V4.7c0-.7.5-1.2 1.2-1.2z"/><path d="M5 17.2c0-1.2 1-2.2 2.3-2.2h11.2"/><path d="M11.8 6.6v6M9.4 8.7h4.8"/></svg>';
+  const v = lire('lecture', 0);
+  /* une diapo par saint, puis « Reprendre la lecture » ; on passe de l'une à l'autre en fondu */
+  const diapos = [...ids.map(id => { const s = D.SAINTS[id]; return {
+    img: s.image, titre: titreSaint(nomCourt(s.nom)),
+    corps: `<p class="resume">${esc(s.extrait || `${s.type} · fêté le ${s.fete}`)}</p><button class="cta cta-vie" data-go="saint-${id}">${livre}<span>Lire la vie</span><i>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</i></button>` }; }),
+    { img: 'v/jean-manuscrit.jpg', avant: '<img class="heros-livre" src="v/jean-manuscrit.jpg" alt="Manuscrit de l’Évangile selon saint Jean">', titre: 'Reprendre la lecture<em>Évangile selon saint Jean</em>', corps: `<div class="cta-duo"><button class="cta" data-go="bible">${livre}Reprendre</button><button class="cta cta-2" data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 18)}Chapitres</button></div>` }];
+  const on = i => i ? '' : ' on';
+  return `<div class="heros2" data-saints="${ids.length}"><div class="heros2-diapo">
+    <div class="heros2-imgs">${diapos.map((d, i) => `<img class="fondu${on(i)}${i === ids.length ? ' flou' : ''}" src="${d.img}" alt="">`).join('')}</div>
+    <div class="heros2-texte">
+      <div class="pile pile-blocs">${diapos.map((d, i) => `<div class="bloc fondu${on(i)}${i === ids.length ? ' bloc-bible' : ''}">${d.avant || ""}<h1>${d.titre}</h1>${i < ids.length ? '<span class="date place" aria-hidden="true"></span>' : `<span class="date">Jean 1, verset ${v + 1}</span>`}<div class="corps">${d.corps}</div></div>`).join('')}</div>
+      <span class="date date-fixe"><button class="date-fl" data-act="jour-1" aria-label="Jour précédent">${I.gauche}</button><span class="date-txt">${dateC}</span><button class="date-fl" data-act="jour+1" aria-label="Jour suivant">${I.droite}</button></span>
+    </div></div>
+    <div class="heros2-points">${diapos.map((_, i) => `<button class="pt" aria-label="Diapo ${i + 1}"><i${on(i) ? ' class="on"' : ''}></i></button>`).join('')}</div></div>`;
+}
+/* Changement de jour dans le héros : l'ancienne image s'efface en douceur pendant que le nouveau saint glisse depuis le côté choisi */
+function changerJourHeros(sens) {
+  const avant = $('.heros2 .heros2-imgs img.on');
+  const src = avant && avant.getAttribute('src'), flou = avant && avant.classList.contains('flou');
+  rendre();
+  const h = $('.heros2'); if (!h || !src) return;
+  const o = document.createElement('img'); o.className = 'heros2-ancien' + (flou ? ' flou' : ''); o.src = src; o.alt = '';
+  h.querySelector('.heros2-imgs').append(o);
+  h.classList.remove('jour-suiv', 'jour-prec'); void h.offsetWidth;
+  h.classList.add(sens > 0 ? 'jour-suiv' : 'jour-prec');
+  /* replace la date sur l'emplacement du saint une fois la mise en page faite */
+  const caler = () => { const df = h.querySelector('.date-fixe'), pl = h.querySelector('.pile-blocs .bloc.on .place'); if (df && pl && df.offsetParent) df.style.top = Math.round(pl.getBoundingClientRect().top - df.offsetParent.getBoundingClientRect().top) + 'px'; }; /* mesure à l'écran : le bloc qui glisse fausse offsetTop */
+  const t0 = performance.now(); const suivre = () => { caler(); if (performance.now() - t0 < 1000) requestAnimationFrame(suivre); }; suivre();
+  setTimeout(() => { o.remove(); h.classList.remove('jour-suiv', 'jour-prec'); caler(); }, 1000);
+}
+/* Héros : une diapo toutes les 10 s, en fondu ; glisser du doigt pour changer ; le petit trait actif se remplit */
+const HEROS_MS = 10000;
+let herosEl = null, herosEtape = 0, herosDebut = 0;
+function herosMontrer(h, k) {
+  const ns = +h.dataset.saints, pts = h.querySelectorAll('.heros2-points i');
+  herosEtape = k; herosDebut = Date.now();
+  const choisir = (sel, idx) => { const c = h.querySelector(sel); [...c.children].forEach((x, i) => x.classList.toggle('on', i === idx)); };
+  choisir('.heros2-imgs', k); choisir('.pile-blocs', k);
+  /* la date reste fixe : posée sur l'emplacement réservé du saint affiché (même hauteur pour tous) */
+  const df = h.querySelector('.date-fixe'), pl = h.querySelectorAll('.pile-blocs .bloc')[k].querySelector('.place');
+  df.classList.toggle('cache', !pl); if (pl) df.style.top = pl.offsetTop + 'px';
+  pts.forEach((x, i) => { x.classList.remove('on', 'fait'); if (i < k) x.classList.add('fait'); });
+  void pts[k].offsetWidth; pts[k].classList.add('on');
+}
+document.addEventListener('click', e => { const b = e.target.closest('.heros2-points .pt'); if (!b) return; const h = b.closest('.heros2'); herosMontrer(h, [...h.querySelectorAll('.heros2-points .pt')].indexOf(b)); }, true);
+let herosX = null;
+document.addEventListener('pointerdown', e => { herosX = e.target.closest('.heros2') ? e.clientX : null; }, true);
+document.addEventListener('pointerup', e => {
+  const h = e.target.closest('.heros2'); if (herosX == null || !h) return;
+  const dx = e.clientX - herosX, n = h.querySelectorAll('.heros2-points i').length; herosX = null;
+  if (Math.abs(dx) > 40) herosMontrer(h, (herosEtape + (dx < 0 ? 1 : n - 1)) % n);
+}, true);
+setInterval(() => {
+  const h = document.querySelector('.heros2');
+  if (!h) { herosEl = null; return; }
+  if (h !== herosEl) { herosEl = h; herosMontrer(h, 0); return; }
+  if (document.hidden) { herosDebut = Date.now(); return; }
+  if (Date.now() - herosDebut >= HEROS_MS) herosMontrer(h, (herosEtape + 1) % h.querySelectorAll('.heros2-points i').length);
+}, 200);
+
+/* Radio Doxologie : flux continu du site (Icecast), titre lu sur la page d'état toutes les 20 s */
+const RADIO = { flux: 'https://direct.doxologie.fr/radio', etat: 'https://direct.doxologie.fr/status-json.xsl', audio: null, titre: 'Chants liturgiques, en continu', joue: false, charge: false };
+/* secours : si le flux est bloqué (ex. dans l'artefact claude.ai), on joue des chants de la radio fournis avec l'app */
+RADIO.chants = [{"src": "v/radio/byzantins-002.mp3", "titre": "Tropaires après le ps. 50 (en temps ordinaire) · Stoudion"}, {"src": "v/radio/byzantins-003.mp3", "titre": "Prokimenon (dimanche matin) - Mode 2"}, {"src": "v/radio/byzantins-004.mp3", "titre": "Le Seigneur est Dieu, Apolytikion, Théotokion et Cathismes - Mode 2 · Stoudion"}, {"src": "v/radio/polyphoniques-001.mp3", "titre": "Херувимская песнь (А) · М. Анцев"}, {"src": "v/radio/polyphoniques-002.mp3", "titre": "Единородный Сыне · М. Анцев"}, {"src": "v/radio/polyphoniques-003.mp3", "titre": "Приидите, поклонимся · М. Анцев"}]; RADIO.local = false; RADIO.k = 0;
+/* à la demande : les listes du site (data/radio.json) ; « l » = copie jointe à l'app, lisible même si le site est bloqué */
+RADIO.listes = [{"id": "byzantins", "titre": "Chants byzantins", "chants": [{"t": "Των Χριστουγέννων (2025). 35. Χερουβικόν Παπανικολάου. Ἦχος α΄", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/001.mp3"}, {"t": "Tropaires après le ps. 50 (en temps ordinaire)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/002.mp3", "a": "Stoudion", "l": "v/radio/byzantins-002.mp3"}, {"t": "Prokimenon (dimanche matin) - Mode 2", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/003.mp3", "l": "v/radio/byzantins-003.mp3"}, {"t": "Le Seigneur est Dieu, Apolytikion, Théotokion et Cathismes - Mode 2", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/004.mp3", "a": "Stoudion", "l": "v/radio/byzantins-004.mp3"}, {"t": "Laudes (Mode 2) , Éothinon 11, Doxologies (Mode 2)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/005.mp3", "a": "Stoudion"}, {"t": "Catavasie de la Croix et plus vénérable que les Chérubins - Mode 8", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/006.mp3", "a": "Stoudion"}, {"t": "Exapostilaire fixe des dimanches et Exapostilaire 11", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/007.mp3", "a": "Stoudion"}, {"t": "Antiennes des Anavathmi - Mode 2", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/008.mp3", "a": "Stoudion/Hamatoura"}, {"t": "Apolytikion et Théotokion - Mode 2", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/009.mp3"}, {"t": "Théotokion dogmatique Mode 2, lumière joyeuse, prokimenon du samedi soir", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/010.mp3"}, {"t": "Stichères du lucernaire du samedi soir - Mode 2 - deuxième partie", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/011.mp3"}, {"t": "Δόξα του Οσίου Δανιήλ του Κατουνακιώτου. Ψάλλουν οι Δανιηλαίοι (Slava Sfântului Daniil Katunakiotul)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/012.mp3"}, {"t": "Δοξολογία ήχος πλ α' πεντάφωνος - Γεώργιου Βιολάκη. Ψαλλει ο Γέρων Δαμασκηνός και o π. Χερουβείμ.", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/013.mp3"}, {"t": "Seigneur je crie vers Toi, Stichologie, Stichères - Mode 2 - première partie", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/014.mp3"}, {"t": "Vous tous qui avez été baptisés en christ", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/015.mp3", "a": "Stoudion"}, {"t": "Le Christ est ressuscité", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/016.mp3", "a": "Stoudion"}, {"t": "Seigneur je crie vers toi - Mode 1", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/017.mp3", "a": "Stoudion"}, {"t": "ΘΕΟΤΟΚΕ ΠΑΡΘΕΝΕ ΜΠΕΡΕΚΕΤΟΥ ΔΑΝΙΗΛΑΙΟΙ", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/018.mp3"}, {"t": "Πολυέλαιοι. Ψάλλει ο γέρων Εφραίμ Ξηροποταμινός ( † 5/12/1984 )", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/019.mp3"}, {"t": "Δοξαστικό Εσπερινού Αγ Γεωργίου, πλ. Β, Ιακ. Πρωτοψ. και Θεοτόκε Παρθένε. Ψάλλει ο Γέρων Δαμασκηνός.", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/020.mp3"}, {"t": "Χερουβικό, ήχος γ΄", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/021.mp3"}, {"t": "π. Ιωάννης Χαματουρίτης - Γεύσασθε και ίδετε", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/022.mp3"}, {"t": "اليوم الذي لا يدنى منه. باللحن الثامن آداء الراهب يوحنا الحمطوري!", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/023.mp3"}, {"t": "Βατοπαιδινοί - Πάντα εν σοφία", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/024.mp3"}, {"t": "π Ακάκιος Δανιηλίδης - ''Άξιον εστίν'', ανωνύμου, Ήχος πλ β'", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/025.mp3"}, {"t": "\"ΚΡΑΤΗΜΑ-ΤΕΡΙΡΕΜ\" ΠΛ.Α' ΧΡΥΣΑΦΟΥ ΑΠΟ ΑΝΑΣΤΑΣΕΩΣ ΗΜΕΡΑ.ΝΙΚΟΥ ΔΗΜΗΤΡΙΟΣ", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/026.mp3"}, {"t": "Α΄Ωδή κανόνων Χριστουγέννων, ήχος α΄ - Γέρων Δανιήλ - μον. Στέφανος Δανιηλίδης", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/027.mp3"}, {"t": "AΞΙΟΝ ΕΣΤΙΝ بواجب الاستئهال للمرتل ثيوفان .آداء الراهب سيرافيم الحمطوري باللحن الثامن", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/028.mp3"}, {"t": "L’ange criait à la pleine de grâce", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/029.mp3", "a": "Stoudion"}, {"t": "Jour de la Résurrection", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/030.mp3", "a": "Stoudion"}, {"t": "En toi se réjouit pleine de grâce", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/031.mp3", "a": "Fedon Nicolaou"}, {"t": "Άξιον εστίν Νεκταρίου Βλάχου, Ήχος Α΄ - Βασίλειος Πρασσάς", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/032.mp3"}, {"t": "Δοξολογία ηχ. πλ. Δ’ - Ιωάννης Χασανίδης, μέλος Ι. Χασανίδη", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/byzantins/033.mp3"}]}, {"id": "polyphoniques", "titre": "Chants polyphoniques", "chants": [{"t": "Херувимская песнь (А)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/001.mp3", "a": "M. Antsev", "l": "v/radio/polyphoniques-001.mp3"}, {"t": "Единородный Сыне", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/002.mp3", "a": "M. Antsev", "l": "v/radio/polyphoniques-002.mp3"}, {"t": "Приидите, поклонимся", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/003.mp3", "a": "M. Antsev", "l": "v/radio/polyphoniques-003.mp3"}, {"t": "Трисвятое", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/004.mp3", "a": "M. Antsev"}, {"t": "Аллилуйя, Слава Тебе Боже", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/005.mp3", "a": "M. Antsev"}, {"t": "Херувимская песнь (вариант Б)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/006.mp3", "a": "M. Antsev"}, {"t": "Просительная ектения, Отца и Сына", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/007.mp3", "a": "M. Antsev"}, {"t": "Символ веры", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/008.mp3", "a": "M. Antsev"}, {"t": "Милость мира", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/009.mp3", "a": "M. Antsev"}, {"t": "Тебе поем (Вариант А)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/010.mp3", "a": "M. Antsev"}, {"t": "Тебе поем (Вариант Б)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/011.mp3", "a": "M. Antsev"}, {"t": "Достойно есть (вариант А)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/012.mp3", "a": "M. Antsev"}, {"t": "Достойно есть (вариант Б)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/013.mp3", "a": "M. Antsev"}, {"t": "Отче наш, Един свят", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/014.mp3", "a": "M. Antsev"}, {"t": "Хвалите Господа с небес (воскресный причастен)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/015.mp3", "a": "M. Antsev"}, {"t": "Окончание Литургии", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/016.mp3", "a": "M. Antsev"}, {"t": "Конец Литургии, Многолетие", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/017.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "По Отче наш", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/018.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Просительная ектения", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/019.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Достойно есть", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/020.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Милость мира", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/021.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Просительная ектения, Отца и Сына", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/022.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Херувимская песнь", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/023.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Сугубая, Заупокойная, Малые ектении", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/024.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Аллилуия", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/025.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Святый Боже", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/026.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Приидите, поклонимся (гарм. греч. расп.)", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/027.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Блаженны", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/028.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Единородный сыне (7-й глас, гарм.сокр. киев. расп.), малая ектения.", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/029.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "1-й и 2-й Антифоны (излож.обих.расп.), малая ектения", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/030.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Великая ектения", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/031.mp3", "a": "Hiérodiacre Michée (Sorret)"}, {"t": "Херувимская песнь", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/032.mp3", "a": "Chœur du monastère de la Rencontre (Sretensky)"}, {"t": "Величит душа моя Господа", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/033.mp3", "a": "Chœur du monastère de la Rencontre (Sretensky)"}, {"t": "С нами Бог, разумейте, языцы, и покаряйтеся", "u": "https://pub-3a8abc22c58f4641a7ec35973bf093b1.r2.dev/polyphoniques/034.mp3", "a": "Chœur des frères du monastère de Valaam"}]}];
+RADIO.dem = null; RADIO.bloque = false;
+RADIO.listes.forEach(x => x.chants.forEach((c, i) => { c.k = x.id + '/' + String(i + 1).padStart(3, '0'); }));
+/* titres français des chants en grec, slavon, latin (data/radio-titres-fr.json du site) */
+RADIO.titresFr = {"Των Χριστουγέννων (2025). 35. Χερουβικόν Παπανικολάου. Ἦχος α΄": "Hymne chérubique de Papanikolaou, ton 1", "Δόξα του Οσίου Δανιήλ του Κατουνακιώτου. Ψάλλουν οι Δανιηλαίοι (Slava Sfântului Daniil Katunakiotul)": "Doxastikon de saint Daniel de Katounakia, par la confrérie des Danielaioi", "Δοξολογία ήχος πλ α' πεντάφωνος - Γεώργιου Βιολάκη. Ψαλλει ο Γέρων Δαμασκηνός και o π. Χερουβείμ.": "Grande doxologie, ton 5, de Georges Violakis, par l'ancien Damascène et le père Chérubin", "ΘΕΟΤΟΚΕ ΠΑΡΘΕΝΕ ΜΠΕΡΕΚΕΤΟΥ ΔΑΝΙΗΛΑΙΟΙ": "Réjouis-toi, Mère de Dieu et Vierge, de Pierre Bérékétis, par les Danielaioi", "Πολυέλαιοι. Ψάλλει ο γέρων Εφραίμ Ξηροποταμινός ( † 5/12/1984 )": "Polyéléos, par l'ancien Éphrem de Xiropotamou", "Δοξαστικό Εσπερινού Αγ Γεωργίου, πλ. Β, Ιακ. Πρωτοψ. και Θεοτόκε Παρθένε. Ψάλλει ο Γέρων Δαμασκηνός.": "Doxastikon des vêpres de saint Georges, ton 6, de Jacques le Protopsalte, et « Réjouis-toi, Mère de Dieu », par l'ancien Damascène", "Χερουβικό, ήχος γ΄": "Hymne chérubique, ton 3", "π. Ιωάννης Χαματουρίτης - Γεύσασθε και ίδετε": "Goûtez et voyez combien le Seigneur est bon, par le père Jean de Hamatoura", "اليوم الذي لا يدنى منه. باللحن الثامن آداء الراهب يوحنا الحمطوري!": "Aujourd'hui, l'Inaccessible, ton 8, par le moine Jean de Hamatoura", "Βατοπαιδινοί - Πάντα εν σοφία": "Tu as tout fait avec sagesse, par les moines de Vatopédi", "π Ακάκιος Δανιηλίδης - ''Άξιον εστίν'', ανωνύμου, Ήχος πλ β'": "Il est digne en vérité, mélodie anonyme, ton 6, par le père Akakios Danielidis", "\"ΚΡΑΤΗΜΑ-ΤΕΡΙΡΕΜ\" ΠΛ.Α' ΧΡΥΣΑΦΟΥ ΑΠΟ ΑΝΑΣΤΑΣΕΩΣ ΗΜΕΡΑ.ΝΙΚΟΥ ΔΗΜΗΤΡΙΟΣ": "Kratima « Terirem », ton 5, de Chrysaphès, sur « Jour de la Résurrection », par Dimitrios Nikou", "Α΄Ωδή κανόνων Χριστουγέννων, ήχος α΄ - Γέρων Δανιήλ - μον. Στέφανος Δανιηλίδης": "Première ode des canons de la Nativité, ton 1, de l'ancien Daniel, par le moine Étienne Danielidis", "AΞΙΟΝ ΕΣΤΙΝ بواجب الاستئهال للمرتل ثيوفان .آداء الراهب سيرافيم الحمطوري باللحن الثامن": "Il est digne en vérité, du chantre Théophane, ton 8, par le moine Séraphim de Hamatoura", "Άξιον εστίν Νεκταρίου Βλάχου, Ήχος Α΄ - Βασίλειος Πρασσάς": "Il est digne en vérité, de Nectaire Vlachos, ton 1, par Basile Prassas", "Δοξολογία ηχ. πλ. Δ’ - Ιωάννης Χασανίδης, μέλος Ι. Χασανίδη": "Grande doxologie, ton 8, de et par Jean Chassanidis", "Херувимская песнь (А)": "Hymne chérubique (A)", "Единородный Сыне": "Fils unique et Verbe de Dieu", "Приидите, поклонимся": "Venez, adorons", "Трисвятое": "Hymne trois fois sainte", "Аллилуйя, Слава Тебе Боже": "Alléluia, gloire à toi, ô Dieu", "Херувимская песнь (вариант Б)": "Hymne chérubique (B)", "Просительная ектения, Отца и Сына": "Litanie des demandes et « Le Père, le Fils et le Saint-Esprit »", "Символ веры": "Symbole de la foi", "Милость мира": "Miséricorde de paix", "Тебе поем (Вариант А)": "Nous te chantons (A)", "Тебе поем (Вариант Б)": "Nous te chantons (B)", "Достойно есть (вариант А)": "Il est digne en vérité (A)", "Достойно есть (вариант Б)": "Il est digne en vérité (B)", "Отче наш, Един свят": "Notre Père et « Un seul est saint »", "Хвалите Господа с небес (воскресный причастен)": "Louez le Seigneur du haut des cieux (chant de communion du dimanche)", "Окончание Литургии": "Fin de la Divine Liturgie", "Конец Литургии, Многолетие": "Fin de la Divine Liturgie et « Longues années »", "По Отче наш": "Après le Notre Père", "Просительная ектения": "Litanie des demandes", "Достойно есть": "Il est digne en vérité", "Херувимская песнь": "Hymne chérubique", "Сугубая, Заупокойная, Малые ектении": "Litanie instante, litanie des défunts et petites litanies", "Аллилуия": "Alléluia", "Святый Боже": "Dieu saint", "Приидите, поклонимся (гарм. греч. расп.)": "Venez, adorons (mélodie grecque harmonisée)", "Блаженны": "Les Béatitudes", "Единородный сыне (7-й глас, гарм.сокр. киев. расп.), малая ектения.": "Fils unique (ton 7, chant de Kiev abrégé), petite litanie", "1-й и 2-й Антифоны (излож.обих.расп.), малая ектения": "Première et deuxième antiennes (chant usuel), petite litanie", "Великая ектения": "Grande litanie", "Величит душа моя Господа": "Mon âme magnifie le Seigneur", "С нами Бог, разумейте, языцы, и покаряйтеся": "Dieu est avec nous, sachez-le, nations, et soumettez-vous", "Congaudeant catholici": "Que tous les fidèles se réjouissent ensemble", "Congaudeant Catholici": "Que tous les fidèles se réjouissent ensemble", "Circumdederunt me": "Ils m'ont environné", "École de Notre-Dame: Deus misertus Hominis": "Dieu, ayant eu pitié de l'homme", "Benedicamus Domino": "Bénissons le Seigneur", "Laudamus te Christe": "Nous te louons, ô Christ", "Tecum principium in die virtutis tue": "À toi la souveraineté au jour de ta puissance", "Domine audivi auditum tuum": "Seigneur, j'ai entendu ta parole", "Kyrie": "Seigneur, aie pitié", "Dominus dixit ad me": "Le Seigneur m'a dit", "Tecum Principium": "À toi la souveraineté", "Statuit ei Dominus": "Le Seigneur a conclu avec lui une alliance de paix", "Terra Tremuit": "La terre a tremblé", "In splendoribus sanctorum": "Dans les splendeurs des saints", "Ecce quam bonum et jocundum": "Voici qu'il est bon et doux", "Graduale": "Graduel", "École de Notre-Dame: Benedicamus Domino": "Bénissons le Seigneur", "Beatus vir": "Bienheureux l'homme", "Deus, Deus meus": "Ô Dieu, mon Dieu", "Pascha Nostrum": "Le Christ, notre Pâque", "Dedit Dominus Confessionem Sancto Suo": "Le Seigneur a donné à son saint de le louer", "Dum esset Salvator in monte": "Tandis que le Sauveur était sur la montagne", "Ecce apertum est Templum tabernaculi": "Voici que s'est ouvert le temple du tabernacle", "Inveni David servum meum": "J'ai trouvé David, mon serviteur", "Tibi Laus": "À toi la louange", "Ego Sum Alpha et Omega": "Je suis l'Alpha et l'Oméga", "Benedicamus Domino, Deo gracias": "Bénissons le Seigneur, rendons grâce à Dieu", "Qui habitat in adiutorio altissimi (Part I)": "Celui qui demeure sous la protection du Très-Haut (I)", "Qui habitat in adiutorio altissimi (Part II)": "Celui qui demeure sous la protection du Très-Haut (II)", "Dum Pater Familias": "Quand le Père de famille, Roi de l'univers", "Deum verum": "Le vrai Dieu", "Domine quinque talenta tradidisti michi": "Seigneur, tu m'as confié cinq talents", "Sanctorum Exultatio": "L'allégresse des saints", "Letentur celi et exultet terra": "Que les cieux se réjouissent et que la terre exulte", "Gratias Dei Patris": "Grâces à Dieu le Père", "Surrexit Dominus": "Le Seigneur est ressuscité", "Alleluia. Hodie in Bethlehem puer natus est": "Alléluia. Aujourd'hui, à Bethléem, un enfant nous est né", "Αινείτε τον Κύριον": "Louez le Seigneur", "Itaque Convenit": "Il convient donc", "Crucem Tuam": "Ta Croix, nous l'adorons", "Kyrie eleison": "Seigneur, aie pitié", "Puer natus est nobis": "Un enfant nous est né", "Hec Dies, quam fecit Dominus": "Voici le jour que le Seigneur a fait", "Sanctus": "Saint, saint, saint", "O Quando in Cruce": "Ô, quand sur la Croix", "Congratulamini mihi omnes qui diligitis Dominum": "Réjouissez-vous avec moi, vous tous qui aimez le Seigneur", "Dominus regnavit": "Le Seigneur règne", "Lamentatio Sanctae Matris Ecclesiae Constantinopolitanae": "Lamentation de la sainte Mère Église de Constantinople", "Summe Trinitati": "À la Trinité souveraine", "Exultantes collaudemus": "Dans l'allégresse, louons ensemble", "Veritas mea; Posui adiutorium; Misericordia mea": "Ma vérité ; J'ai placé mon secours ; Ma miséricorde", "Propter Nimiam Caritatem": "À cause du grand amour dont il nous a aimés", "In Exitu Israël": "Quand Israël sortit d'Égypte", "Felix per Omnes dei Plebs": "Heureux en tout lieu le peuple de Dieu", "Venite exultemus": "Venez, exultons", "Salve Regina (ton simple)": "Salut, ô Reine (ton simple)", "Gloria, laus et honor": "Gloire, louange et honneur", "Ave Maria (premier mode)": "Je vous salue, Marie (premier mode)"};
+/* paroles : data/radio-textes.json du site (original, traduction, source, contexte), chargées à la première demande */
+RADIO.textes = null;
+const radioTextes = () => RADIO.textes ? Promise.resolve(RADIO.textes) : fetch('v/radio-textes.json').then(r => r.json()).then(t => (RADIO.textes = t)).catch(() => ({}));
+/* chant en cours : à la demande on connaît sa place ; en direct, on le retrouve par son titre */
+/* titre affiché : les chants russes (slavon) en français */
+function radioTitreFr() {
+  const c = /[\u0400-\u04FF]/.test(RADIO.titre) && radioChantCourant(), fr = c && RADIO.titresFr[c.t];
+  return fr ? fr + (c.a ? ' · ' + c.a : '') : RADIO.titre;
+}
+function radioChantCourant() {
+  if (RADIO.dem) return RADIO.listes[RADIO.dem.l].chants[RADIO.dem.i];
+  const t = RADIO.titre.split(' · ')[0].trim();
+  for (const x of RADIO.listes) for (const c of x.chants) if (c.t === t || c.t.startsWith(t)) return c;
+  if (RADIO.local) { const s = RADIO.chants[RADIO.k % RADIO.chants.length].src; for (const x of RADIO.listes) for (const c of x.chants) if (c.l === s) return c; }
+  return null;
+}
+function radioLocal() {
+  RADIO.local = true; RADIO.k = Math.floor(Math.random() * RADIO.chants.length);
+  radioPiste();
+}
+function radioPiste() {
+  const c = RADIO.chants[RADIO.k % RADIO.chants.length];
+  RADIO.titre = c.titre; RADIO.audio.src = c.src; RADIO.audio.play().catch(() => {}); radioMaj();
+}
+const egaliseur = '<span class="eg" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+function carteRadio() {
+  /* onde : barres de hauteurs variées, qui s'animent pendant l'écoute */
+  /* onde en miroir : plus haute au centre, chaque barre a son propre rythme (aspect plus organique) */
+  const onde = Array.from({ length: 44 }, (_, i) => { const c = Math.sin(Math.PI * (i + .5) / 44), b = .35 + .65 * Math.abs(Math.sin(i * 2.3) * Math.cos(i * .7));
+    return `<i style="--h:${(18 + 82 * c * b).toFixed(0)}%;--d:${(-(i * 173) % 1300) / 1000}s;--t:${(.9 + ((i * 37) % 9) / 10).toFixed(1)}s"></i>`; }).join('');
+  return `<div class="radio${RADIO.joue ? ' joue' : ''}${RADIO.charge ? ' charge' : ''}">
+    <img class="radio-fond" src="v/radio-ange.jpg" alt="">
+    <div class="radio-haut"><span class="radio-direct${RADIO.dem ? ' dem' : ''}"><span class="point"></span>${RADIO.dem ? 'À la demande' : 'Direct'}</span><button class="radio-choisir" data-act="radio-demande">${sv('<path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 15.5v-9l4 1.5"/><circle cx="15.5" cy="16.5" r="2"/>', 16)}Choisir un chant</button></div>
+    <p class="radio-titre">${esc(radioTitreFr())}</p>
+    <div class="radio-bas"><span class="radio-onde" aria-hidden="true">${onde}</span>
+      <button class="radio-paroles" data-act="paroles" aria-label="Paroles du chant">${sv('<path d="M4 6h9M4 10h9M4 14h6M17 4.5v11M17 4.5l3.5-1M17 15.5a2.5 2.5 0 1 1-2.5-2.5 2.5 2.5 0 0 1 2.5 2.5"/>', 17)}</button>
+      <button class="radio-play" data-act="radio" aria-label="${RADIO.joue ? 'Mettre en pause' : 'Écouter le direct'}">${RADIO.joue ? sv('<path d="M8.5 5v14M15.5 5v14"/>', 24) : sv('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', 24)}</button></div>
+  </div>`;
+}
+function radioMaj() {
+  /* mise à jour sur place (sans recréer la carte : l'image et l'onde restent fluides) */
+  $$('.radio').forEach(r => { r.classList.toggle('joue', RADIO.joue); r.classList.toggle('charge', RADIO.charge);
+    $('.radio-titre', r).textContent = radioTitreFr(); const b = $('.radio-play', r);
+    const p = $('.radio-direct', r); p.classList.toggle('dem', !!RADIO.dem); p.lastChild.textContent = RADIO.dem ? 'À la demande' : 'Direct';
+    b.setAttribute('aria-label', RADIO.joue ? 'Mettre en pause' : 'Écouter le direct');
+    b.innerHTML = RADIO.joue ? sv('<path d="M8.5 5v14M15.5 5v14"/>', 24) : sv('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', 24); });
+  let m = $('#radio-mini');
+  if (RADIO.joue && !$('.radio')) {
+    if (!m) { m = document.createElement('div'); m.id = 'radio-mini'; app.appendChild(m); }
+    m.className = 'radio-mini'; m.innerHTML = `${egaliseur}<span class="t">${esc(radioTitreFr())}</span><button data-act="radio" aria-label="Mettre en pause">${sv('<path d="M8 5v14M16 5v14"/>', 18)}</button>`;
+  } else if (m) m.remove();
+}
+async function radioTitre() {
+  if (RADIO.local || RADIO.dem) return;
+  try { const r = await (await fetch(RADIO.etat, { cache: 'no-store' })).json(); const s = [].concat(r.icestats.source)[0];
+    if (s && s.title) { const d = document.createElement('textarea'); d.innerHTML = s.title; RADIO.titre = d.value.replace(' — ', ' · '); radioMaj(); } } catch (e) { RADIO.bloque = true; }
+}
+function radioBasculer() {
+  radioAudio();
+  if (RADIO.joue) { RADIO.audio.pause(); RADIO.audio.src = ''; RADIO.joue = RADIO.charge = false; }
+  else if (RADIO.dem) return radioDemande(RADIO.dem.l, RADIO.dem.i);
+  else radioDirect(true);
+  radioMaj();
+}
+/* écouter un chant choisi ; à la fin, le suivant de la même liste */
+function radioDemande(l, i) {
+  radioAudio();
+  const ch = RADIO.listes[l].chants; i = ((i % ch.length) + ch.length) % ch.length;
+  /* site bloqué : on saute au prochain chant joint à l'app */
+  if (RADIO.bloque && !ch[i].l) { const k = ch.findIndex((c, n) => n > i && c.l); i = k >= 0 ? k : ch.findIndex(c => c.l); }
+  const c = ch[i]; RADIO.dem = { l, i }; RADIO.local = false;
+  RADIO.titre = c.t + (c.a ? ' · ' + c.a : '');
+  RADIO.audio.src = RADIO.bloque && c.l ? c.l : c.u; RADIO.audio.play().catch(() => {});
+  RADIO.joue = RADIO.charge = true; radioMaj(); majListeRadio();
+}
+/* revenir au direct */
+function radioDirect(deja) {
+  radioAudio(); RADIO.dem = null;
+  if (!deja) { RADIO.titre = 'Chants liturgiques, en continu'; RADIO.local = false; }
+  if (RADIO.local) { RADIO.joue = RADIO.charge = true; radioPiste(); }
+  else { RADIO.audio.src = RADIO.flux + '?t=' + Date.now(); RADIO.audio.play().catch(() => {}); RADIO.joue = RADIO.charge = true; radioTitre();
+    /* flux muet après 7 s : on passe aux chants fournis */
+    setTimeout(() => { if (RADIO.joue && RADIO.charge && !RADIO.local && !RADIO.dem) radioLocal(); }, 7000); }
+  radioMaj(); majListeRadio();
+}
+function radioAudio() {
+  if (!RADIO.audio) { RADIO.audio = new Audio(); RADIO.audio.preload = 'none';
+    RADIO.audio.addEventListener('playing', () => { RADIO.charge = false; radioMaj(); });
+    RADIO.audio.addEventListener('ended', () => { if (!RADIO.joue) return; if (RADIO.dem) return radioDemande(RADIO.dem.l, RADIO.dem.i + 1); if (RADIO.local) { RADIO.k++; radioPiste(); } });
+    RADIO.audio.addEventListener('error', () => { if (!RADIO.joue) return;
+      if (RADIO.dem) { const c = RADIO.listes[RADIO.dem.l].chants[RADIO.dem.i];
+        if (c.l && !RADIO.audio.src.endsWith(c.l)) { RADIO.audio.src = c.l; RADIO.audio.play().catch(() => {}); return; }
+        RADIO.joue = RADIO.charge = false; radioMaj(); return dire('Ce chant ne peut pas être lu ici'); }
+      if (!RADIO.local) return radioLocal();
+      RADIO.joue = RADIO.charge = false; radioMaj(); dire('La radio ne répond pas pour le moment'); }); }
+}
+/* feuille « À la demande » : trois listes, un chant se lance d'un toucher */
+let ongletRadio = 0;
+/* choix du chapitre (Évangile selon saint Jean : 21 chapitres ; le prototype contient le chapitre 1) */
+function feuilleChapitres() {
+  feuille(teteFeuille('Évangile selon saint Jean', 'Les', 'chapitres') + `
+    <div class="chap-grille">${Array.from({ length: 21 }, (_, i) => `<button data-chap="${i + 1}" class="${i ? '' : 'on'}">${i + 1}</button>`).join('')}</div>
+    <p class="chap-note">Dans ce prototype, seul le chapitre 1 est disponible.</p>`, f => {
+    f.addEventListener('click', e => { const b = e.target.closest('[data-chap]'); if (!b) return;
+      if (b.dataset.chap === '1') { fermerFeuille(); location.hash = '#bible'; } else dire('Chapitre ' + b.dataset.chap + ' : disponible dans l’app iPhone'); });
+  });
+}
+/* feuille des paroles : titre (et sa traduction), puis le texte en traduction, en original ou les deux */
+let vueParoles = 'duo';
+async function feuilleParoles() {
+  const c = radioChantCourant();
+  const T = await radioTextes(), x = c && T[c.k];
+  if (!x) return dire('Paroles pas encore disponibles pour ce chant');
+  const fr = RADIO.titresFr[c.t];
+  const bloc = s => s.split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  const corps = () => vueParoles === 'fr' ? `<div class="pa-texte">${bloc(x.fr)}</div>`
+    : vueParoles === 'or' ? `<div class="pa-texte or">${bloc(x.original)}</div>`
+    /* interlinéaire : chaque vers dans sa langue, et sa traduction juste dessous */
+    : `<div class="pa-duo">${x.original.split(/\n\s*\n/).map((p, i) => { const o = p.split('\n'), t = (x.fr.split(/\n\s*\n/)[i] || '').split('\n');
+        return `<div class="pa-strophe">${Array.from({ length: Math.max(o.length, t.length) }, (_, n) => `<p class="pa-o">${esc(o[n] || '')}</p>${t[n] ? `<p class="pa-f">${esc(t[n])}</p>` : ''}`).join('')}</div>`; }).join('')}</div>`;
+  feuille(teteFeuille('Paroles · ' + esc(x.langue), esc(fr || c.t).replace(/^(\S+)/, '$1'), '') + `
+    ${(() => { /* seulement la date du chant (siècle ou année), tirée de « auteur et date » */
+      const d = (x.auteurDate || '').match(/(?:avant le |vers |début |fin |milieu du )?(?:[IVX]+e(?:\s*[-–]\s*[IVX]+e)?\s*s\.?|\b\d{3,4}(?:\s*[-–]\s*\d{3,4})?\b)/);
+      const l = [fr ? esc(c.t) : '', d ? `<span class="pa-date">${esc(d[0])}</span>` : ''].filter(Boolean);
+      return l.length ? `<p class="pa-orig">${l.join(' · ')}</p>` : ''; })()}
+    <div class="pa-zone">${corps()}</div>`, f => {
+    f.classList.add('feuille-paroles');
+    f.addEventListener('click', e => { const b = e.target.closest('[data-pa]'); if (!b) return; vueParoles = b.dataset.pa;
+      $$('[data-pa]', f).forEach(y => y.setAttribute('aria-pressed', y === b)); $('.pa-zone', f).innerHTML = corps(); });
+  });
+}
+function feuilleRadio() {
+  if (RADIO.dem) ongletRadio = RADIO.dem.l;
+  feuille(teteFeuille('Radio Doxologie', 'À la', 'demande') + `
+    <button class="rd-direct" data-rd-direct><span class="radio-direct"><span class="point"></span>Direct</span><span>Revenir au direct</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>
+    <div class="seg2 rd-onglets">${RADIO.listes.map((x, k) => `<button data-rd-onglet="${k}" aria-pressed="${k === ongletRadio}">${x.titre.replace('Chants ', '').replace(/^./, m => m.toUpperCase())}</button>`).join('')}</div>
+    ${RADIO.bloque ? '<p class="rd-note">Ici, seuls les chants marqués d’une note se lisent ; tous seront disponibles dans l’app.</p>' : ''}
+    <ol class="rd-liste"></ol>`, f => {
+    f.classList.add('feuille-radio');
+    f.addEventListener('click', e => {
+      const o = e.target.closest('[data-rd-onglet]'); if (o) { ongletRadio = +o.dataset.rdOnglet; $$('[data-rd-onglet]', f).forEach(b => b.setAttribute('aria-pressed', b === o)); return majListeRadio(); }
+      const c = e.target.closest('[data-rd-chant]'); if (c) return radioDemande(ongletRadio, +c.dataset.rdChant);
+      if (e.target.closest('[data-rd-direct]')) { radioDirect(); fermerFeuille(); }
+    });
+    majListeRadio();
+  });
+}
+function majListeRadio() {
+  const ol = $('#fe .rd-liste'); if (!ol) return;
+  const x = RADIO.listes[ongletRadio];
+  ol.innerHTML = x.chants.map((c, i) => { const ici = RADIO.dem && RADIO.dem.l === ongletRadio && RADIO.dem.i === i, ok = !RADIO.bloque || c.l;
+    return `<li><button data-rd-chant="${i}" class="${ici ? 'on' : ''}${ok ? '' : ' off'}"${ok ? '' : ' disabled'}><span class="n">${ici && RADIO.joue ? egaliseur : String(i + 1).padStart(2, '0')}</span><span class="tx">${(() => { const fr = /[\u0400-\u04FF]/.test(c.t) && RADIO.titresFr[c.t]; return fr ? `<span class="t">${esc(fr)}</span><span class="a o">${esc(c.t)}</span>` : `<span class="t">${esc(c.t)}</span>`; })()}${c.a ? `<span class="a">${esc(c.a)}</span>` : ''}</span>${RADIO.bloque && c.l ? sv('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', 15) : ''}</button></li>`; }).join('');
+}
+radioTitre(); setInterval(() => { if (RADIO.joue || $('.radio')) radioTitre(); }, 20000);
+
+/* Bible : bibliothèque des livres et chapitres (maquettes « Lire » et « Chapitres » du canevas) */
+const LIVRES = [{"t": "Livres mosaïques", "m": "Pentateuque · 5 livres", "l": [["Genèse", 50, "genese"], ["Exode", 40, "exode"], ["Lévitique", 27, "levitique"], ["Nombres", 36, "nombres"], ["Deutéronome", 34, "deuteronome"]], "nt": false}, {"t": "Livres historiques", "m": "De Josué à Esther · 12 livres", "l": [["Josué", 24, "josue"], ["Juges", 21, "juges"], ["Ruth", 4, "ruth"], ["1 Règnes", 31, "1regnes"], ["2 Règnes", 24, "2regnes"], ["3 Règnes", 22, "3regnes"], ["4 Règnes", 25, "4regnes"], ["1 Paralipomènes", 29, "1paralipomenes"], ["2 Paralipomènes", 36, "2paralipomenes"], ["Esdras", 10, "esdras"], ["Néhémie", 13, "nehemie"], ["Esther", 10, "esther"]], "nt": false}, {"t": "Livres poétiques", "m": "Psautier et Sagesse · 5 livres", "l": [["Psautier", 151, "psautier"], ["Job", 42, "job"], ["Proverbes", 31, "proverbes"], ["Ecclésiaste", 12, "ecclesiaste"], ["Cantique des cantiques", 8, "cantiquedescantiques"]], "nt": false}, {"t": "Livres prophétiques", "m": "Grands et petits prophètes · 17 livres", "l": [["Isaïe", 66, "isaie"], ["Jérémie", 52, "jeremie"], ["Lamentations", 5, "lamentations"], ["Ézéchiel", 48, "ezechiel"], ["Daniel", 12, "daniel"], ["Osée", 14, "osee"], ["Joël", 3, "joel"], ["Amos", 9, "amos"], ["Abdias", 1, "abdias"], ["Jonas", 4, "jonas"], ["Michée", 7, "michee"], ["Nahum", 3, "nahum"], ["Habacuc", 3, "habacuc"], ["Sophonie", 3, "sophonie"], ["Aggée", 2, "aggee"], ["Zacharie", 14, "zacharie"], ["Malachie", 4, "malachie"]], "nt": false}, {"t": "Évangiles et Actes", "m": "Nouveau Testament · 5 livres", "l": [["Matthieu", 28, "matthieu"], ["Marc", 16, "marc"], ["Luc", 24, "luc"], ["Jean", 21, "jean"], ["Actes des Apôtres", 28, "actesdesapotres"]], "nt": true}, {"t": "Épîtres et Apocalypse", "m": "Saint Paul, épîtres catholiques, Apocalypse · 22 livres", "l": [["Romains", 16, "romains"], ["1 Corinthiens", 16, "1corinthiens"], ["2 Corinthiens", 13, "2corinthiens"], ["Galates", 6, "galates"], ["Éphésiens", 6, "ephesiens"], ["Philippiens", 4, "philippiens"], ["Colossiens", 4, "colossiens"], ["1 Thessaloniciens", 5, "1thessaloniciens"], ["2 Thessaloniciens", 3, "2thessaloniciens"], ["1 Timothée", 6, "1timothee"], ["2 Timothée", 4, "2timothee"], ["Tite", 3, "tite"], ["Philémon", 1, "philemon"], ["Hébreux", 13, "hebreux"], ["Jacques", 5, "jacques"], ["1 Pierre", 5, "1pierre"], ["2 Pierre", 3, "2pierre"], ["1 Jean", 5, "1jean"], ["2 Jean", 1, "2jean"], ["3 Jean", 1, "3jean"], ["Jude", 1, "jude"], ["Apocalypse", 22, "apocalypse"]], "nt": true}, {"t": "Paracanoniques", "m": "Livres lus dans l’Église · 12 livres", "l": [["1 Esdras", 9, "1esdras"], ["Tobie", 14, "tobie"], ["Judith", 16, "judith"], ["1 Maccabées", 16, "1maccabees"], ["2 Maccabées", 15, "2maccabees"], ["3 Maccabées", 7, "3maccabees"], ["Sagesse de Salomon", 19, "sagessedesalomon"], ["Sagesse de Sirac", 51, "sagessedesirac"], ["Baruch", 5, "baruch"], ["Lettre de Jérémie", 1, "lettredejeremie"], ["Prière de Manassé", 1, "prieredemanasse"], ["4 Maccabées", 18, "4maccabees"]], "nt": false}];
+const COUV = { genese: 'v/livres/genese.jpg', psautier: 'v/livres/psautier.jpg', matthieu: 'v/livres/matthieu.jpg', marc: 'v/livres/marc.jpg', luc: 'v/livres/luc.jpg', jean: 'v/livres/jean.jpg' };
+const livreDe = id => { for (const g of LIVRES) for (const l of g.l) if (l[2] === id) return { nom: l[0], n: l[1], id, groupe: g }; return null; };
+/* couverture : image si on l'a, sinon couverture typographique (couleur selon le groupe) */
+const couverture = (l, k) => COUV[l[2]] ? `<span class="couv"><img src="${COUV[l[2]]}" alt=""></span>`
+  : `<span class="couv couv-t couv-${k % 6}"><span>${esc(l[0])}</span></span>`;
+let filtreLivres = 'tout';
+PAGES.livres = { onglet: 'bible', haut: 'retour', image: true, rendre() {
+  const v = lire('lecture', 0);
+  const groupes = LIVRES.map((g, k) => [g, k]).filter(([g]) => filtreLivres === 'tout' || (filtreLivres === 'nt') === g.nt);
+  return `<section class="lire-tete">
+    <img class="lire-fond" src="${COUV.jean}" alt="">
+    <div class="lire-haut">
+      <span class="lire-couv"><img src="${COUV.jean}" alt=""></span>
+      <div class="lire-info"><p class="eb">Reprendre la lecture</p><h1>Jean</h1><p class="lire-ch">Chapitre 1 · verset ${v + 1}</p>
+        <span class="lire-barre"><i style="width:${Math.max(3, 100 / 21).toFixed(1)}%"></i></span><span class="lire-prog">1 chapitre sur 21</span></div>
+    </div>
+    <div class="lire-btns"><button class="lb-1" data-go="bible">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}Continuer</button><button class="lb-2" data-go="chapitres-jean">Chapitres</button></div>
+  </section>
+  <div class="lire-filtres">${[['tout', 'Tout'], ['at', 'Ancien Testament'], ['nt', 'Nouveau Testament']].map(([k, t]) => `<button data-act="filtre-livres" data-f="${k}" aria-pressed="${k === filtreLivres}">${t}</button>`).join('')}</div>
+  ${groupes.map(([g, k]) => `<section class="lire-groupe"><h2 class="h2">${esc(g.t)}</h2><p class="meta">${esc(g.m)}</p>
+    <div class="lire-grille">${g.l.map(l => `<button class="livre" data-go="chapitres-${l[2]}">${couverture(l, k)}<span class="n">${esc(l[0])}</span><span class="c">${l[1]} ${l[0] === 'Psautier' ? 'psaumes' : l[1] > 1 ? 'chapitres' : 'chapitre'}</span></button>`).join('')}</div></section>`).join('')}
+  <div class="lire-verset"><p class="eb">Verset du jour</p><p class="it">« Ta parole est une lampe pour mes pas, une lumière sur ma route. »</p><p class="ref">Psaume 118 (119), 105</p></div>`;
+} };
+PAGES.chapitres = { onglet: 'bible', haut: 'retour', image: true, rendre(id) {
+  const L = livreDe(id) || livreDe('jean'), jean = L.id === 'jean', k = LIVRES.indexOf(L.groupe);
+  const unite = L.nom === 'Psautier' ? 'psaumes' : L.n > 1 ? 'chapitres' : 'chapitre';
+  return `<section class="lire-tete chap-tete">
+    ${COUV[L.id] ? `<img class="lire-fond" src="${COUV[L.id]}" alt="">` : `<span class="lire-fond couv-${k % 6}"></span>`}
+    <div class="lire-haut">
+      ${COUV[L.id] ? `<span class="lire-couv petit"><img src="${COUV[L.id]}" alt=""></span>` : `<span class="lire-couv petit couv-t couv-${k % 6}"><span>${esc(L.nom)}</span></span>`}
+      <div class="lire-info"><p class="eb">${esc(L.groupe.t)}</p><h1>${esc(L.nom)}</h1><p class="it lire-n">${L.n} ${unite}</p>
+        <span class="lire-barre"><i style="width:${jean ? (100 / L.n).toFixed(1) : 0}%"></i></span><span class="lire-prog">${jean ? `1 ${L.n > 1 ? 'chapitre lu' : 'lu'} sur ${L.n}` : 'Pas encore commencé'}</span></div>
+    </div>
+  </section>
+  <div class="sec-tete pad" style="margin-top:6px"><h2 class="h2">${L.nom === 'Psautier' ? 'Psaumes' : 'Chapitres'}</h2>${jean ? '<button class="lien-or" data-go="bible">Reprendre au ch. 1</button>' : ''}</div>
+  <div class="chap-grille2 pad">${Array.from({ length: L.n }, (_, i) => `<button data-act="ouvrir-chap" data-livre="${L.id}" data-chap="${i + 1}" class="${jean && i === 0 ? 'en-cours' : ''}">${i + 1}${jean && i === 0 ? '<i></i>' : ''}</button>`).join('')}</div>
+  <div class="chap-legende pad"><span><i class="lu"></i>Lu</span><span><i class="cours"></i>En cours</span><span><i class="alire"></i>À lire</span></div>
+  <p class="chap-note pad">Dans ce prototype, seul le chapitre 1 de saint Jean contient le texte.</p>`;
+} };
+
+/* Pâques orthodoxe (comput julien, rendu en date civile : +13 jours entre 1900 et 2099) */
+function paquesOrthodoxe(an) {
+  const a = an % 4, b = an % 7, c = an % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+  const mois = Math.floor((d + e + 114) / 31), jour = (d + e + 114) % 31 + 1;
+  return new Date(an, mois - 1, jour + 13);
+}
+/* Salutation des grandes fêtes : Noël (selon le calendrier choisi) et le temps pascal, de Pâques à la veille de l'Ascension */
+function salutFete(t) {
+  const j = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const noel = etat.calendrier === 'julien' ? j.getMonth() === 0 && j.getDate() === 7 : j.getMonth() === 11 && j.getDate() === 25;
+  if (noel) return `Joyeux Noël ${prenomCompte()},`;
+  const p = paquesOrthodoxe(j.getFullYear()), ecart = Math.round((j - p) / 864e5);
+  if (ecart >= 0 && ecart < 39) return 'Christ est ressuscité !';
+  return null;
+}
+/* Aujourd'hui */
+PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
+  const j = jourDonnees(), s = D.SAINTS[j.une];
+  const heure = new Date().getHours(); /* bonjour 6 h-18 h, bonsoir 18 h-minuit, bonne nuit minuit-6 h */
+  const salut = salutFete(new Date()) || (heure < 6 ? 'Bonne nuit' : heure < 18 ? 'Bonjour' : 'Bonsoir') + ' ' + prenomCompte() + ',';
+  const autre = etat.jour !== AUJ;
+  return `
+  ${herosAccueil(j)}
+  <div class="accueil-jour pad">
+    <p class="it salut">${salut}</p>
+    <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune"><span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(etat.paroisse) : 'Votre paroisse'}</span></button>${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
+  </div>
+  <section class="sec sec-radio pad">${carteRadio()}</section>
+  ${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '<!--'}<section class="sec">
+    <div class="sec-tete"><div><h2 class="h2">Fêtés ce jour</h2></div><button class="lien-souligne" data-go="saints"><span>Tous les saints</span>${I.fleche}</button></div>
+    <div class="carrousel">${j.fetes.filter(id => !idsHeros(j).includes(id)).map(id => { const x = D.SAINTS[id]; return `<button class="carte-saint" data-go="saint-${id}">${x.image ? `<img src="${x.image}" alt="">` : `<span class="lettre-fond">${x.nom.replace(/^(Saint|Vénérable Père)\s+/, '')[0]}</span>`}<span class="nom">${titreCarte(nomCourt(x.nom))}${x.auteur ? `<span class="aut">${x.auteur}</span>` : ''}</span><span class="fl">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 13)}</span></button>`; }).join('')}</div>
+  </section>${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '-->'}
+  <section class="sec sec-priere">
+    <div class="grandes-cartes">
+      ${soir() ? `<button class="grande-carte gc-priere" data-go="priere-soir"><img src="v/bandeau-soir.svg" alt=""><span class="in"><span class="sur">À cette heure</span><span class="t">Prières du soir</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>`
+        : `<button class="grande-carte gc-priere gc-matin gc-ville" data-go="priere-matin"><img src="v/matin-ville-carte.jpg" alt=""><span class="in"><span class="sur">À cette heure</span><span class="t">Prières du matin</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>`}
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-tete"><div><h2 class="h2">Lectures du jour</h2></div></div>
+    <div class="grandes-cartes">
+      <button class="grande-carte gc-ecr" data-go="lecture-apotre"><img src="v/ecritures-manuscrit.jpg" alt=""><span class="in"><span class="t">Saintes Écritures<br>du jour</span><span class="st">L’Apôtre et l’Évangile</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
+      <button class="grande-carte gc-hymno" data-go="hymnographie"><img src="v/hymno.jpg" alt=""><span class="in"><span class="t">Hymnographie<br>du jour</span><span class="st">Tropaires et kondakia</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-tete"><div><h2 class="h2">Nos vidéos</h2></div><button class="lien-souligne" data-go="videos"><span>Voir tout</span>${I.fleche}</button></div>
+    <div class="carrousel videos-accueil">${V.hero.filter(v => v.id !== '3PUnryNS0HM').map(v => carteVideo(v, true)).join('')}</div>
+  </section>
+  <div class="signaler"><button data-act="signaler">${I.drapeau}Signaler un bug ou une erreur</button></div>`;
+} };
+function carteVideo(v, montrerCat) {
+  return `<a class="carte-video" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><span class="vign"><img src="v/thumbs/${v.id}.jpg" alt="" loading="lazy">${v.d ? `<span class="duree">${esc(v.d)}</span>` : ''}</span><h4>${esc(v.t)}</h4><span class="meta">${montrerCat ? esc(v.who || v.a || '') : esc((v.a || v.who || '') + (v.v ? ' · ' + v.v : ''))}</span></a>`;
+}
+
+/* Vie d'un saint */
+PAGES.saint = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre(id) {
+  const s = D.SAINTS[id] || D.SAINTS.alypios;
+  const fav = etat.favoris.includes(id);
+  /* titre en deux temps : le titre d'honneur en petites capitales, le nom en grand */
+  const m = s.nom.match(/^(Saint et juste|Saints?|Sainte|Vénérable Père|Vénérable Mère|Vénérables Pères|Le Bienheureux|La Bienheureuse|Bienheureux|Bienheureuse)\s+(.*)$/);
+  const honneur = m ? m[1] : '', nom = m ? m[2] : s.nom;
+  const img = s.image ? `<div class="heros vi-heros"><img src="${s.image}" alt=""></div>` : `<div class="heros vi-heros" style="background:linear-gradient(160deg,#7c5a2a,#2b1d10)"><div class="lettre-fond" style="font-size:140px;background:none">${esc(nom[0])}</div></div>`;
+  const mots = (s.vie || []).join(' ').split(/\s+/).length, minutes = Math.max(1, Math.round(mots / 200));
+  const vie = s.vie ? `
+    <div class="lecture pad vi-texte" style="font-size:${etat.police + 2}px">${lettrine(s.lettrine)}<p>${esc(s.vie[0])}</p>${s.vie.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div>
+    <div class="vi-fin"><span class="lc-croix">✣</span>${s.source ? `<p class="vi-src">Extrait du <b>Synaxaire</b> du hiéromoine Macaire de Simonos Pétra</p><p class="vi-tome">Tome 2 · Novembre – Décembre</p>` : ''}</div>`
+    : `<div class="vi-vide pad"><span class="lc-croix">✣</span><p>La vie de ce saint sera bientôt disponible dans l’app.</p></div>`;
+  const voir = (s.voirAussi || []).map(k => [k, D.SAINTS[k]]).filter(x => x[1]);
+  return `<div class="vi-progres" data-fixe aria-hidden="true"><i></i></div>
+  ${img}
+  <div class="vi-tete pad">
+    <p class="vi-eb">${esc(s.type)}${s.type ? ' · ' : ''}Fêté le ${esc(s.fete)}</p>
+    ${honneur ? `<p class="vi-honneur">${esc(honneur)}</p>` : ''}
+    <h1 class="vi-nom">${esc(nom)}</h1>
+    ${s.vie ? `<p class="vi-duree">${sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 15)}${minutes} min de lecture</p>` : ''}
+    <div class="vi-actions">
+      <button class="vi-b${fav ? ' on' : ''}" data-act="fav-${id}" aria-pressed="${fav}">${fav ? sv('<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" fill="currentColor"/>', 18) : I.coeur}${fav ? 'Dans vos favoris' : 'Favori'}</button>
+      <button class="vi-b" data-act="partager">${I.partage}Partager</button>
+      ${s.vie ? `<button class="vi-b vi-aa" data-act="affichage" aria-label="Taille du texte">Aa</button>` : ''}
+    </div>
+    <div class="pr-filet"></div>
+  </div>
+  ${vie}
+  ${voir.length ? `<p class="rch-h vi-h">Fêtés le même jour <span>${voir.length}</span></p><div class="rch-g">${voir.map(([k, v]) => `<button class="vi-l" data-go="saint-${k}">${medaillon(v)}<span class="vi-lt">${esc(v.nom)}<small>${esc(v.type)} · ${esc(v.fete)}</small></span><span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`).join('')}</div>` : ''}
+  <div class="signaler" style="margin-top:34px"><button data-act="signaler">${I.drapeau}Signaler un bug ou une erreur</button></div>
+  <button id="enhaut" data-fixe hidden data-act="haut" style="position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:25;height:38px;padding:0 16px;border-radius:999px;background:var(--carte);box-shadow:var(--ombre);font-weight:600;color:var(--titre);display:inline-flex;align-items:center;gap:6px">${sv('<path d="M6 15l6-6 6 6"/>', 16)}En haut</button>`;
+} };
+/* fine barre de progression de lecture sous la barre du haut */
+defile.addEventListener('scroll', () => { const b = $('.vi-progres i'); if (!b) return; const max = defile.scrollHeight - defile.clientHeight; b.style.transform = `scaleX(${max > 0 ? Math.min(1, defile.scrollTop / max) : 0})`; }, { passive: true });
+
+/* Vie des saints du jour */
+PAGES.saints = { onglet: 'aujourdhui', haut: 'retour', rendre() {
+  const j = jourDonnees(), s = D.SAINTS[j.une];
+  const nSyn = j.synaxaire.flat().length, nGau = j.gaulois.length;
+  const syn = etat.ongletSaints === 'synaxaire';
+  const lignesSyn = j.synaxaire.map(g => `<div class="liste blanche vs-liste">${g.map(id => { const x = D.SAINTS[id]; return `<button class="ligne" data-go="saint-${id}">${medaillon(x)}<span class="t">${esc(x.nom)}${x.type ? `<small>${esc(x.type)}${x.vie ? ' · <b>Vie complète</b>' : ''}</small>` : ''}</span><span class="ch">${I.droite}</span></button>`; }).join('')}</div>`).join('');
+  const groupes = [1, 2].map(g => j.gaulois.filter(x => x.groupe === g)).filter(g => g.length);
+  const lignesGau = groupes.map(g => `<div class="liste blanche vs-liste">${g.map(x => `<button class="ligne" data-act="bientot">${medaillon(x)}<span class="t">${esc(x.nom)}<small>${esc(x.sous)}</small></span><span class="ch">${I.droite}</span></button>`).join('')}</div>`).join('') || `<p class="pad" style="color:var(--doux)">Aucun saint des Gaules ce jour dans la démo.</p>`;
+  const dl = dateLongue(etat.jour), dC = dl[0].toUpperCase() + dl.slice(1);
+  const livre = sv('<path d="M6.2 3.5h11.3c.6 0 1 .4 1 1v15H7.3a2.3 2.3 0 0 1-2.3-2.3V4.7c0-.7.5-1.2 1.2-1.2z"/><path d="M5 17.2c0-1.2 1-2.2 2.3-2.2h11.2"/><path d="M11.8 6.6v6M9.4 8.7h4.8"/>', 16);
+  return `<div class="vs-heros"><img src="${s.image}" alt="">
+    <div class="vs-heros-in">
+      <span class="vs-heros-date">${dC}</span>
+      <div class="vs-heros-ligne"><h1>${titreSaint(nomCourt(s.nom))}</h1><button class="vs-heros-cta" data-go="saint-${j.une}">${livre}Lire la vie</button></div>
+      <p class="vs-heros-ext">${esc(s.extrait)}</p>
+    </div>
+  </div>
+  <div class="vs-tete2 pad">
+    <h2 class="titre2 vs-titre"><span class="l1">Vies</span><span class="l2">des saints</span></h2>
+    <p class="vs-compte">${nSyn + nGau} saints fêtés ce jour</p>
+  </div>
+  <div class="seg vs-seg"><button data-act="ong-synaxaire" aria-pressed="${syn}">Synaxaire <em>(${nSyn})</em></button><button data-act="ong-gaulois" aria-pressed="${!syn}">Saints Gaulois <em>(${nGau})</em></button></div>
+  ${syn ? '' : `<button class="gl-carte" data-go="gaules"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Collection</span><span class="t">Vies des saints<br>des Gaules</span></span></button>`}
+  <p class="groupe-titre vs-source">${syn ? 'Synaxaire du père Macaire de Simonos-Pétra' : 'Les Petits Bollandistes'}</p>
+  ${syn ? lignesSyn : lignesGau}`;
+} };
+
+/* Vies des saints des Gaules (collection des Petits Bollandistes) */
+const GAULES_NOV = [
+  { j: 1, nom: 'Saint Bénigne de Smyrne', sous: 'Disciple de saint Polycarpe de Smyrne, apôtre de la Bourgogne', lu: true },
+  { j: 1, nom: 'Saint Marcel', sous: 'Évêque et confesseur', lu: true },
+  { j: 1, nom: 'Saint Vigor de Bayeux', sous: 'Évêque' },
+  { j: 1, nom: 'Saint Laurentin', sous: 'Ami de saint Grégoire de Langres', lu: true },
+  { j: 1, nom: 'Saint Lézin d’Angers', sous: 'Évêque' },
+  { j: 3, nom: 'Saint Gwenaël', sous: 'Second higoumène de Landévennec' },
+  { j: 3, nom: 'Saint Pirmin', sous: 'Chorévêque titulaire de Meltis' },
+  { j: 4, nom: 'Saint Amans de Rodez', sous: 'Évêque' }
+];
+const MOIS_C = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+PAGES.gaules = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
+  const m = etat.moisGaules ?? 10, lus = GAULES_NOV.filter(x => x.lu).length;
+  const mot = MOIS_L[m], de = /^[aeiou]/.test(mot) ? 'd’' : 'de ';
+  const lignes = m === 10 ? GAULES_NOV.map(x => `<button class="gl-ligne" data-act="bientot"><span class="gl-date"><b>${x.j}</b><small>nov.</small></span>${medaillon(x)}<span class="t">${esc(x.nom)}<small>${esc(x.sous)}</small></span>${x.lu ? '<span class="gl-lu">Lu</span>' : ''}<span class="ch">${I.droite}</span></button>`).join('')
+    : `<p class="gl-vide">Dans cette démo, seul le mois de novembre est rempli.</p>`;
+  return `<div class="gl-heros"><img src="v/gaules-heros.jpg" alt="Icône de la synaxe des saints"></div>
+  <div class="gl-tete pad">
+    <p class="gl-sur">Collection</p>
+    <h1 class="titre2 gl-titre"><span class="l1">Vies des saints</span><span class="l2">des Gaules</span></h1>
+    <p class="gl-sous">D’après les Petits Bollandistes</p>
+  </div>
+  <div class="gl-stats pad"><div><b>491</b><span>saints</span></div><div><b>12</b><span>mois</span></div><div><b>${lus}</b><span>lus</span></div></div>
+  <div class="gl-btns pad"><button class="gl-b1" data-act="bientot">${sv('<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>', 18)}Saint du jour</button><button class="gl-b2" data-act="bientot">Aléatoire</button></div>
+  <p class="gl-intro pad">Les vies des saints d’Occident, des premiers siècles jusqu’au schisme : évêques des Gaules, moines, martyrs et vierges que l’Église orthodoxe vénère aussi. Une sélection de 491 vies, à lire jour après jour.</p>
+  <h2 class="h2 pad gl-h">Au fil de l’année</h2>
+  <div class="gl-mois">${MOIS_C.map((t, i) => `<button data-act="gmois-${i}" aria-pressed="${i === m}">${t}</button>`).join('')}</div>
+  <div class="gl-st pad"><div><h2 class="h2">Saints ${de}${mot}</h2><p>${m === 10 ? '35 vies dans cette sélection' : 'Bientôt dans l’app'}</p></div>${m === 10 ? `<button class="lien-souligne" data-act="bientot"><span>Voir tout</span>${I.droite}</button>` : ''}</div>
+  <div class="gl-liste pad">${lignes}</div>
+  <h2 class="h2 pad gl-h">Par catégorie</h2>
+  <div class="gl-cats pad"><button data-act="bientot"><b>Évêques</b><span>217</span></button><button data-act="bientot"><b>Moines</b><span>102</span></button></div>`;
+}, apres() { const b = $('.gl-mois [aria-pressed="true"]'); if (b) b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2; } };
+
+/* Lectures du jour */
+PAGES.lecture = { onglet: 'aujourdhui', haut: 'retour', retourVers: 'aujourdhui', image: true, rendre(type) {
+  const apo = type === 'apotre', j = jourDonnees(), L = D.LECTURES[apo ? j.apotre : j.evangile];
+  const autre = D.LECTURES[apo ? j.evangile : j.apotre];
+  let n = L.debut;
+  const vs = L.v.map((t, i) => {
+    const m = t.match(/^(\d+)\|(.*)$/); if (m) { n = +m[1]; t = m[2]; }
+    const num = `<sup class="lc-n">${n++}</sup>`;
+    if (i === 0) { const l = t[0].toUpperCase(); return `<p class="lc-v lc-v1">${lettrine(l)}${esc(t.slice(1))}</p>`; /* la lettrine ouvre le premier verset : pas de numéro */ }
+    return `<p class="lc-v">${num}${esc(t)}</p>`;
+  }).join('');
+  return `<div class="heros lc-heros"><img src="v/ecritures-manuscrit.jpg" alt=""></div>
+  <div class="lc-tete pad">
+    <p class="eb">Saintes Écritures · ${dateCourte(etat.jour)}</p>
+    <h1 class="titre2 lc-titre"><span class="l1">${apo ? 'L’Apôtre' : 'L’Évangile'}</span><span class="l2">du jour</span></h1>
+  </div>
+  <div class="seg lc-seg"><button data-go="lecture-apotre" aria-pressed="${apo}">Apôtre</button><button data-go="lecture-evangile" aria-pressed="${!apo}">Évangile</button></div>
+  <div class="lc-ligne pad">
+    <span class="lc-l-t"><small>${apo ? 'Épître' : 'Saint Évangile'} · Divine Liturgie</small>${esc(L.ref)}</span>
+    <button class="lc-l-b" data-go="bible"><span class="lc-ico" style="--ico:url(${icoMenu('bible', false)})" aria-hidden="true"></span>Lire</button>
+  </div>
+  <div class="lc-puces pad"><button data-act="comprendre">${I.info}Comprendre les lectures</button><button data-act="usage">${I.info}Usage ${etat.usage === 'slave' ? 'slave' : 'grec'}</button></div>
+  <div class="pad lc-texte versets" style="font-size:${etat.police + 2}px">${vs}</div>
+  <div class="lc-fin pad"><span class="lc-croix">✣</span><p>Fin de la lecture</p></div>
+  <button class="lc-suite" data-go="lecture-${apo ? 'evangile' : 'apotre'}"><span class="t"><small>Lire ensuite</small>${apo ? 'L’Évangile' : 'L’Apôtre'} · ${esc(autre.ref)}</span><span class="ch">${I.droite}</span></button>`;
+} };
+
+/* Hymnographie */
+PAGES.hymnographie = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
+  const h = D.HYMNES[jourDonnees().hymnes];
+  return `<div class="heros-hymno"><img src="v/saints-copistes.webp" alt="Deux saints copistes, enluminure du Ménologe de Basile II"></div>
+  <div class="hymno-tete">
+    <p class="date">${dateLongue(etat.jour)}</p>
+    <h1>Hymnographie</h1>
+    <p class="sous-t">Tropaires et kondakia du jour</p>
+    <div class="orne" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3v18M6.5 8.5h11M8 17.5h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i></i></div>
+  </div>
+  ${h.map(x => `<section class="pad hymne"><p class="genre">${x.genre} <span>· Ton ${x.ton}</span></p><h2>${x.titre}</h2><div class="lecture hymne-texte" style="font-size:${etat.police + 2}px">${lettrine(x.lettrine)}<p>${esc(x.texte)}</p></div><div class="rangee" style="gap:24px;clear:both"><button style="display:inline-flex;gap:8px;align-items:center;color:var(--doux);font-weight:600" data-act="copier-hymne">${I.copier}Copier</button><button style="display:inline-flex;gap:8px;align-items:center;color:var(--doux);font-weight:600" data-act="partager">${I.envoyer}Partager</button></div></section>`).join('')}`;
+} };
+
+/* Nos vidéos (toujours sombre) */
+/* Couleur de fond du héros tirée de chaque miniature (moyenne, un peu assombrie) */
+const VH_COULEURS = {};
+function vhCouleur(img, cb) {
+  const k = img.getAttribute('src'); if (VH_COULEURS[k]) return cb(VH_COULEURS[k]);
+  const go = () => { try {
+    const c = document.createElement('canvas'); c.width = 24; c.height = 14; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 24, 14);
+    const d = x.getImageData(0, 0, 24, 14).data; let r = 0, g = 0, bl = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { const s = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); const w = 1 + s / 40; r += d[i] * w; g += d[i + 1] * w; bl += d[i + 2] * w; n += w; }
+    const m = Math.max(r, g, bl) / n, e = Math.min(.62, 92 / m); const f = v => Math.round(v / n * e); VH_COULEURS[k] = `rgb(${f(r)},${f(g)},${f(bl)})`; /* jamais trop clair */ cb(VH_COULEURS[k]);
+  } catch (e) {} };
+  img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true });
+}
+const VH_MS = 10000; let vhEtape = 0, vhDebut = 0;
+function vhMontrer(h, k) {
+  vhEtape = k; vhDebut = Date.now(); etat.videoHero = k;
+  ['.vh-imgs', '.vh-textes', '.vh-fonds'].forEach(s => [...h.querySelector(s).children].forEach((x, i) => x.classList.toggle('on', i === k)));
+  h.querySelectorAll('.vh-points i').forEach((x, i) => { x.classList.remove('on'); if (i === k) { void x.offsetWidth; x.classList.add('on'); } });
+  const t = h.querySelector('.vh-textes'), b = t.children[k]; if (b) t.style.height = b.offsetHeight + 'px';
+}
+setInterval(() => {
+  const h = $('.vh'); if (!h) return;
+  if (document.hidden) { vhDebut = Date.now(); return; }
+  if (Date.now() - vhDebut >= VH_MS) vhMontrer(h, (vhEtape + 1) % h.querySelectorAll('.vh-points i').length);
+}, 200);
+const vidRemonter = () => { const bt = $('.vid-remonter'); if (bt) bt.classList.toggle('vu', defile.scrollTop > 500); };
+defile.addEventListener('scroll', vidRemonter, { passive: true });
+/* rangées de vidéos sous le héros ; les catéchèses viennent juste après les conférences */
+function vidRangees() {
+  const ordre = V.rows.filter(r => r.t !== 'Catéchèses'); const cat = V.rows.find(r => r.t === 'Catéchèses');
+  if (cat) ordre.splice(ordre.findIndex(r => r.t === 'Conférences') + 1, 0, cat);
+  const rows = ordre.filter(r => etat.filtreVideos === 'Toutes' || r.t === etat.filtreVideos);
+  return rows.map(r => `<section style="margin-top:30px"><div class="sec-tete"><div><h2 style="margin:0;font-size:25px;font-weight:700;letter-spacing:-.02em">${esc(r.t)}</h2><div style="color:#9b978f;font-size:15px;margin-top:4px">${r.ranked ? 'Sur toute la chaîne' : r.v.length + ' vidéos'}</div></div>${r.ranked ? '' : `<button class="lien-souligne" style="color:#f5f1ea" data-act="bientot"><span>Voir la playlist</span>${I.fleche}</button>`}</div>
+      <div class="carrousel">${r.v.map(x => `<a class="carte-video" style="width:280px" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener"><span class="vign"><img src="v/thumbs/${x.id}.jpg" alt="" loading="lazy"><span class="duree">${esc(x.d || '')}</span></span><h4 style="font-family:var(--sans);font-weight:700;font-size:16.5px;color:#f5f1ea">${esc(x.t)}</h4><span class="meta" style="color:#9b978f">${esc((x.a || '') + (x.v ? ' · ' + x.v : ''))}</span></a>`).join('')}</div></section>`).join('');
+}
+PAGES.videos = { onglet: 'aujourdhui', haut: 'fermer', sombre: true, rendre() {
+  const h = V.hero.slice(0, 4), i = Math.min(etat.videoHero || 0, h.length - 1); /* 4 diapos seulement */
+  const filtres = ['Toutes', 'Conférences', 'Catéchèses', 'Entrevues', 'Apologétiques'];
+  /* les catéchèses viennent juste après les conférences */
+  const ordre = V.rows.filter(r => r.t !== 'Catéchèses'); const cat = V.rows.find(r => r.t === 'Catéchèses');
+  if (cat) ordre.splice(ordre.findIndex(r => r.t === 'Conférences') + 1, 0, cat);
+  
+  const on = k => k === i ? ' on' : '';
+  return `<div class="page-videos" style="padding-top:102px">
+    <div class="vh">
+      <div class="vh-fonds" aria-hidden="true">${h.map((x, k) => `<span class="${on(k)}"></span>`).join('')}</div>
+      <div class="pad" data-glisse="hero"><div class="vh-imgs">${h.map((x, k) => `<a class="${on(k).trim()}" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener" tabindex="${k === i ? 0 : -1}"><img src="v/thumbs-hd/${x.id}.jpg" data-petite="v/thumbs/${x.id}.jpg" alt="" onerror="this.onerror=null;this.src=this.dataset.petite"></a>`).join('')}</div></div>
+      <div class="vh-textes">${h.map((v, k) => `<div class="${on(k).trim()}">
+        <p class="eb vh-eb"><img src="v/logo-couleur.svg" alt="">Publication</p>
+        <h1 class="vh-t">${esc(v.t)}</h1>
+        <div class="vh-meta"><span class="vh-cat">${esc(v.cat)}</span>${esc(v.d)}<span>${esc(v.v)}</span></div>
+        <p class="vh-avec">Avec ${esc(v.who)}</p>
+        <a class="vh-regarder" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${I.lecture}Regarder</a>
+      </div>`).join('')}</div>
+      <div class="vh-points">${h.map((x, k) => `<button data-vh="${k}" aria-label="Vidéo ${k + 1}"><i${k === i ? ' class="on"' : ''}></i></button>`).join('')}</div>
+    </div>
+    <div class="carrousel" style="margin-top:22px;padding-bottom:8px">${filtres.map(f => `<button class="puce-v" data-act="filtre-${f}" aria-pressed="${etat.filtreVideos === f}">${f}</button>`).join('')}</div>
+    <div id="vid-rangees">${vidRangees()}</div>
+  </div>
+  <button class="vid-remonter" data-fixe data-act="haut" aria-label="Remonter en haut">${sv('<path d="M12 19V5M6 11l6-6 6 6"/>', 20)}</button>`;
+}, apres() {
+  const h = $('.vh'); if (!h) return;
+  const imgs = h.querySelectorAll('.vh-imgs img'), fonds = h.querySelectorAll('.vh-fonds span');
+  imgs.forEach((im, k) => { const p = new Image(); p.src = im.dataset.petite; vhCouleur(p, c => fonds[k].style.setProperty('--c', c)); });
+  h.querySelectorAll('[data-vh]').forEach(b => b.onclick = () => vhMontrer(h, +b.dataset.vh));
+  vhMontrer(h, Math.min(etat.videoHero || 0, imgs.length - 1));
+  vidRemonter();
+} };
+
+/* Bible */
+PAGES.bible = { onglet: 'bible', rendre() {
+  const B = D.JEAN1, sel = etat.verset;
+  const barre = sel == null
+    ? `<button class="ib verre" style="width:40px;height:40px;background:var(--gris)" data-act="retour" aria-label="Retour">${I.flecheG}</button>
+       <button class="btn-gris bib-puce" data-go="livres">Jean ${I.bas}</button><button class="btn-gris bib-puce" data-go="chapitres-jean">Ch. 1 ${I.bas}</button>
+       <span style="flex:1"></span>
+       <button class="ib" style="width:38px;color:#d9b13b" data-act="sauvegardes" aria-label="Versets sauvegardés">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22)}</button>
+       <button class="ib" style="width:38px" data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 21)}</button>
+       <button class="ib" style="width:38px;font-family:var(--serif);font-size:22px;font-weight:600" data-act="affichage" aria-label="Affichage du texte">Aa</button>`
+    : `<button class="btn-gris" style="height:40px;padding:0 16px 0 4px;background:var(--carte);box-shadow:var(--ombre)" data-act="deselect"><span class="fermer" style="width:32px;height:32px">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>Jean 1, ${sel + 1}</button>
+       <span style="flex:1"></span>
+       <button class="btn-gris" style="height:40px;padding:0 12px 0 4px;background:var(--carte);box-shadow:var(--ombre)" data-act="commentaires"><span style="display:flex"><img src="v/m-cyrille.jpg" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid var(--or-vif)"><img src="v/m-chrysostome.jpg" alt="" style="width:32px;height:32px;border-radius:50%;border:2px solid var(--or-vif);margin-left:-10px"></span>Commentaires <span style="color:var(--pale);font-weight:500">${sel === 0 ? 18 : 3 + (sel % 5)}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`;
+  const vs = B.fr.map((t, k) => {
+    const cle = 'Jean 1, ' + (k + 1), c = etat.surl[cle];
+    const texte = etat.latinSeul ? B.la[k] : t;
+    return `<span class="verset${sel === k ? ' choisi' : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.bilingue && !etat.latinSeul ? `<span class="la">${esc(B.la[k])}</span>` : ''}${etat.notes[cle] ? ` <span style="color:var(--or)">${I.bulle}</span>` : ''}</span>`;
+  }).join('');
+  return `<div class="bib-barre${sel == null ? '' : ' fixe'}">${barre}</div>
+  <div class="pad versets bib-texte" style="font-size:${etat.police}px">${vs}</div>
+  <div class="pad bib-fin bib-fin0"><p class="eb">Fin du chapitre 1</p><div class="bib-fin-b"><button data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 17)}Chapitres de Jean</button><button data-go="livres">${sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.3-3.6.9z"/>', 17)}Tous les livres</button></div></div>
+  ${sel == null ? `<button data-fixe class="bib-fl" style="left:16px;opacity:.55" data-act="bientot" aria-label="Chapitre précédent">${I.gauche}</button><button data-fixe class="bib-fl" style="right:16px" data-act="chap-suivant" aria-label="Chapitre suivant">${I.droite}</button>`
+  : `<div data-fixe style="position:absolute;left:10px;right:10px;bottom:96px;z-index:26;display:flex;flex-direction:column;gap:10px">
+      <div style="border-radius:24px;background:var(--carte);box-shadow:var(--ombre);padding:16px 18px"><p class="bib-sur" style="margin:0 0 6px">Latin</p><p style="margin:0;font-family:var(--serif);font-size:19px;line-height:1.4;color:var(--titre)"><sup style="color:var(--rouge-fonce);font-family:var(--sans);font-weight:700;font-size:11px;margin-right:5px">${sel + 1}</sup>${esc(B.la[sel])}</p></div>
+      <div style="border-radius:999px;background:var(--carte);box-shadow:var(--ombre);padding:8px 10px;display:flex;align-items:center;gap:8px">
+        ${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" data-act="surl-${c}" aria-label="Surligner en ${c}" aria-pressed="${etat.surl['Jean 1, ' + (sel + 1)] === c}" style="background:${{ jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' }[c]}"></button>`).join('')}
+        <span style="width:1px;height:28px;background:var(--trait);margin:0 2px"></span>
+        <button class="ib" style="flex:1" data-act="signet" aria-label="Ajouter un signet">${I.signet}</button><button class="ib" style="flex:1" data-act="note" aria-label="Ajouter une note">${I.crayon}</button><button class="ib" style="flex:1" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" style="flex:1" data-act="partager" aria-label="Partager">${I.envoyer}</button>
+      </div></div>`}`;
+} };
+
+/* Calendrier */
+const FETES = { '2026-11-21': 'Entrée au Temple de la Très Sainte Mère de Dieu', '2026-12-25': 'Nativité de notre Seigneur Jésus-Christ', '2027-01-06': 'Théophanie de notre Seigneur', '2027-02-02': 'Sainte Rencontre du Seigneur', '2026-09-08': 'Nativité de la Très Sainte Mère de Dieu', '2026-09-14': 'Exaltation de la Sainte Croix' };
+function jeune(d) {
+  const iso = isoDe(d), m = d.getMonth() + 1, j = d.getDate();
+  if ((m === 11 && j >= 15) || (m === 12 && j <= 24)) return true;
+  if ((m === 12 && j >= 25) || (m === 1 && j <= 4)) return false;
+  if (iso === '2027-01-05') return true;
+  return d.getDay() === 3 || d.getDay() === 5;
+}
+PAGES.calendrier = { onglet: 'calendrier', rendre() {
+  const [a, m] = etat.mois, prem = new Date(a, m, 1), nb = new Date(a, m + 1, 0).getDate();
+  const dec = (prem.getDay() + 6) % 7;
+  let cases = '<span></span>'.repeat(dec);
+  for (let j = 1; j <= nb; j++) {
+    const d = new Date(a, m, j), iso = isoDe(d);
+    const cls = ['jour']; if (d.getDay() === 0) cls.push('dim'); if (iso === AUJ) cls.push('auj'); if (iso === etat.jourChoisi) cls.push('sel');
+    cases += `<button class="${cls.join(' ')}" data-act="jourcal-${iso}" aria-label="${dateLongue(iso)}">${j}<span class="pts">${FETES[iso] ? '<i class="f"></i>' : ''}${jeune(d) ? '<i></i>' : ''}</span></button>`;
+  }
+  const fetesMois = Object.entries(FETES).filter(([k]) => k.startsWith(a + '-' + String(m + 1).padStart(2, '0')));
+  const careme = [['Carême de la Nativité', 'du 15 novembre au 24 décembre', '2026-11-15', '2026-12-24'], ['Grand Carême', 'du 15 mars 2027 au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'du 31 mai au 28 juin 2027', '2027-05-31', '2027-06-28'], ['Jeûne de la Dormition', 'du 1ᵉʳ au 14 août 2027', '2027-08-01', '2027-08-14']];
+  const filet = (t) => `<div style="display:flex;align-items:center;gap:14px;margin:36px 14px 18px"><span style="flex:1;height:1px;background:color-mix(in srgb,var(--or-vif) 50%,transparent)"></span><span class="eb">${t}</span><span style="flex:1;height:1px;background:color-mix(in srgb,var(--or-vif) 50%,transparent)"></span></div>`;
+  return `<div style="padding-top:110px">
+    <h1 class="h1s pad" style="font-size:46px">Calendrier</h1>
+    <div class="pad" style="display:flex;align-items:center;justify-content:space-between;margin-top:26px">
+      <div><span style="font-family:var(--serif);font-size:36px;color:var(--titre)">${MOIS[m][0].toUpperCase() + MOIS[m].slice(1)}</span> <span style="font-family:var(--serif);font-weight:700;color:var(--rouge-fonce);font-size:18px">${a}</span></div>
+      <div class="rangee" style="gap:8px"><button class="ib" style="background:var(--carte);box-shadow:var(--ombre);width:44px;height:44px" data-act="mois-1" aria-label="Mois précédent">${I.gauche}</button><button class="ib" style="background:var(--carte);box-shadow:var(--ombre);width:44px;height:44px" data-act="mois+1" aria-label="Mois suivant">${I.droite}</button></div>
+    </div>
+    <p class="eb gris pad" style="margin:8px 0 14px;font-size:11.5px;letter-spacing:.12em">${calLib()}</p>
+    <div class="grille">${(etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(x => `<span class="js">${x}</span>`).join('')}${cases}</div>
+    <div class="pad rangee" style="gap:20px;margin-top:18px;color:var(--doux);font-size:15px"><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:8px;height:8px;border-radius:50%;background:var(--or-vif)"></i>Fête</span><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:8px;height:8px;border-radius:50%;background:var(--rouge-fonce)"></i>Jeûne</span><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:50%;border:2px solid var(--or-vif)"></i>Aujourd’hui</span></div>
+    <p class="pad" style="color:var(--doux);font-size:13.5px;line-height:1.5;margin-top:12px">Touchez un jour pour voir son ton, son jeûne, ses saints et ses lectures. Règles de jeûne indicatives — voir votre père spirituel.</p>
+    ${fetesMois.length ? filet('Fêtes majeures du mois') + fetesMois.map(([k, n]) => `<div class="pad" style="display:flex;gap:22px;align-items:baseline;margin-bottom:12px"><span class="it" style="font-size:44px;color:var(--rouge-fonce);width:46px">${+k.slice(8)}</span><span style="font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--titre)">${n}</span></div>`).join('') : ''}
+    ${filet('Carêmes à venir')}
+    ${careme.filter(c => c[3] >= AUJ).map(c => `<div class="pad" style="display:flex;justify-content:space-between;gap:10px;margin-bottom:16px"><div><div style="font-family:var(--serif);font-size:20px;color:var(--titre)">${c[0]}</div><div style="color:var(--doux);font-size:15px;margin-top:4px">${c[1]}</div></div>${c[2] <= AUJ ? '<span class="eb" style="color:var(--rouge-fonce);font-size:11px;letter-spacing:.2em">En cours</span>' : ''}</div>`).join('')}
+  </div>`;
+} };
+
+/* Prières */
+PAGES.prieres = { onglet: 'prieres', rendre() {
+  const s = soir();
+  const carte = (id, img, lib) => `<button data-go="priere-${id}" style="position:relative;display:block;height:146px;border-radius:20px;overflow:hidden;box-shadow:var(--ombre)"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.7))"></span><span style="position:absolute;left:10px;right:8px;bottom:9px;color:#fff;font-weight:700;font-size:15px;line-height:1.15;text-align:left">${lib}</span></button>`;
+  return `<div style="padding-top:116px">
+    <h1 class="h1 pad" style="font-size:44px;font-weight:600">Prières</h1>
+    <button data-go="priere-${s ? 'soir' : 'matin'}" style="position:relative;display:block;width:calc(100% - 28px);margin:22px 14px 0;height:178px;border-radius:24px;overflow:hidden;box-shadow:var(--ombre);background:${s ? '#232a58' : '#a9755f'}"${s ? '' : ' class="pr-ville"'}><img src="v/${s ? 'bandeau-soir.svg' : 'matin-ville-carte.jpg'}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><span style="position:relative;display:block;padding:22px 18px;text-align:left;color:#fff"><span class="eb" style="color:${s ? '#f2a59c' : '#f0d27a'}">À cette heure</span><span style="display:block;font-size:26px;font-weight:700;margin-top:8px">Prières du ${s ? 'soir' : 'matin'}</span><span style="display:block;opacity:.85;margin-top:4px;font-size:15px">${s ? 'Avant le repos' : 'Au lever'}</span><span style="display:inline-flex;align-items:center;gap:10px;margin-top:18px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.55);font-weight:600">Commencer ${I.fleche}</span></span></button>
+    <h2 class="h2 pad" style="margin:34px 0 14px">En un clic</h2>
+    <div class="pad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${carte('initiales', 'v/initiales-chapelet.jpg', 'Prières initiales')}${carte('psaume50', 'v/psaume50.jpg', 'Psaume 50')}${carte('symbole', 'v/credo-main.jpg', 'Credo')}${carte('notrePere', 'v/notre-pere.jpg', 'Notre Père')}${carte('ilEstDigne', 'v/il-est-digne2.jpg', 'Il est digne')}${carte('route', 'v/priere-route.jpg', 'Prière pour la route')}</div>
+    <h2 class="h2 pad" style="margin:34px 0 14px">Au fil de la journée</h2>
+    <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${[['matin', 'linear-gradient(#b98670,#d98a68)', '#fff', 'matin-ville-carte.jpg'], ['soir', 'linear-gradient(#2a2f6e,#5b4b9a)', '#fff', 'fond-soir.svg']].map(([id, bg, c, img]) => { const p = D.PRIERES[id]; return `<button data-go="priere-${id}" style="position:relative;display:block;height:214px;border-radius:22px;overflow:hidden;background:${bg};color:${c};text-align:left;box-shadow:var(--ombre)"><img src="v/${img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9${id === 'matin' ? ';object-position:72% 50%' : ''}">${id === 'matin' ? '<span style="position:absolute;inset:0;background:linear-gradient(rgba(90,62,52,.7),rgba(90,62,52,.1) 70%)"></span>' : ''}<span style="position:relative;display:block;padding:14px"><span style="display:block;font-size:16.5px;font-weight:700">${p.titre}</span><span style="display:block;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.3;margin-top:8px;opacity:.9">${p.citation}</span><span style="display:block;font-weight:600;font-size:13px;margin-top:6px;opacity:.75">— ${p.ref}</span></span><span style="position:absolute;left:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</span></button>`; }).join('')}
+    </div>
+    <h2 class="h2 pad" style="margin:34px 0 14px">À table</h2>
+    <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${['avantRepas', 'apresRepas'].map(id => { const p = D.PRIERES[id]; return `<button data-go="priere-${id}" style="position:relative;display:block;height:214px;border-radius:22px;overflow:hidden;box-shadow:var(--ombre)"><img src="${p.image}" alt="" style="width:100%;height:100%;object-fit:cover"><span style="position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.7))"></span><span style="position:absolute;left:12px;bottom:12px;color:#fff;text-align:left"><span style="display:block;font-weight:700;font-size:19px">${p.titre}</span><span style="display:block;font-size:13.5px;opacity:.85">${p.sous}</span></span></button>`; }).join('')}</div>
+  </div>`;
+} };
+PAGES.priere = { onglet: 'prieres', haut: 'retour', image: true, rendre(id) {
+  const p = D.PRIERES[id] || D.PRIERES.initiales;
+  /* un bloc : [texte, mention rouge (« 3 fois »), 'rubrique'] ; lettrine sur la première longue prière de chaque partie */
+  const partie = blocs => { let lettre = false; return blocs.map(b => {
+    if (b[2] === 'rubrique') return `<p class="pr-rub">${esc(b[0])}</p>`;
+    const note = b[1] ? ` <em class="pr-fois">${esc(b[1])}</em>` : '';
+    if (!lettre && b[0].length > 80) { lettre = true; return `<p class="pr-p pr-p1">${lettrine(b[0][0])}${esc(b[0].slice(1))}${note}</p>`; }
+    return `<p class="pr-p">${esc(b[0])}${note}</p>`; }).join(''); };
+  const sep = (t) => `<div class="pr-sep" aria-hidden="true"><i></i>✣<i></i></div>${t ? `<h2 class="pr-h2">${esc(t)}</h2>` : ''}`;
+  const sections = [];
+  if (p.ouverture) sections.push(partie(p.ouverture));
+  if (p.suite) sections.push(sep(D.PRIERES[p.suite].titre) + partie(D.PRIERES[p.suite].blocs.filter(b => !(p.ouverture && b[0].startsWith('Au nom du Père')))));
+  sections.push((p.suite ? sep(p.titre) : '') + partie(p.blocs));
+  return `${p.image ? `<div class="pr-heros"><img src="${p.image}" alt=""></div>` : '<div style="height:96px"></div>'}
+  <div class="pr-tete pad">
+    <p class="pr-sur">${esc(p.sous || 'Prière')}</p>
+    <h1 class="pr-titre">${esc(p.titre)}</h1>
+  </div>
+  <div class="pr-filet" aria-hidden="true"></div>
+  <div class="pad pr-texte" style="font-size:${etat.police + 2}px">${sections.join('')}</div>
+  <div class="pad pr-fin"><span class="pr-amen">Amen</span><button class="pr-retour" data-act="retour">Revenir aux prières</button></div>`;
+} };
+
+/* Paramètres */
+PAGES.parametres = { haut: 'fermer', rendre() {
+  const n = etat.notifs;
+  const ch = `<span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span>`;
+  /* petite icône ronde devant chaque ligne */
+  const ic = d => `<span class="rg-i">${sv(d, 17)}</span>`;
+  const ICO = {
+    cal: '<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    livre: '<path d="M12 6.4C9.9 5 7.2 4.5 3.8 4.8v13.5c3.4-.3 6.1.2 8.2 1.6zM12 6.4c2.1-1.4 4.8-1.9 8.2-1.6v13.5c-3.4-.3-6.1.2-8.2 1.6z"/>',
+    theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/>',
+    soleil: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+    lecture: '<path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+    lune: '<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+    jeune: '<path d="M7 3.5v7a2.5 2.5 0 005 0v-7M9.5 3.5V21M16.5 21V3.5c-2 1-3 3.5-3 7h3"/>',
+    fete: '<path d="M12 3.5v17M7 8h10M9 13.5h6"/>',
+    patron: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/>',
+    video: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M10.5 9.5v5l4.2-2.5z" fill="currentColor"/>',
+    eglise: '<path d="M12 2.5v4M10.3 4.3h3.4M6 21V11.5l6-4.5 6 4.5V21M3.5 21h17M10 21v-4.5a2 2 0 014 0V21"/>',
+    langue: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z"/>',
+    guide: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 014.8.9c0 1.8-2.4 2.2-2.4 3.9M12 17.2v.1"/>',
+    signal: '<path d="M5 20.5V4.5M5 5h11l-2 4 2 4H5"/>',
+    merci: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+    poisson: '<path d="M21.5 12c-1.8-3.4-4.6-5.4-8-5.4S7.4 8.6 6.2 12c1.2 3.4 3.9 5.4 7.3 5.4s6.2-2 8-5.4z"/><path d="M6.2 12L2.5 8v8z"/><circle cx="16.8" cy="11" r="1" fill="currentColor" stroke="none"/>'
+  };
+  const choix = (act, opts, val) => `<div class="rg-seg">${opts.map(([v, l]) => `<button data-act="${act}-${v}" aria-pressed="${val === v}">${l}</button>`).join('')}</div>`;
+  const inter = (k, i, t, s) => `<div class="rg-l">${ic(ICO[i])}<span class="rg-t">${t}${s ? `<small>${s}</small>` : ''}</span><button class="inter" role="switch" aria-checked="${n[k]}" data-act="notif-${k}" aria-label="${t}"></button></div>`;
+  const lien = (attr, i, t, v = '') => `<button class="rg-l" ${attr}>${ic(ICO[i])}<span class="rg-t">${t}</span>${v ? `<span class="rg-v">${v}</span>` : ''}${ch}</button>`;
+  const bloc = (i, t, contenu) => `<div class="rg-l rg-col"><span class="rg-lt">${ic(ICO[i])}<span class="rg-t">${t}</span></span>${contenu}</div>`;
+  /* réseaux de Doxologie (pied de page) */
+  const RS = [
+    ['Site doxologie.fr', 'href="https://doxologie.fr" target="_blank" rel="noopener"', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z"/>'],
+    ['YouTube', 'data-go="videos"', '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9v6l5.2-3z" fill="currentColor" stroke="none"/>'],
+    ['Instagram', 'data-act="bientot"', '<rect x="4" y="4" width="16" height="16" rx="4.8"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.9" cy="7.1" r=".9" fill="currentColor" stroke="none"/>'],
+    ['Discord', 'data-act="bientot"', '<path d="M8.3 6.2A15 15 0 0112 5.6c1.3 0 2.5.2 3.7.6l.6-1c1.5.3 2.8.8 4 1.5 1.8 2.8 2.6 5.8 2.4 9.4a14 14 0 01-4.4 2.2l-1-1.6m-10.6 0l-1 1.6A14 14 0 011.3 16.1C1.1 12.5 1.9 9.5 3.7 6.7c1.2-.7 2.5-1.2 4-1.5l.6 1"/><path d="M6.8 15.8c3.3 1.6 7.1 1.6 10.4 0"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/>']
+  ];
+  const reseau = ([t, attr, d]) => attr.startsWith('href') ? `<a class="rg-rs" ${attr} aria-label="${t}">${sv(d, 20)}</a>` : `<button class="rg-rs" ${attr} aria-label="${t}">${sv(d, 20)}</button>`;
+  return `<div class="rg">
+    <h2 class="titre2 rg-titre2"><span class="l1">Vos</span><span class="l2">réglages</span></h2>
+
+    <div class="rg-g">${etat.compte
+      ? `<button class="rg-l rg-profil" data-act="compte">${avatarCompte()}<span class="rg-t">${esc(etat.compte.prenom)}<small>${etat.compte.patron ? 'Saint patron · ' + esc(etat.compte.patron) : esc(etat.compte.email || 'Compte Doxologie')}</small></span>${ch}</button>`
+      : `<button class="rg-l rg-profil rg-creer" data-act="compte"><span class="rg-av">${sv('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/>', 24)}</span><span class="rg-t">Créer un compte<small>Retrouvez notes et réglages sur tous vos appareils</small></span>${ch}</button>`}</div>
+
+    <p class="rg-h">Liturgie</p>
+    <div class="rg-g">
+      ${bloc('cal', 'Calendrier', choix('cal', [['revise', 'Révisé'], ['julien', 'Julien']], etat.calendrier))}
+      ${bloc('livre', 'Usage des lectures', choix('usage', [['grec', 'Grec'], ['slave', 'Slave']], etat.usage))}
+    </div>
+    <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
+
+    <p class="rg-h">Apparence</p>
+    <div class="rg-g">${bloc('theme', 'Thème', choix('theme', [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre'], ['profond', 'Noir']], etat.theme))}</div>
+    <p class="rg-note">« Noir » éteint complètement le fond, pour la lecture de nuit.</p>
+
+    <p class="rg-h">Notifications</p>
+    <div class="rg-g">
+      ${inter('matin', 'soleil', 'Le matin', 'Saint et lectures du jour')}${inter('soir', 'lune', 'Le soir', 'Prière du soir')}${inter('fetes', 'poisson', 'Jeûnes et fêtes', '')}${inter('annonces', 'video', 'Nouvelles vidéos', '')}
+    </div>
+
+    <p class="rg-h">Général</p>
+    <div class="rg-g">
+      ${lien('data-go="liste-paroisses"', 'eglise', 'Ma paroisse', 'À choisir')}
+      ${bloc('langue', 'Langue', `<div class="rg-seg"><button data-act="langue-fr" aria-pressed="${etat.langue !== 'en'}"><span lang="fr">Français</span></button><button data-act="langue-en" aria-pressed="${etat.langue === 'en'}"><span lang="en">English</span></button></div>`)}
+    </div>
+
+    <p class="rg-h">Aide</p>
+    <div class="rg-g">
+      ${lien('data-act="tuto"', 'guide', 'Revoir la visite guidée')}
+      ${lien('data-act="signaler"', 'signal', 'Signaler un problème')}
+      ${lien('data-act="merci"', 'merci', 'Remerciements')}
+    </div>
+
+    <div class="rg-g rg-g2"><button class="rg-l rg-rouge" data-act="raz"><span class="rg-t">Remettre à zéro la progression de lecture</span></button></div>
+
+    <div class="rg-fin">
+      <img class="rg-logo" src="v/logo-couleur.svg" alt="">
+      <p class="rg-nom">Doxologie</p>
+      <div class="rg-reseaux">${RS.map(reseau).join('')}</div>
+      <p class="rg-pied">${etat.compte ? 'Vos réglages sont enregistrés sur votre compte.' : 'Gratuite, avec ou sans compte. Sans compte, vos réglages restent sur cet appareil.'}</p>
+    </div>
+  </div>`;
+} };
+
+/* Listes de la carte */
+const MODES = { paroisses: ['Paroisses', 319], saints: ['Saints', 2067], reliques: ['Reliques', 243] };
+const segCarte = (mode, sombreActif) => `<div class="seg seg-carte" style="border:0;${sombreActif ? 'background:var(--carte);box-shadow:var(--ombre)' : ''}">${Object.entries(MODES).map(([k, [l, n]]) => `<button data-act="mode-${k}" aria-pressed="${k === mode}" style="${k === mode ? '' : 'color:var(--doux)'}">${l} <em>${n.toLocaleString('fr-FR')}</em></button>`).join('')}</div>`;
+PAGES.liste = { onglet: 'carte', rendre(mode) {
+  mode = MODES[mode] ? mode : 'paroisses';
+  const t = { paroisses: ['Autour de vous', 'Paroisses', 'orthodoxes', 'Rechercher une ville, une paroisse', ['Juridiction', 'Langue', 'Calendrier'], '319 paroisses en France · les cathédrales d’abord'],
+    saints: ['En France', 'Saints', 'gaulois', 'Rechercher un saint, une ville', ['Siècle', 'Catégorie', 'Les plus connus'], '2067 saints · les plus connus d’abord'],
+    reliques: ['En France', 'Reliques', 'à vénérer', 'Un saint, une relique, une ville', ['Nature', 'Région'], '243 reliques · les plus vénérées d’abord'] }[mode];
+  let cartes = '';
+  if (mode === 'paroisses') cartes = [...D.PAROISSES].sort((x, y) => (y.nom === etat.paroisse) - (x.nom === etat.paroisse)).map(p => `<article class="fiche" data-cherche="${esc(p.nom + ' ' + p.adresse + ' ' + p.juridiction)}"><div class="fiche-img"><img src="${p.image}" alt=""><span class="badge-jur">${esc(p.juridiction)}</span></div><div style="padding:16px 16px 14px"><h3 style="margin:0;font-size:19px;font-weight:700;color:var(--titre);line-height:1.25">${esc(p.nom)}</h3><p style="margin:6px 0 12px;color:var(--doux);font-size:15px">${esc(p.adresse)}</p><div class="rangee" style="gap:6px"><span class="tag">${esc(p.langues)}</span><span class="tag">${esc(p.calendrier)} calendrier</span></div><div style="border-top:1px solid var(--trait);margin-top:14px;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px"><button class="choix-paroisse${etat.paroisse === p.nom ? ' on' : ''}" data-act="choisir-paroisse" data-nom="${esc(p.nom)}" aria-pressed="${etat.paroisse === p.nom}">${etat.paroisse === p.nom ? sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 15) + 'Ma paroisse' : 'Choisir'}</button><div class="par-btns"><button class="btn-gris" data-act="appeler">${I.tel}Appeler</button><button class="btn-gris" data-act="ecrire">${I.mail}E-mail</button><a class="btn-gris" href="https://maps.apple.com/?q=${encodeURIComponent(p.adresse.split(' · ')[0])}" target="_blank" rel="noopener">${I.nav}Itinéraire</a></div></div></div></article>`).join('');
+  if (mode === 'saints') cartes = D.SAINTS_GAULOIS.map(s => `<button class="fiche-mini" data-act="bientot" data-cherche="${esc(s.nom + ' ' + s.lieu)}"><span class="vignette">${s.image ? `<img src="${s.image}" alt="">` : `<span class="lettre-fond" style="font-size:44px">${s.nom.replace(/^(Saint|Sainte|Ste?) /, '')[0]}</span>`}</span><span style="min-width:0"><span class="eb" style="display:block">${s.fete}</span><span class="t" style="display:block">${esc(s.nom)}</span><span class="s" style="display:block">${s.cat} · ${s.siecle}</span><span class="l">${sv('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', 16)}${s.lieu}</span><span class="lien-or" style="margin-top:8px;display:flex">Lire la vie ${sv('<path d="M9 5l7 7-7 7"/>', 14)}</span></span></button>`).join('');
+  if (mode === 'reliques') cartes = D.RELIQUES.map(r => `<button class="fiche-mini" data-act="bientot" data-cherche="${esc(r.nom + ' ' + r.objet + ' ' + r.lieu + ' ' + r.region)}"><span class="vignette"><img src="${r.image}" alt=""></span><span style="min-width:0"><span class="eb" style="display:block">${r.region}</span><span class="t" style="display:block">${esc(r.nom)}</span><span class="s" style="display:block">${esc(r.objet)}</span><span class="l" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sv('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', 16)}${esc(r.lieu)}</span></span></button>`).join('');
+  return `<div style="padding-top:112px">
+    <p class="liste-sur pad">${t[0]}</p>
+    <h1 class="liste-titre pad">${t[1]} <em>${t[2]}</em></h1>
+    ${segCarte(mode)}
+    <div class="pad" style="margin-top:14px"><label class="champ">${I.loupe}<input id="cherche-liste" type="search" placeholder="${t[3]}" aria-label="${t[3]}">${mode === 'paroisses' ? `<button class="par-autour" data-act="autour" aria-label="Autour de moi">${I.nav}</button>` : ''}</label></div>
+    <div class="carrousel" style="margin-top:12px;padding-bottom:6px">${t[4].map(f => `<button class="filtre" data-act="filtre-liste">${f}${I.bas}</button>`).join('')}</div>
+    <p class="pad" style="color:var(--doux);font-size:15px;margin:14px 0 14px" id="compte-liste">${t[5]}</p>
+    <div id="cartes-liste">${cartes}</div>
+    <button class="flottant" data-fixe data-go="carte-${mode}">${I.carteLivre}Carte</button>
+  </div>`;
+} };
+
+/* Carte */
+const proj = (lat, lon) => [(lon - F.lon0) * F.k * F.c, (F.lat0 - lat) * F.k];
+const POS_SAINTS = [[48.85, 2.35, 'Saint Denis de Paris'], [47.39, 0.69, 'Saint Martin de Tours'], [49.26, 4.03, 'Saint Rémi de Reims'], [43.51, 7.05, 'Saint Vincent de Lérins'], [48.846, 2.348, 'Sainte Geneviève de Paris'], [47.82, 6.38, 'Saint Colomban'], [47.80, 3.57, 'Saint Germain d’Auxerre'], [46.58, 0.34, 'Saint Hilaire de Poitiers'], [45.76, 4.83, 'Saints Martyrs de Lyon'], [43.29, 5.37, 'Saint Jean Cassien'], [45.04, 3.88, 'Saint Georges du Velay'], [44.60, 2.40, 'Sainte Foy de Conques'], [48.44, 1.49, 'Saint Lubin de Chartres'], [43.68, 4.63, 'Saint Césaire d’Arles'], [47.47, 3.75, 'Sainte Marie-Madeleine (Vézelay)'], [43.61, 1.44, 'Saint Saturnin de Toulouse'], [45.83, 1.26, 'Saint Martial de Limoges'], [46.81, 1.69, 'Saint Ursin de Bourges']];
+const POS_RELIQUES = [[48.853, 2.35], [48.942, 2.246], [48.847, 2.348], [47.80, 3.573], [47.393, 0.683], [43.29, 5.366], [43.453, 5.864], [48.448, 1.488], [44.6, 2.398], [45.046, 3.885], [47.466, 3.748], [43.608, 1.442], [46.577, 0.333], [43.734, 3.55]];
+PAGES.carte = { onglet: 'carte', plein: true, rendre(mode) {
+  mode = MODES[mode] ? mode : 'paroisses';
+  const filtres = { paroisses: ['Juridiction', 'Langue', 'Calendrier'], saints: ['Siècle', 'Catégorie'], reliques: ['Nature', 'Région'] }[mode];
+  return `<div class="carte-fond" id="carte"></div>
+  <div style="position:absolute;left:0;right:0;top:118px;z-index:15">${segCarte(mode, true)}
+    <div class="carrousel" style="margin-top:12px;padding-bottom:6px"><button class="filtre" style="min-width:0;width:46px;padding:0;justify-content:center;border:0;box-shadow:var(--ombre)" data-act="carte-cherche" aria-label="Rechercher">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 20)}</button>${filtres.map(f => `<button class="filtre" style="border:0;box-shadow:var(--ombre)" data-act="${f === 'Juridiction' ? 'juridiction' : 'filtre-liste'}">${f === 'Juridiction' && etat.filtreJur ? esc(etat.filtreJur) : f}${I.bas}</button>`).join('')}</div></div>
+  <button class="carte-ctrl" style="bottom:252px" data-go="liste-${mode}" aria-label="Liste">${I.liste}</button>
+  <button class="carte-ctrl" style="bottom:190px" data-act="ma-position" aria-label="Ma position">${I.position}</button>
+  <button class="carte-ctrl" style="bottom:128px" data-act="calques" aria-label="Légende et fond de carte">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>', 22)}</button>
+  <div id="fiche-epingle"></div>`;
+}, apres(mode) { dessinerCarte(MODES[mode] ? mode : 'paroisses'); } };
+
+function dessinerCarte(mode) {
+  const el = $('#carte'); if (!el) return;
+  const sombre = document.documentElement.dataset.dx === 'sombre';
+  const sat = etat.fondCarte === 'satellite';
+  document.body.classList.toggle('carte-sat', sat);
+  const terre = sat ? '#55663f' : sombre ? '#2a2f2a' : '#eef1e6', voisins = sat ? '#48573a' : sombre ? '#252825' : '#e7e9df', bord = sat ? 'rgba(255,255,255,.45)' : sombre ? '#55595a' : '#c9b6c9';
+  let pins = '', nPin = 0;
+  const pin = (lat, lon, coul, icone, data) => { const [x, y] = proj(lat, lon); nPin++; return `<g class="epingle" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${data}><g class="ep-in" style="animation-delay:${Math.min(600, (nPin * 9) % 620)}ms"><circle r="13.5" fill="#fff" opacity=".95"/><circle r="11.5" fill="${coul}"/>${icone}</g></g>`; };
+  if (mode === 'paroisses') {
+    let k = 0;
+    D.VILLES.forEach(([la, lo, nb]) => { for (let i = 0; i < nb; i++) { k++; const j = D.JURIDICTIONS[(k * 7 + i * 3) % D.JURIDICTIONS.length]; if (etat.filtreJur && j[0] !== etat.filtreJur) continue; const dx = ((k * 37) % 11 - 5) * .06, dy = ((k * 53) % 9 - 4) * .05; pins += pin(la + dy, lo + dx, j[1], I.egliseMini, `data-act="epingle-anon-${encodeURIComponent(j[0])}"`); } });
+    D.PAROISSES.forEach((p, i) => { if (!etat.filtreJur || p.juridiction.includes(etat.filtreJur.split(' ').pop())) pins += pin(p.pos[0], p.pos[1], p.couleur, I.egliseMini, `data-act="epingle-par-${i}"`); });
+  } else if (mode === 'saints') {
+    POS_SAINTS.forEach(([la, lo, n], i) => { pins += pin(la, lo, '#b8902a', `<text y="5" text-anchor="middle" font-size="13" font-family="Georgia" fill="#fff">✠</text>`, `data-act="epingle-saint-${i}"`); });
+  } else {
+    POS_RELIQUES.forEach(([la, lo], i) => { pins += pin(la, lo, '#7a1f2b', `<text y="4.5" text-anchor="middle" font-size="12" fill="#fff">✦</text>`, `data-act="epingle-rel-${i}"`); });
+  }
+  const [ux, uy] = proj(48.86, 2.33);
+  const etiquettes = [['BELGIQUE', 50.6, 4.4], ['LUXEMBOURG', 49.75, 6.1], ['SUISSE', 46.8, 7.6], ['ITALIE', 45.2, 8.6], ['ESPAGNE', 42.0, -3.0], ['ANDORRE', 42.5, 1.5], ['ROYAUME-UNI', 51.3, -1.5], ['ALLEMAGNE', 50.3, 8.0], ['Manche', 50.0, -2.2], ['Golfe de Gascogne', 45.3, -3.8], ['Méditerranée', 42.6, 5.6]];
+  el.innerHTML = `<svg id="svg-carte" viewBox="${etat.carte || '40 -420 1060 2200'}" preserveAspectRatio="xMidYMid slice">
+    ${sat ? `<defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .18  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="multiply"/></filter></defs>` : ''}
+    <rect x="-2000" y="-2000" width="6000" height="6000" fill="${sat ? '#14324a' : sombre ? '#1b2a36' : '#cfe6f3'}"/>
+    <path d="${F.voisins}" fill="${voisins}" stroke="${bord}" stroke-width="1"${sat ? ' filter="url(#grain)"' : ''}/>
+    <path d="${F.france}" fill="${terre}" stroke="${sat ? 'rgba(255,255,255,.6)' : sombre ? '#6b6f70' : '#b9a6bd'}" stroke-width="1.4"${sat ? ' filter="url(#grain)"' : ''}/>
+    <path d="${F.fleuves}" fill="none" stroke="${sat ? '#1f4a66' : sombre ? '#2d4a5e' : '#b6d6ea'}" stroke-width="1.2" class="fleuves"/>
+    ${etiquettes.map(([t, la, lo]) => { const [x, y] = proj(la, lo); const mer = /^[A-Z][a-z]/.test(t); return `<text x="${x}" y="${y}" font-family="Inter,sans-serif" font-size="${mer ? 16 : 18}" ${mer ? 'font-style="italic" fill="#6c97b3"' : `font-weight="700" letter-spacing="2" fill="${sat ? 'rgba(255,255,255,.75)' : sombre ? '#7c6a7c' : '#b77c98'}"`} text-anchor="middle">${t}</text>`; }).join('')}
+    ${pins}
+    <circle id="moi" cx="${ux}" cy="${uy}" r="24" fill="#1d6ff2" stroke="#fff" stroke-width="6"/>
+  </svg>`;
+  activerGlisse($('#svg-carte'));
+  echellePins();
+}
+function echellePins() {
+  const svg = $('#svg-carte'); if (!svg) return;
+  const vb = svg.viewBox.baseVal, k = Math.max(.35, Math.min(2.6, 2.4 * vb.width / 1060));
+  $$('.epingle', svg).forEach(g => g.setAttribute('transform', `translate(${g.dataset.x},${g.dataset.y}) scale(${k.toFixed(3)})`));
+  const u = $('#moi'); if (u) u.setAttribute('r', (11 * k / 2.4 * 2.2).toFixed(1));
+}
+function activerGlisse(svg) {
+  let vb = svg.viewBox.baseVal, pts = new Map(), dep = null, dist0 = 0, vb0 = null, bouge = false;
+  const ech = () => 1 / Math.max(svg.clientWidth / vb.width, svg.clientHeight / vb.height);
+  const garder = () => { etat.carte = [vb.x, vb.y, vb.width, vb.height].map(n => n.toFixed(1)).join(' '); };
+  svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); svg.setPointerCapture(e.pointerId); bouge = false; dep = [e.clientX, e.clientY, vb.x, vb.y]; if (pts.size === 2) { const [a, b] = [...pts.values()]; dist0 = Math.hypot(a[0] - b[0], a[1] - b[1]); vb0 = [vb.x, vb.y, vb.width, vb.height]; } });
+  svg.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomer(dist0 / d, vb0); bouge = true; return; }
+    const k = ech(), dx = (e.clientX - dep[0]) * k, dy = (e.clientY - dep[1]) * k;
+    if (Math.abs(dx) + Math.abs(dy) > 3) bouge = true;
+    vb.x = dep[2] - dx; vb.y = dep[3] - dy;
+  });
+  const fin = e => { pts.delete(e.pointerId); garder(); if (pts.size === 1) { const [p] = [...pts.values()]; dep = [p[0], p[1], vb.x, vb.y]; } };
+  svg.addEventListener('pointerup', fin); svg.addEventListener('pointercancel', fin);
+  svg.addEventListener('click', e => { if (bouge) { e.stopPropagation(); e.preventDefault(); } }, true);
+  svg.addEventListener('wheel', e => { e.preventDefault(); zoomer(e.deltaY > 0 ? 1.12 : 1 / 1.12); garder(); }, { passive: false });
+  function zoomer(f, base) {
+    const [x, y, w, h] = base || [vb.x, vb.y, vb.width, vb.height];
+    const nw = Math.min(2400, Math.max(160, w * f)), nh = nw * h / w;
+    vb.x = x + (w - nw) / 2; vb.y = y + (h - nh) / 2; vb.width = nw; vb.height = nh;
+    echellePins();
+  }
+  window.dxZoomParis = () => { const [px, py] = proj(48.86, 2.33); vb.width = 300; vb.height = 650; vb.x = px - 150; vb.y = py - 325; garder(); };
+}
+/* Recherche intégrée à la carte : paroisses, saints et reliques ; discrète, dans la rangée des filtres */
+const sansAccent = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function carteIndex() {
+  const par = D.PAROISSES.map((p, i) => ({ t: 'par', i, nom: p.nom, sous: p.adresse.split(' · ').pop().toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase()), cle: p.nom + ' ' + p.adresse + ' ' + p.juridiction, pos: p.pos }));
+  const sai = POS_SAINTS.map(([la, lo, n], i) => ({ t: 'saint', i, nom: n, sous: 'Lieu lié à la vie du saint', cle: n, pos: [la, lo] }));
+  const rel = D.RELIQUES.map((r, i) => POS_RELIQUES[i] ? { t: 'rel', i, nom: r.objet, sous: r.nom + ' · ' + r.lieu.split(' · ').pop(), cle: r.objet + ' ' + r.nom + ' ' + r.lieu + ' ' + r.region, pos: POS_RELIQUES[i] } : null).filter(Boolean);
+  return [['par', 'Paroisses', par], ['saint', 'Saints', sai], ['rel', 'Reliques', rel]];
+}
+const CC_MODE = { par: 'paroisses', saint: 'saints', rel: 'reliques' }, CC_COUL = { par: '#8e1b1b', saint: '#b8902a', rel: '#7a1f2b' };
+function carteChercheOuvrir() {
+  const rang = $('#surcouche .carrousel') || $('.carrousel'); if (!rang || $('.cc')) return;
+  rang.style.display = 'none';
+  rang.insertAdjacentHTML('afterend', `<div class="cc"><label class="cc-champ">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="cc-q" type="search" placeholder="${{ paroisses: 'Une paroisse, une ville…', saints: 'Un saint, une ville…', reliques: 'Une relique, un saint, une ville…' }[MODES[route.p] ? route.p : 'paroisses']}" autocomplete="off" enterkeyhint="search" aria-label="Rechercher sur la carte"><button class="cc-x" data-act="carte-cherche-fermer" aria-label="Fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 15)}</button></label><div class="cc-res" id="cc-res"></div></div>`);
+  const q = $('#cc-q'); q.focus(); q.addEventListener('input', carteChercheMaj);
+}
+function carteChercheFermer(vite) {
+  const cc = $('.cc'), rang = $('#surcouche .carrousel') || $('.carrousel');
+  const finir = () => { cc?.remove(); if (rang) { rang.style.display = ''; if (!vite) { rang.classList.remove('cc-revient'); void rang.offsetWidth; rang.classList.add('cc-revient'); } } };
+  if (!cc || vite) return finir();
+  cc.classList.add('sort'); setTimeout(finir, 200);
+}
+function carteChercheMaj() {
+  const v = sansAccent($('#cc-q').value.trim()), box = $('#cc-res'); if (!box) return;
+  if (v.length < 2) { box.innerHTML = ''; return; }
+  const mots = v.split(/\s+/);
+  const actuel = { paroisses: 'par', saints: 'saint', reliques: 'rel' }[MODES[route.p] ? route.p : 'paroisses'];
+  const groupes = carteIndex().filter(g => g[0] === actuel).map(([t, titre, l]) => [t, titre, l.filter(x => { const c = sansAccent(x.cle); return mots.every(m => c.includes(m)); })]).filter(g => g[2].length);
+  box.innerHTML = groupes.length ? groupes.map(([t, titre, l]) => `<p class="cc-h"><i style="background:${CC_COUL[t]}"></i>${titre}<span>${l.length}</span></p>${l.slice(0, 3).map(x => `<button class="cc-l" data-act="cc-aller-${t}-${x.i}"><b>${esc(x.nom)}</b><small>${esc(x.sous)}</small></button>`).join('')}`).join('') : `<p class="cc-vide">Aucun résultat</p>`;
+}
+function carteChercheAller(t, i) {
+  const x = carteIndex().find(g => g[0] === t)[2].find(y => y.i === i); if (!x) return;
+  carteChercheFermer(true);
+  const [px, py] = proj(x.pos[0], x.pos[1]), svg = $('#svg-carte'), vb = svg && svg.viewBox.baseVal;
+  const w = 420, h = vb ? w * vb.height / vb.width : 540;
+  etat.carte = [px - w / 2, py - h * .42, w, h].map(n => n.toFixed(1)).join(' ');
+  const ouvrir = () => action({ par: 'epingle-par-', saint: 'epingle-saint-', rel: 'epingle-rel-' }[t] + i);
+  if (route.p !== CC_MODE[t] && !(t === 'par' && !route.p)) { etat.sansFondu = true; aller('carte-' + CC_MODE[t]); setTimeout(ouvrir, 80); }
+  else { if (svg) { svg.setAttribute('viewBox', etat.carte); echellePins(); } ouvrir(); }
+}
+function feuilleCarteInfo() {
+  const ouverte = $('.ci-pop'); if (ouverte) return fermerCarteInfo();
+  const f = etat.fondCarte || 'plan', mode = MODES[route.p] ? route.p : 'paroisses';
+  const point = (c, sym) => `<i class="ci-pt" style="background:${c}">${sym || ''}</i>`;
+  const legende = mode === 'paroisses' ? D.JURIDICTIONS.map(([n, c]) => `<p>${point(c)}<span>${esc(n)}</span></p>`).join('')
+    : mode === 'saints' ? `<p>${point('#b8902a', '✠')}<span>Lieux liés à la vie des saints</span></p>` : `<p>${point('#7a1f2b', '✦')}<span>Lieux de vénération des reliques</span></p>`;
+  const btn = $('[data-act="calques"]'); btn?.classList.add('on');
+  btn?.insertAdjacentHTML('beforebegin', `<div class="ci-pop" role="dialog" aria-label="Fond et légende">
+    <p class="ci-h">Fond</p>
+    <div class="ci-seg"><button data-act="fond-plan" aria-pressed="${f === 'plan'}">Plan</button><button data-act="fond-satellite" aria-pressed="${f === 'satellite'}">Satellite</button></div>
+    <p class="ci-h">Légende</p>
+    <div class="ci-liste">${legende}<p>${point('#1d6ff2')}<span>Votre position</span></p></div>
+  </div>`);
+}
+function fermerCarteInfo() {
+  const p = $('.ci-pop'); $('[data-act="calques"]')?.classList.remove('on'); if (!p) return;
+  p.classList.add('sort'); setTimeout(() => p.remove(), 180);
+}
+document.addEventListener('pointerdown', e => { if ($('.ci-pop') && !(e.target.closest && e.target.closest('.ci-pop,[data-act="calques"]'))) fermerCarteInfo(); }, true);
+document.addEventListener('click', e => {
+  const g = e.target.closest && e.target.closest('.epingle'); if (!g) return;
+  epingleRelacher();
+  /* l'épingle touchée se soulève en goutte (avec sa pointe et son ombre au sol), comme dans Plans */
+  const coul = g.querySelector('.ep-in circle:nth-child(2)')?.getAttribute('fill') || '#1c2541';
+  g.classList.add('choisie'); g.parentNode.appendChild(g);
+  g.insertAdjacentHTML('afterbegin', '<ellipse class="ep-ombre" cx="0" cy="14" rx="8" ry="2.6"/><circle class="ep-onde" cx="0" cy="14" r="6"/>');
+  g.querySelector('.ep-in').insertAdjacentHTML('afterbegin', `<path class="ep-queue" d="M-8.5 8 Q-2.5 15 0 27 Q2.5 15 8.5 8Z" fill="${coul}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`);
+}, true);
+function epingleRelacher() {
+  $$('.epingle.choisie').forEach(x => { x.classList.remove('choisie'); x.classList.add('relache'); x.querySelectorAll('.ep-onde,.ep-ombre,.ep-queue').forEach(e => e.remove()); setTimeout(() => x.classList.remove('relache'), 400); });
+}
+function ficheEpingle(html) { const f = $('#fiche-epingle'); if (f && !html && f.firstElementChild) { const c = f.firstElementChild; c.classList.add('sort'); setTimeout(() => { if (c.parentNode === f && c.classList.contains('sort')) f.innerHTML = ''; }, 240); return; } if (f) f.innerHTML = html ? `<div style="position:absolute;left:12px;right:12px;bottom:96px;z-index:22;border-radius:22px;background:var(--carte);box-shadow:var(--ombre);padding:14px 16px;display:flex;gap:12px;align-items:center" class="ep-fiche">${html}<button class="fermer" data-act="fiche-fermer" aria-label="Fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</button></div>` : ''; }
+
+/* ---------- fenêtres ---------- */
+function modal(html) {
+  const m = document.createElement('div'); m.className = 'voile-modal'; m.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-ferme]')) m.remove(); });
+  app.appendChild(m);
+}
+function feuille(html, apres) {
+  fermerFeuille();
+  const v = document.createElement('div'); v.className = 'feuille-voile'; v.id = 'fv';
+  const f = document.createElement('div'); f.className = 'feuille'; f.id = 'fe'; f.setAttribute('role', 'dialog');
+  f.innerHTML = `<div class="poignee"></div>${html}`;
+  v.onclick = () => fermerFeuille(true); f.addEventListener('click', e => { if (e.target.closest('[data-ferme]')) fermerFeuille(true); });
+  app.append(v, f); if (apres) apres(f);
+}
+function fermerFeuille(anime) {
+  const v = $('#fv'), f = $('#fe');
+  if (!anime || matchMedia('(prefers-reduced-motion: reduce)').matches) { v?.remove(); f?.remove(); return; }
+  /* la feuille redescend et le voile s'efface, puis on les retire */
+  [v, f].forEach(x => { if (x) { x.removeAttribute('id'); x.classList.add('sort'); } });
+  if (f?.classList.contains('feuille-rch')) document.activeElement?.blur();
+  setTimeout(() => { v?.remove(); f?.remove(); }, f?.classList.contains('feuille-rch') ? 400 : 300);
+}
+/* ---------- compte (démo : rien n'est envoyé, le mot de passe n'est jamais gardé) ---------- */
+/* saints proposés comme patron : d'abord ceux dont on a l'icône (elle devient la photo de profil) */
+const SAINTS_PATRONS = () => {
+  const l = [];
+  Object.values(D.SAINTS).forEach(s => { const n = nomCourt(s.nom).replace(/^(Saint|Sainte|Ste?)\s+/, ''); if (!/ et /.test(n)) l.push([n, s.medaillon || '']); });
+  D.SAINTS_GAULOIS.forEach(s => s.image && l.push([s.nom.replace(/^(Saint|Sainte)\s+/, '').replace(/ de (Paris|Reims)$/, ''), s.image]));
+  l.push(['Basile le Grand', 'v/m-basle.jpg'], ['Jean Chrysostome', 'v/m-chrysostome.jpg'], ['Cyrille d’Alexandrie', 'v/m-cyrille.jpg'], ['Augustin d’Hippone', 'v/m-augustin.jpg']);
+  ['Séraphim de Sarov', 'Nicolas de Myre', 'Marie', 'Jean le Théologien', 'Irénée de Lyon', 'Catherine', 'Anne', 'Pierre', 'Paul', 'Hélène', 'Nectaire d’Égine', 'Sophie', 'Jean de Changhaï', 'Xénia de Pétersbourg', 'Germain d’Auxerre', 'Paisios l’Athonite'].forEach(n => l.push([n, '']));
+  const vu = new Set(); return l.sort((a, b) => !a[1] - !b[1]).filter(([n]) => !vu.has(n) && vu.add(n));
+};
+const imageSaint = n => (SAINTS_PATRONS().find(s => s[0] === n) || [])[1] || '';
+const avatarSaint = n => { const im = imageSaint(n); return im ? `<img class="cp-mini" src="${im}" alt="">` : `<span class="cp-mini cp-mini-l">${esc((n || '?')[0])}</span>`; };
+/* photo de profil : l'icône du saint patron, sinon l'initiale du prénom */
+const avatarCompte = () => { const c = etat.compte, im = c && c.patron && imageSaint(c.patron); return im ? `<span class="rg-av rg-av-img"><img src="${im}" alt=""></span>` : `<span class="rg-av">${esc(c.prenom[0].toUpperCase())}</span>`; };
+const prenomCompte = () => etat.compte ? etat.compte.prenom : 'Séraphim';
+const ICO_APPLE = '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>';
+const ICO_GOOGLE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 01-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0012 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 010-4.2V7.1H2.2a11 11 0 000 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 002.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
+function feuilleCompte(etape = 'accueil', brouillon = {}) {
+  const sansFondu = !!$('#fe.feuille-compte');
+  /* ce que l'on peut garder en favori avec un compte */
+  const favoris = [
+    ['<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/>', 'Saints', 'Leurs vies et leurs fêtes'],
+    ['<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', 'Chants', 'Vos hymnes préférées de la radio'],
+    [`<span class="lc-ico cp-ico" style="--ico:url(${icoMenu('bible', false)})"></span>`, 'Versets', 'Surlignés et annotés'],
+    ['<path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M9 9.5h6M9 12h4"/>', 'Commentaires patristiques', 'Les Pères sur l’Écriture'],
+    ['<span class="ico-paroisse cp-ico"></span>', 'Paroisses', 'Près de chez vous ou en voyage'],
+    ['<path d="M12 3l2.2 5.4 5.8.4-4.5 3.7 1.4 5.6L12 15l-4.9 3.1 1.4-5.6L4 8.8l5.8-.4z"/>', 'Reliques', 'Les lieux où les vénérer']
+  ];
+  const etapes = { email: 1, patron: 2 };
+  const points = etape in etapes ? `<div class="cp-points">${[1, 2].map(n => `<i class="${n <= etapes[etape] ? 'on' : ''}"></i>`).join('')}</div>` : '';
+  let corps = '';
+  if (etape === 'accueil') corps = `
+    <div class="cp-tete"><img src="v/logo-couleur.svg" alt=""><h2 class="titre2"><span class="l1">Créer votre</span><span class="l2">compte</span></h2><p>Gratuit. Garde tout ce qui compte pour vous, d’un appareil à l’autre.</p></div>
+    <p class="cp-fav-h">${sv('<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>', 15)}Gardez vos favoris</p>
+    <div class="cp-avantages">${favoris.map(([d, t, s]) => `<p><span class="rg-i">${d.startsWith('<span') ? d : sv(d, 17)}</span><span><b>${t}</b><small>${s}</small></span></p>`).join('')}</div>
+    <p class="cp-fav-plus">et bien d’autres, sur tous vos appareils</p>
+    <div class="cp-boutons">
+      <button class="cp-btn cp-apple" data-cp="apple">${ICO_APPLE}<span>Continuer avec Apple</span></button>
+      <button class="cp-btn cp-google" data-cp="google">${ICO_GOOGLE}<span>Continuer avec Google</span></button>
+      <button class="cp-btn cp-mail" data-cp="email">${sv('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', 18)}<span>Continuer avec un e-mail</span></button>
+    </div>
+    <p class="cp-deja">Déjà un compte ? <button data-cp="connexion">Se connecter</button></p>
+    <p class="cp-legal">En continuant, vous acceptez les <a href="https://doxologie.fr/mentions-legales" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="https://doxologie.fr/confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</p>`;
+  if (etape === 'email' || etape === 'connexion') { const cx = etape === 'connexion'; corps = `
+    <button class="cp-retour" data-cp="accueil">${sv('<path d="M15 6l-6 6 6 6"/>', 18)}<span>Retour</span></button>${points}
+    <h2 class="titre2 cp-t"><span class="l1">${cx ? 'Bon' : 'Vos'}</span><span class="l2">${cx ? 'retour' : 'informations'}</span></h2>
+    <form class="cp-form" novalidate>
+      ${cx ? '' : `<label class="cp-champ"><span>Prénom</span><input name="prenom" autocomplete="given-name" placeholder="Séraphim" value="${esc(brouillon.prenom || '')}"></label>`}
+      <label class="cp-champ"><span>E-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.fr" value="${esc(brouillon.email || '')}"></label>
+      <label class="cp-champ"><span>Mot de passe</span><input name="mdp" type="password" autocomplete="${cx ? 'current-password' : 'new-password'}" placeholder="${cx ? '' : '8 caractères minimum'}"></label>
+      <p class="cp-erreur" hidden></p>
+      <button class="cp-btn cp-plein" type="submit"><span>${cx ? 'Se connecter' : 'Continuer'}</span></button>
+      ${cx ? '<p class="cp-deja"><button type="button" data-act="bientot">Mot de passe oublié ?</button></p>' : ''}
+    </form>
+    <p class="cp-legal">Démo : aucune donnée n’est envoyée, le mot de passe n’est pas gardé.</p>`; }
+  if (etape === 'patron') corps = `
+    ${points}
+    <h2 class="titre2 cp-t"><span class="l1">Votre saint</span><span class="l2">patron</span></h2>
+    <p class="cp-sous">Nous vous rappellerons sa fête et vous proposerons sa vie.</p>
+    <label class="cp-champ cp-cherche">${I.loupe}<input id="cp-q" placeholder="Rechercher un saint" autocomplete="off"></label>
+    <div class="cp-saints" id="cp-saints"></div>
+    <button class="cp-btn cp-plein" data-cp="fin" id="cp-fin"><span>Terminer</span></button>
+    <p class="cp-deja"><button data-cp="passer">Plus tard</button></p>`;
+  if (etape === 'fin') corps = `
+    <div class="cp-fin"><span class="cp-ok">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 34)}</span>
+    <h2 class="titre2"><span class="l1">Bienvenue,</span><span class="l2">${esc(brouillon.prenom)}</span></h2>
+    <p>Votre compte est prêt. Vos notes, réglages et rappels vous suivront désormais partout.</p>
+    <button class="cp-btn cp-plein" data-ferme><span>Commencer</span></button></div>`;
+
+  const remplir = f => {
+    f.classList.add('feuille-compte');
+    f.onclick = e => {
+      const sb = e.target.closest('[data-saint]'); if (sb) { brouillon.patron = brouillon.patron === sb.dataset.saint ? '' : sb.dataset.saint; return majSaints(); }
+      const b = e.target.closest('[data-cp]'); if (!b) return;
+      const c = b.dataset.cp;
+      if (c === 'accueil' || c === 'email' || c === 'connexion') return feuilleCompte(c, brouillon);
+      /* Apple et Google : dans l'app réelle, la feuille du système ; ici on simule un compte */
+      if (c === 'apple' || c === 'google') return feuilleCompte('patron', { prenom: brouillon.prenom || 'Séraphim', email: c === 'apple' ? 'Masqué par Apple' : 'Compte Google', via: c });
+      if (c === 'passer') { brouillon.patron = ''; return finir(); }
+      if (c === 'fin') return finir();
+    };
+    const finir = () => { etat.compte = { prenom: brouillon.prenom, email: brouillon.email, patron: brouillon.patron || '', via: brouillon.via || 'email' }; ecrire('compte', etat.compte); feuilleCompte('fin', brouillon); if (route.nom === 'parametres') rendre(); };
+    const form = $('.cp-form', f);
+    if (form) form.onsubmit = e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(form)), err = $('.cp-erreur', f);
+      const faute = etape === 'email' && !d.prenom.trim() ? 'Indiquez votre prénom.' : !/^\S+@\S+\.\S+$/.test(d.email) ? 'Cette adresse e-mail ne semble pas valide.' : (d.mdp || '').length < (etape === 'email' ? 8 : 1) ? (etape === 'email' ? 'Le mot de passe doit faire au moins 8 caractères.' : 'Indiquez votre mot de passe.') : '';
+      if (faute) { err.textContent = faute; err.hidden = false; err.classList.remove('secoue'); void err.offsetWidth; err.classList.add('secoue'); return; }
+      const prenom = etape === 'email' ? d.prenom.trim() : (d.email.split('@')[0].split(/[._-]/)[0] || 'Ami');
+      const nv = { prenom: prenom[0].toUpperCase() + prenom.slice(1), email: d.email.trim(), via: 'email' };
+      if (etape === 'connexion') { Object.assign(brouillon, nv); return finir(); }
+      return feuilleCompte('patron', nv);
+    };
+    const SAINTS = SAINTS_PATRONS().map(s => s[0]);
+    const majSaints = () => {
+      const box = $('#cp-saints', f); if (!box) return;
+      const n = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      const q = n($('#cp-q', f).value.trim());
+      const l = SAINTS.filter(s => !q || n(s).includes(q)).slice(0, 18);
+      box.innerHTML = l.length ? l.map(s => `<button data-saint="${esc(s)}" aria-pressed="${brouillon.patron === s}">${avatarSaint(s)}${esc(s)}</button>`).join('') : `<p class="cp-sous">Aucun saint trouvé. Vous pourrez le choisir plus tard.</p>`;
+      $('#cp-fin', f).disabled = !brouillon.patron;
+    };
+    if ($('#cp-q', f)) { $('#cp-q', f).addEventListener('input', majSaints); majSaints(); }
+  };
+  if (sansFondu) { const f = $('#fe'); f.innerHTML = `<div class="poignee"></div><div class="cp-etape">${corps}</div>`; remplir(f); f.scrollTop = 0; return; }
+  feuille(`<div class="cp-etape">${corps}</div>`, remplir);
+}
+function feuilleMonCompte() {
+  const c = etat.compte;
+  feuille(teteFeuille('Compte Doxologie', esc(c.prenom), '') + `
+    <div class="rg-g cp-infos">
+      <div class="rg-l"><span class="rg-t">E-mail<small>${esc(c.email || '—')}</small></span></div>
+      <div class="rg-l"><span class="rg-t">Connexion<small>${{ apple: 'Avec Apple', google: 'Avec Google', email: 'E-mail et mot de passe' }[c.via] || 'E-mail'}</small></span></div>
+      <button class="rg-l" data-cpm="patron"><span class="rg-t">Saint patron<small>${esc(c.patron || 'Pas encore choisi')}</small></span><span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span></button>
+      <div class="rg-l"><span class="rg-t">Synchronisation<small>Notes, surlignages et réglages · à jour</small></span><span class="cp-synchro"></span></div>
+    </div>
+    <div class="rg-g rg-g2" style="margin-top:14px"><button class="rg-l" data-cpm="sortir"><span class="rg-t">Se déconnecter</span></button></div>
+    <div class="rg-g rg-g2" style="margin-top:10px"><button class="rg-l rg-rouge" data-act="bientot"><span class="rg-t">Supprimer le compte</span></button></div>`, f => {
+    f.onclick = e => {
+      const b = e.target.closest('[data-cpm]'); if (!b) return;
+      if (b.dataset.cpm === 'sortir') { etat.compte = null; ecrire('compte', null); fermerFeuille(true); if (route.nom === 'parametres') rendre(); return dire('Vous êtes déconnecté'); }
+      if (b.dataset.cpm === 'patron') return feuilleCompte('patron', { ...c });
+    };
+  });
+}
+const teteFeuille = (eb, titre, it) => `<div class="tete"><div><p class="eb gris" style="margin:0;font-size:12px">${eb}</p><h2>${titre} <span class="it">${it || ''}</span></h2></div><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button></div>`;
+
+function retirerBulle(b) { if (!b || b.classList.contains('sort')) return; b.removeAttribute('id'); b.classList.add('sort'); setTimeout(() => b.remove(), 180); }
+/* Petite bulle sous une pastille (ton, jeûne) : discrète, se ferme en touchant ailleurs */
+function bulle(el, html, opt = {}) {
+  const deja = $('#bulle'); if (deja) { const meme = deja.dataset.pour === el.dataset.act; if (meme) { retirerBulle(deja); return; } deja.remove(); }
+  const b = document.createElement('div'); b.className = 'info-bulle'; b.id = 'bulle'; b.dataset.pour = el.dataset.act; b.setAttribute('role', 'dialog');
+  b.innerHTML = html; if (opt.classe) b.classList.add(opt.classe); app.appendChild(b);
+  /* l'écran du prototype peut être réduit (mis à l'échelle) : on ramène les mesures à sa taille réelle */
+  /* bulle haute : si elle ne tient ni dessous ni dessus, on fait glisser la page pour lui faire de la place */
+  { const r0 = el.getBoundingClientRect(), a0 = app.getBoundingClientRect(), k0 = a0.width / app.offsetWidth || 1;
+    const bas0 = (r0.bottom - a0.top) / k0, haut0 = (r0.top - a0.top) / k0, hb = b.offsetHeight;
+    if (bas0 + 10 + hb > app.offsetHeight - 100 && haut0 - 10 - hb < 64) { defile.scrollTop -= 64 - (haut0 - 10 - hb); opt.attente = 400; } }
+  const r = el.getBoundingClientRect(), ra = app.getBoundingClientRect(), k = ra.width / app.offsetWidth || 1;
+  const x = (r.left - ra.left) / k, y = (r.bottom - ra.top) / k, w = r.width / k;
+  const l = Math.max(12, Math.min(x, app.offsetWidth - b.offsetWidth - 12));
+  /* pas la place en dessous (barre d'onglets) : la bulle s'ouvre au-dessus du bouton */
+  const dessus = y + 10 + b.offsetHeight > app.offsetHeight - 100;
+  b.classList.toggle('dessus', dessus);
+  b.style.left = l + 'px'; b.style.top = (dessus ? (r.top - ra.top) / k - 10 - b.offsetHeight : y + 10) + 'px';
+  b.style.setProperty('--fleche', Math.max(18, Math.min(b.offsetWidth - 18, x + w / 2 - l)) + 'px');
+  const fermer = e => { if (!b.contains(e.target) && !e.target.closest(`[data-act="${b.dataset.pour}"]`)) { retirerBulle(b); document.removeEventListener('pointerdown', fermer, true); defile.removeEventListener('scroll', fin); } };
+  const fin = () => { retirerBulle(b); defile.removeEventListener('scroll', fin); };
+  setTimeout(() => { document.addEventListener('pointerdown', fermer, true); if (!opt.garder) defile.addEventListener('scroll', fin, { passive: true }); }, opt.attente || 0); /* après un glissement de la page, on attend qu'il soit fini */
+  if (opt.apres) opt.apres(b);
+}
+/* Signaler un bug : petite bulle au-dessus du bouton (prototype : rien n'est réellement envoyé) */
+/* petit popup centré, fond légèrement flouté ; se ferme en touchant à côté */
+function petitPopup(html, apres) {
+  $('#pp')?.remove();
+  const v = document.createElement('div'); v.className = 'pp-voile'; v.id = 'pp';
+  v.innerHTML = `<div class="pp" role="dialog" aria-modal="true">${html}</div>`;
+  v.addEventListener('click', e => { if (e.target === v || e.target.closest('[data-ferme]')) v.remove(); });
+  app.appendChild(v); if (apres) apres(v.firstElementChild, () => v.remove());
+}
+function bulleSignaler(el) {
+  const types = [['bug', 'Un bug'], ['texte', 'Une erreur'], ['idee', 'Une idée']];
+  petitPopup(`<button class="pp-x" data-ferme aria-label="Fermer">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 15)}</button><p class="b-titre">Signaler <span>· aidez-nous à améliorer l’app</span></p>
+    <div class="b-choix">${types.map(([id, l], i) => `<button class="${i ? '' : 'on'}" data-type="${id}">${l}</button>`).join('')}</div>
+    <textarea class="b-texte" rows="3" placeholder="Que s’est-il passé ?" aria-label="Description"></textarea>
+    <div class="b-bas"><label class="b-photo">${sv('<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8"/>', 16)}<span>Capture</span><input type="file" accept="image/*" hidden></label><button class="b-envoyer" disabled>Envoyer</button></div>`,
+  (b, fermer) => {
+    const choix = $$('.b-choix button', b), t = $('.b-texte', b), ok = $('.b-envoyer', b), ph = $('.b-photo', b);
+    choix.forEach(x => x.onclick = () => choix.forEach(y => y.classList.toggle('on', y === x)));
+    t.oninput = () => { ok.disabled = t.value.trim().length < 3; };
+    $('input', ph).onchange = e => { const n = e.target.files.length; if (n) { ph.classList.add('fait'); $('span', ph).textContent = n > 1 ? n + ' captures' : '1 capture'; } };
+    ok.onclick = () => { b.innerHTML = `<p class="b-merci">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16)}Merci, c’est transmis à l’équipe.</p>`; setTimeout(fermer, 1800); };
+    setTimeout(() => t.focus(), 50);
+  });
+}
+function bulleTon(j, el) {
+  const t = D.TONS[j.ton] || D.TONS[8];
+  bulle(el, `<p class="b-titre">Ton ${j.ton} <span>· cette semaine</span></p>
+    <div class="b-cycle">${Array.from({ length: 8 }, (_, i) => `<i class="${i + 1 === j.ton ? 'on' : ''}">${i + 1}</i>`).join('')}</div>
+    <figure class="cit-ton"><blockquote>${t.vers.map(v => `<span>${v}</span>`).join('')}</blockquote><figcaption>${t.source}, <i>${t.oeuvre}</i></figcaption></figure>
+    <p class="cit-ton-txt">${t.texte}</p>`);
+}
+function bulleJeune(j, el) {
+  const r = D.JEUNE;
+  const strict = j.jeuneNiveau === 'strict';
+  bulle(el, `<p class="b-titre"><span class="point ${strict ? 'jeune-strict' : 'jeune-permis'}" style="display:inline-block;margin-right:7px;vertical-align:2px"></span>${esc(j.jeune || 'Jeûne')} <span>· ${strict ? 'jeûne strict' : 'vin et huile permis'}</span></p>
+    ${strict ? `<p class="b-ligne non">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 13)}<b>Jeûne strict :</b> ni vin ni huile</p>` : `<p class="b-ligne oui">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 14)}<b>Permis :</b> vin et huile</p>`}
+    <p class="b-ligne non">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 13)}<b>Abstinence :</b> viande, laitages, œufs, poisson</p>
+    <p class="b-note">${r.avert}</p>`);
+}
+/* Ton de la semaine (feuille du bas) */
+function feuilleTon(j) {
+  const t = D.TONS[j.ton] || D.TONS[8];
+  feuille(teteFeuille('Le ton de la semaine', 'Ton', String(j.ton)) + `
+    <div class="ton-cycle" aria-label="Cycle des huit tons">${Array.from({ length: 8 }, (_, i) => `<span class="${i + 1 === j.ton ? 'on' : ''}">${i + 1}</span>`).join('')}</div>
+    <p class="ton-lib">Le chant de l’Église suit un cycle de huit tons, un par semaine.</p>
+    <figure class="cit-ton"><blockquote>${t.vers.map(v => `<span>${v}</span>`).join('')}</blockquote><figcaption>${t.source}, <i>${t.oeuvre}</i></figcaption></figure>
+    <p class="cit-ton-txt">${t.texte}</p>
+    <button class="sig-envoyer" data-ferme>Fermer</button>`);
+}
+/* Règles du jeûne du jour (feuille du bas) */
+function feuilleJeune(j) {
+  const r = D.JEUNE;
+  const ok = sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16), non = sv('<path d="M7 7l10 10M17 7L7 17"/>', 15);
+  const aliments = [['Vin', 1], ['Huile', 1], ['Poisson', 0], ['Laitages', 0], ['Œufs', 0], ['Viande', 0]];
+  feuille(teteFeuille(esc(j.jeune || 'Jeûne'), 'Règles', 'du jeûne') + `
+    <span class="jeune-pastille"><span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeuneNiveau === 'strict' ? 'Jeûne strict' : r.pastille}</span>
+    <div class="jeune-grille">${aliments.map(([n, p]) => `<div class="${p ? 'oui' : 'non'}"><span class="rond">${p ? ok : non}</span><b>${n}</b><em>${p ? 'Permis' : 'Abstinence'}</em></div>`).join('')}</div>
+    <p class="feuille-txt">${r.texte}</p>
+    <p class="jeune-note">${r.note}</p>
+    <p class="jeune-avert">${r.avert}</p>
+    <button class="sig-envoyer" data-ferme>Fermer</button>`);
+}
+function feuilleSauvegardes() {
+  const perso = Object.entries(etat.surl).map(([ref, c]) => ({ ref, couleur: c, texte: D.JEAN1.fr[+ref.split(', ')[1] - 1] }));
+  const notes = Object.entries(etat.notes).map(([ref, n]) => ({ ref, couleur: 'note', texte: n }));
+  const tous = D.SAUVEGARDES.concat(perso, notes);
+  const f = etat.filtreSauv;
+  const vis = tous.filter(x => f === 'toutes' || x.couleur === f || (f === 'notes' && x.couleur === 'note'));
+  const C = { jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0', note: 'var(--pale)' };
+  feuille(teteFeuille('Surlignages, notes et favoris', 'Versets', 'sauvegardés') +
+    `<div class="carrousel" style="padding:0 0 16px;gap:8px"><button class="puce-filtre" data-act="sauv-toutes" aria-pressed="${f === 'toutes'}">Toutes</button>${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" style="width:40px;height:40px;background:${C[c]}" data-act="sauv-${c}" aria-pressed="${f === c}" aria-label="${c}"></button>`).join('')}<button class="puce-filtre" data-act="sauv-notes" aria-pressed="${f === 'notes'}">${I.bulle}Notes</button><button class="puce-filtre" data-act="sauv-favoris">${sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 16)}Favoris</button></div>` +
+    (vis.length ? vis.map(x => `<div class="bib-carte bib-sauv" style="--c:${C[x.couleur] || C.jaune}"><b>${esc(x.ref)}</b><p>${esc(x.texte)}</p></div>`).join('') : `<p style="color:var(--doux)">Rien ici pour l’instant.</p>`));
+}
+function feuilleRechercheBible() {
+  const corpus = D.JEAN1.fr.map((t, i) => ['Jean 1, ' + (i + 1), t]).concat(...Object.values(D.LECTURES).map(L => { let n = L.debut; return L.v.map(t => { const m = t.match(/^(\d+)\|(.*)$/); if (m) { n = +m[1]; t = m[2]; } return [L.ref.replace(/\.[\d\-, ;.]+$/, '') + ', ' + (n++), t]; }); }));
+  let portee = 'Toute la Bible';
+  feuille(teteFeuille('Un mot, une expression', 'Rechercher', 'dans la Bible') +
+    `<div class="champ" style="background:var(--gris)">${I.loupe}<input id="q-bible" type="search" placeholder="Miséricorde, lumière…" aria-label="Rechercher dans la Bible"><button class="btn-gris bib-go" id="go-bible">Chercher</button></div>
+    <div class="carrousel" style="padding:14px 0;gap:8px">${['Toute la Bible', 'Ancien Testament', 'Nouveau Testament'].map((p, i) => `<button class="puce-filtre" data-portee="${p}" aria-pressed="${i === 0}">${p}</button>`).join('')}</div><div id="res-bible"></div>`,
+    f => {
+      const q = $('#q-bible', f), res = $('#res-bible', f);
+      const chercher = () => { const v = q.value.trim().toLowerCase(); if (!v) { res.innerHTML = ''; return; }
+        const r = portee === 'Ancien Testament' ? [] : corpus.filter(([, t]) => t.toLowerCase().includes(v));
+        res.innerHTML = r.length ? `<p class="rch-h" style="margin:8px 4px 8px">Versets <span>${r.length}</span></p><div class="rch-g" style="margin:0">` + r.map(([ref, t]) => `<div class="bib-res"><b>${ref}</b><p>${esc(t).replace(new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark>${m}</mark>`)}</p></div>`).join('') + '</div>' : `<div class="rch-vide" style="margin-top:30px"><span>${I.loupe}</span><b>Aucun verset trouvé</b><p>Seuls quelques textes sont chargés dans cette démo.</p></div>`; };
+      q.addEventListener('input', chercher); $('#go-bible', f).onclick = chercher;
+      $$('[data-portee]', f).forEach(b => b.onclick = () => { portee = b.dataset.portee; $$('[data-portee]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); chercher(); });
+      setTimeout(() => q.focus(), 300);
+    });
+}
+function feuilleAffichage() {
+  const ligne = (k, t, s) => `<div class="param-ligne" style="padding:14px 18px"><span><b>${t}</b><span class="s" style="font-size:14px">${s}</span></span><button class="inter" role="switch" aria-checked="${etat[k]}" data-bascule="${k}" aria-label="${t}"></button></div>`;
+  feuille(`${teteFeuille('Bible', 'Affichage', 'du texte')}
+    <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
+    <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
+    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">Au commencement était la Parole, et la Parole était avec Dieu.</p>
+    <p class="eb gris" style="margin:26px 4px 12px">Langue du texte</p>
+    <div style="border-radius:20px;background:var(--gris);padding:14px;display:flex;align-items:center;gap:14px"><span style="width:50px;height:50px;border-radius:14px;background:var(--carte);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;color:var(--titre)">Fr</span><span><b style="color:var(--titre);font-size:18px">Français</b><span style="display:block;color:var(--doux);font-size:14px">Seule traduction disponible pour l’instant</span></span></div>
+    <p class="eb gris" style="margin:26px 4px 12px">Affichage</p>
+    <div class="seg" style="margin:0;border:0"><button data-bil="0" aria-pressed="${!etat.bilingue}" style="color:var(--doux)">Une langue</button><button data-bil="1" aria-pressed="${etat.bilingue}" style="color:var(--doux)">Bilingue</button></div>
+    <p class="eb gris" style="margin:26px 4px 12px">Lecture</p>
+    <div class="param-carte" style="margin:0;background:var(--gris);border:0">${ligne('continue', 'Lecture continue', 'Enchaîner tout le livre sans s’arrêter')}${ligne('latinSeul', 'Langue secondaire uniquement', 'Lire le latin seul ; le français au toucher d’un verset')}</div>`,
+    f => {
+      const r = $('#taille', f), ap = $('#apercu', f);
+      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte').forEach(v => v.style.fontSize = r.value + 'px'); $$('.lc-texte').forEach(v => v.style.fontSize = (+r.value + 2) + 'px'); };
+      $$('[data-bil]', f).forEach(b => b.onclick = () => { etat.bilingue = b.dataset.bil === '1'; ecrire('bilingue', etat.bilingue); $$('[data-bil]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); });
+      $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
+    });
+}
+function feuilleCommentaires() {
+  const v = etat.verset ?? 0;
+  feuille(teteFeuille(`Jean 1, ${v + 1} · ${v === 0 ? 18 : 3 + (v % 5)} commentaires`, 'Commentaires', 'des Pères') +
+    `<p class="bib-cite">${esc(D.JEAN1.fr[v])}</p>` +
+    D.COMMENTAIRES.map(c => `<div class="bib-carte"><div style="display:flex;gap:14px;align-items:center"><img src="${c.image}" alt="" style="width:56px;height:56px;border-radius:50%;border:2px solid var(--or-vif);flex:none"><span><b style="display:block;color:var(--titre);font-size:17px;line-height:1.25">${esc(c.auteur)}</b><span style="color:var(--doux);font-size:14px">${esc(c.oeuvre)}</span></span></div>${c.texte ? `<p class="bib-com">${esc(c.texte)}</p>` : ''}<button style="margin-top:12px;font-weight:700;color:var(--titre);display:inline-flex;gap:8px;align-items:center" data-act="bientot">Lire le commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</button></div>`).join(''));
+}
+/* Signaler un bug ou une erreur (prototype : rien n'est réellement envoyé) */
+function feuilleSignaler() {
+  const types = [['bug', 'Un bug'], ['texte', 'Une erreur dans un texte'], ['idee', 'Une suggestion']];
+  const ecrans = ['Accueil', 'Vie d’un saint', 'Lectures du jour', 'Hymnographie', 'Bible', 'Calendrier', 'Prières', 'Vidéos', 'Carte et paroisses', 'Paramètres', 'Autre'];
+  const ici = { aujourdhui: 'Accueil', saint: 'Vie d’un saint', lecture: 'Lectures du jour', hymnographie: 'Hymnographie', bible: 'Bible', calendrier: 'Calendrier', prieres: 'Prières', priere: 'Prières', videos: 'Vidéos', carte: 'Carte et paroisses', liste: 'Carte et paroisses', parametres: 'Paramètres' }[route.nom] || 'Accueil';
+  feuille(teteFeuille('Aidez-nous à améliorer l’app', 'Signaler', 'un problème') + `
+    <p class="sig-lib">De quoi s’agit-il ?</p>
+    <div class="sig-choix" role="radiogroup">${types.map(([id, l], i) => `<button role="radio" aria-checked="${!i}" class="${i ? '' : 'on'}" data-type="${id}">${l}</button>`).join('')}</div>
+    <p class="sig-lib">Où ?</p>
+    <label class="sig-champ"><select id="sig-ecran" aria-label="Écran concerné">${ecrans.map(e => `<option${e === ici ? ' selected' : ''}>${e}</option>`).join('')}</select>${sv('<path d="M6 9l6 6 6-6"/>', 18)}</label>
+    <p class="sig-lib">Décrivez le problème</p>
+    <textarea id="sig-txt" rows="5" class="sig-texte" placeholder="Ce qui s’est passé, ce que vous attendiez…" aria-label="Description du problème"></textarea>
+    <p class="sig-lib">Captures d’écran <span>(facultatif, 3 au maximum)</span></p>
+    <div class="sig-photos" id="sig-photos"><label class="sig-ajout" aria-label="Ajouter une capture d’écran"><input type="file" id="sig-fichier" accept="image/*" multiple hidden>${sv('<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8"/>', 22)}<span>Ajouter</span></label></div>
+    <p class="sig-lib">Votre e-mail <span>(facultatif, pour vous répondre)</span></p>
+    <label class="sig-champ"><input id="sig-mail" type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr" aria-label="Votre e-mail"></label>
+    <label class="sig-case"><input type="checkbox" id="sig-infos" checked><span>Joindre les infos de l’appareil <em>(modèle, version de l’app)</em></span></label>
+    <button class="sig-envoyer" id="sig-ok" disabled>Envoyer</button>`, f => {
+    const choix = $$('.sig-choix button', f);
+    choix.forEach(b => b.onclick = () => choix.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }));
+    const photos = [], zone = $('#sig-photos', f), ajout = $('.sig-ajout', f);
+    const dessiner = () => {
+      $$('.sig-vignette', zone).forEach(x => x.remove());
+      photos.forEach((p, i) => { const d = document.createElement('div'); d.className = 'sig-vignette'; d.innerHTML = `<img src="${p}" alt="Capture ${i + 1}"><button aria-label="Retirer la capture ${i + 1}">${I.croix}</button>`; d.querySelector('button').onclick = () => { URL.revokeObjectURL(p); photos.splice(i, 1); dessiner(); }; zone.insertBefore(d, ajout); });
+      ajout.hidden = photos.length >= 3;
+    };
+    $('#sig-fichier', f).onchange = e => { [...e.target.files].filter(x => x.type.startsWith('image/')).slice(0, 3 - photos.length).forEach(x => photos.push(URL.createObjectURL(x))); e.target.value = ''; dessiner(); };
+    const t = $('#sig-txt', f), ok = $('#sig-ok', f);
+    t.oninput = () => { ok.disabled = t.value.trim().length < 3; };
+    ok.onclick = () => {
+      f.innerHTML = `<div class="poignee"></div><div class="sig-merci"><span class="rond">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 30)}</span><h2>Merci !</h2><p>Votre signalement a bien été transmis à l’équipe Doxologie. Nous le regardons au plus vite.</p><button class="sig-envoyer" data-ferme>Fermer</button></div>`;
+    };
+  });
+}
+function feuilleNote() {
+  const cle = 'Jean 1, ' + (etat.verset + 1);
+  feuille(teteFeuille(cle, 'Ma', 'note') + `<textarea id="txt-note" rows="5" style="width:100%;border:0;border-radius:18px;background:var(--gris);padding:14px;font:inherit;font-size:17px;color:var(--titre)" aria-label="Note" placeholder="Écrire une note sur ce verset…">${esc(etat.notes[cle] || '')}</textarea><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn-or" id="ok-note">Enregistrer</button></div>`, f => {
+    $('#ok-note', f).onclick = () => { const t = $('#txt-note', f).value.trim(); if (t) etat.notes[cle] = t; else delete etat.notes[cle]; ecrire('notes', etat.notes); fermerFeuille(); dire(t ? 'Note enregistrée' : 'Note supprimée'); rendre(); };
+    setTimeout(() => $('#txt-note', f).focus(), 300);
+  });
+}
+function feuilleRecherche() {
+  /* index : [titre, sous-titre, destination, catégorie, vignette] */
+  const index = [];
+  Object.entries(D.SAINTS).forEach(([k, s]) => index.push([s.nom, s.type ? `${s.type} · ${s.fete}` : s.fete, 'saint-' + k, 'saints', medaillon(s)]));
+  D.SAINTS_GAULOIS.forEach(s => index.push([s.nom, `Saint des Gaules · ${s.lieu}`, 'liste-saints', 'saints', s.image ? `<span class="medaillon"><img src="${s.image}" alt=""></span>` : medaillon(null)]));
+  Object.entries(D.PRIERES).forEach(([k, p]) => index.push([p.titre, p.sous || 'Prière', 'priere-' + k, 'prieres', p.image ? `<span class="rch-vig"><img src="${p.image}" alt=""></span>` : `<span class="rch-vig rch-ico">${I.coeur}</span>`]));
+  Object.entries(D.LECTURES).forEach(([k, L]) => index.push([L.ref, L.titre, 'bible', 'ecritures', `<span class="rch-vig rch-ico"><span class="lc-ico" style="--ico:url(${icoMenu('bible', false)})"></span></span>`]));
+  D.PAROISSES.forEach(p => index.push([p.nom, p.adresse, 'liste-paroisses', 'lieux', `<span class="rch-vig rch-ico"><span class="ico-paroisse"></span></span>`]));
+  D.RELIQUES.forEach(r => index.push([r.objet, `${r.nom} · ${r.lieu}`, 'liste-reliques', 'lieux', r.image ? `<span class="rch-vig"><img src="${r.image}" alt=""></span>` : `<span class="rch-vig rch-ico">✣</span>`]));
+  [['Calendrier', 'Jeûnes et fêtes', 'calendrier', I.cal], ['Nos vidéos', 'Conférences, entrevues, catéchèses', 'videos', I.yt], ['Hymnographie du jour', 'Tropaires et kondakia', 'hymnographie', I.coeur], ['Réglages', 'Calendrier, usage, apparence', 'parametres', I.globe]].forEach(([t, s, g, ic]) => index.push([t, s, g, 'pages', `<span class="rch-vig rch-ico">${ic}</span>`]));
+  const CATS = [['tout', 'Tout'], ['saints', 'Saints'], ['prieres', 'Prières'], ['ecritures', 'Écritures'], ['lieux', 'Paroisses et reliques'], ['pages', 'Pages']];
+  const titreCat = Object.fromEntries(CATS);
+  const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  /* surligne le mot cherché, sans tenir compte des accents ni des majuscules */
+  const surligne = (t, v) => { if (!v) return esc(t); const n = norm(t), at = n.indexOf(v); return at < 0 || n.length !== t.length ? esc(t) : esc(t.slice(0, at)) + '<mark>' + esc(t.slice(at, at + v.length)) + '</mark>' + esc(t.slice(at + v.length)); };
+  const j = jourDonnees();
+  const raccourcis = [['Saint du jour', 'saint-' + j.une], ['Lectures du jour', 'lecture-apotre'], [soir() ? 'Prières du soir' : 'Prières du matin', soir() ? 'priere-soir' : 'priere-matin'], ['Calendrier', 'calendrier'], ['Paroisses', 'liste-paroisses']];
+  let cat = 'tout';
+  feuille(`<div class="rch-haut"><label class="rch-champ">${I.loupe}<input id="q-tout" type="search" placeholder="Saints, prières, Écritures…" aria-label="Rechercher dans Doxologie" autocomplete="off"><button class="rch-eff" type="button" aria-label="Effacer" hidden>${sv('<path d="M8 8l8 8M16 8l-8 8"/>', 14)}</button></label><button class="rch-annuler" data-ferme>Annuler</button></div>
+    <div class="rch-cats">${CATS.map(([c, l]) => `<button data-cat="${c}" aria-pressed="${c === 'tout'}">${l}</button>`).join('')}</div>
+    <div id="res-tout"></div>`, f => {
+    f.classList.add('feuille-rch');
+    const q = $('#q-tout', f), res = $('#res-tout', f), eff = $('.rch-eff', f);
+    const ligne = (x, v) => `<button class="rch-l" data-go="${x[2]}" data-ferme>${x[4]}<span class="rch-t">${surligne(x[0], v)}<small>${surligne(x[1], v)}</small></span><span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`;
+    const maj = () => {
+      const v = norm(q.value.trim()); eff.hidden = !q.value;
+      if (!v) {
+        res.innerHTML = `<p class="rch-h">Raccourcis</p><div class="rch-raccs">${raccourcis.map(([t, g]) => `<button data-go="${g}" data-ferme>${esc(t)}</button>`).join('')}</div>
+          <p class="rch-h">À découvrir</p><div class="rch-g">${index.filter(x => cat === 'tout' || x[3] === cat).slice(0, 6).map(x => ligne(x, '')).join('')}</div>`;
+        return;
+      }
+      const r = index.filter(x => (cat === 'tout' || x[3] === cat) && norm(x[0] + ' ' + x[1]).includes(v));
+      if (!r.length) { res.innerHTML = `<div class="rch-vide"><span>${I.loupe}</span><b>Aucun résultat pour « ${esc(q.value.trim())} »</b><p>Essayez un autre mot, ou vérifiez l’orthographe.</p></div>`; return; }
+      const groupes = {}; r.forEach(x => (groupes[x[3]] = groupes[x[3]] || []).push(x));
+      res.innerHTML = Object.entries(groupes).map(([c, xs]) => `<p class="rch-h">${titreCat[c]} <span>${xs.length}</span></p><div class="rch-g">${xs.slice(0, 20).map(x => ligne(x, v)).join('')}</div>`).join('');
+    };
+    q.addEventListener('input', maj);
+    eff.onclick = () => { q.value = ''; maj(); q.focus(); };
+    $$('[data-cat]', f).forEach(b => b.onclick = () => { cat = b.dataset.cat; $$('[data-cat]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); maj(); });
+    maj(); setTimeout(() => q.focus(), 300);
+  });
+}
+
+/* ---------- actions ---------- */
+function action(a, el) {
+  const j = jourDonnees();
+  if (a === 'retour') return retour();
+  if (a === 'menu') {
+    if (etat.menu && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      haut.classList.add('menu-ferme');
+      return setTimeout(() => { etat.menu = false; barreHaut(PAGES[route.nom]); }, 230);
+    }
+    etat.menu = !etat.menu; return barreHaut(PAGES[route.nom]);
+  }
+  if (a === 'recherche') { etat.menu = false; barreHaut(PAGES[route.nom]); return feuilleRecherche(); }
+  if (a === 'notifs') return aller('parametres');
+  if (a === 'haut') return defile.scrollTo({ top: 0, behavior: 'smooth' });
+  if (a === 'ton') return bulleTon(j, el);
+  if (a === 'jeune') return bulleJeune(j, el);
+  if (a.startsWith('jour')) {
+    if (a === 'jour-auj') etat.jour = AUJ;
+    else { const d = dateDe(etat.jour); d.setDate(d.getDate() + (a === 'jour+1' ? 1 : -1)); const iso = isoDe(d); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; }
+    return changerJourHeros(a === 'jour-1' ? -1 : 1);
+  }
+  if (a.startsWith('jourcal-')) { const iso = a.slice(8); etat.jourChoisi = iso; if (D.JOURS[iso]) { etat.jour = iso; return aller('aujourdhui'); } dire(dateLongue(iso) + (jeune(dateDe(iso)) ? ' · jour de jeûne' : '') + (FETES[iso] ? ' · ' + FETES[iso] : '')); return rendre(); }
+  if (a.startsWith('mois')) { let [y, m] = etat.mois; m += a === 'mois+1' ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; return rendre(); }
+  if (a.startsWith('gmois-')) { etat.moisGaules = +a.slice(6); return rendre(); }
+  if (a.startsWith('ong-')) { etat.ongletSaints = a.slice(4); return rendre(); }
+  if (a.startsWith('fav-')) { const id = a.slice(4), i = etat.favoris.indexOf(id); if (i < 0) etat.favoris.push(id); else etat.favoris.splice(i, 1); ecrire('favoris', etat.favoris); dire(i < 0 ? 'Ajouté à vos favoris' : 'Retiré de vos favoris'); return rendre(); }
+  if (a === 'partager') { if (navigator.share) navigator.share({ title: 'Doxologie', url: 'https://doxologie.fr' }).catch(() => {}); else dire('Lien copié'); return; }
+  if (a === 'signaler') return el && el.closest('.signaler') ? bulleSignaler(el) : feuilleSignaler();
+  if (a === 'bientot' || a === 'filtre-liste' || a === 'livres') return dire('Bientôt dans l’app');
+  if (a === 'radio') return radioBasculer();
+  if (a === 'radio-demande') return feuilleRadio();
+  if (a === 'paroles') return feuilleParoles();
+  if (a === 'chapitres') return feuilleChapitres();
+  if (a === 'filtre-livres') { filtreLivres = el.dataset.f; return rendre(); }
+  if (a === 'ouvrir-chap') return el.dataset.livre === 'jean' && el.dataset.chap === '1' ? aller('bible') : dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`);
+  if (a === 'appeler') return dire('Appel : disponible dans l’app iPhone');
+  if (a === 'ecrire') return dire('E-mail : disponible dans l’app iPhone');
+  if (a === 'choisir-paroisse') { const n = el.dataset.nom; etat.paroisse = etat.paroisse === n ? null : n; ecrire('paroisse', etat.paroisse); dire(etat.paroisse ? 'Paroisse choisie' : 'Paroisse retirée'); return rendre(); }
+  if (a === 'comprendre') return bulle(el, `<p class="b-titre">Les lectures du jour</p>
+    <p class="b-ligne">${sv('<path d="M4 5.5c2.7-1.2 5.3-1.2 8 .6v12.5c-2.7-1.8-5.3-1.8-8-.6zM20 5.5c-2.7-1.2-5.3-1.2-8 .6v12.5c2.7-1.8 5.3-1.8 8-.6z"/>', 14)}<b>L’Apôtre :</b> un passage des Épîtres ou des Actes</p>
+    <p class="b-ligne">${sv('<path d="M12 4v16M6 9h12"/>', 14)}<b>L’Évangile :</b> un passage des quatre Évangiles</p>
+    <p class="b-note">Ils suivent le cycle de l’année liturgique, qui commence à Pâques.</p>`);
+  if (a === 'usage') return bulle(el, `<p class="b-titre">Usage des lectures <span>· ${etat.usage === 'slave' ? 'slave' : 'grec'}</span></p>
+    <div class="b-choix">${[['grec', 'Grec'], ['slave', 'Slave']].map(([v, l]) => `<button data-act="usage-${v}" aria-pressed="${etat.usage === v}">${l}</button>`).join('')}</div>
+    <p class="b-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix ; l’usage slave poursuit la lecture.</p>`);
+  if (a === 'copier-hymne') { const t = $$('.lecture').map(x => x.textContent).join('\n\n'); navigator.clipboard?.writeText(t).then(() => dire('Texte copié'), () => dire('Copie impossible ici')); return; }
+  if (a.startsWith('hero-')) { etat.videoHero = +a.slice(5); return rendre(); }
+  if (a.startsWith('filtre-')) { etat.filtreVideos = a.slice(7); const z = $('#vid-rangees'); if (!z) return rendre();
+    /* seules les rangées changent : le héros garde sa diapo et son minuteur */
+    $$('.puce-v').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === a)); z.style.opacity = 0;
+    setTimeout(() => { z.innerHTML = vidRangees(); z.style.opacity = 1; }, 180); return; }
+  /* Bible */
+  if (a.startsWith('verset-')) { const k = +a.slice(7); etat.verset = etat.verset === k ? null : k; ecrire('lecture', k); return rendre(); }
+  if (a === 'deselect') { etat.verset = null; return rendre(); }
+  if (a === 'sauvegardes') return feuilleSauvegardes();
+  if (a.startsWith('sauv-')) { const f = a.slice(5); if (f === 'favoris') return dire('Favoris : bientôt'); etat.filtreSauv = f; return feuilleSauvegardes(); }
+  if (a === 'cherche-bible') return feuilleRechercheBible();
+  if (a === 'affichage') return feuilleAffichage();
+  if (a === 'commentaires') return feuilleCommentaires();
+  if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');
+  if (a.startsWith('surl-')) { const cle = 'Jean 1, ' + (etat.verset + 1), c = a.slice(5); if (etat.surl[cle] === c) delete etat.surl[cle]; else etat.surl[cle] = c; ecrire('surl', etat.surl); dire(etat.surl[cle] ? 'Verset surligné' : 'Surlignage retiré'); return rendre(); }
+  if (a === 'signet') return dire('Signet ajouté à ' + 'Jean 1, ' + (etat.verset + 1));
+  if (a === 'note') return feuilleNote();
+  if (a === 'copier-verset') { const k = etat.verset; const t = `« ${D.JEAN1.fr[k]} » (Jean 1, ${k + 1})`; navigator.clipboard?.writeText(t).then(() => dire('Verset copié'), () => dire('Copie impossible ici')); return; }
+  /* Paramètres */
+  if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); return; }
+  if (a.startsWith('usage-')) { etat.usage = a.slice(6); ecrire('usage', etat.usage); $('#bulle')?.remove(); return rendre(); }
+  if (a.startsWith('cal-')) { etat.calendrier = a.slice(4); ecrire('calendrier', etat.calendrier); return rendre(); }
+  if (a.startsWith('theme-')) { window.dxTheme(a.slice(6)); return rendre(); }
+  if (a.startsWith('langue-')) { etat.langue = a.slice(7); ecrire('langue', etat.langue); appliquerLangue(); return rendre(); }
+  if (a === 'compte') return etat.compte ? feuilleMonCompte() : feuilleCompte();
+  if (a === 'tuto') return lancerTuto();
+  if (a === 'raz') { etat.surl = {}; etat.notes = {}; ecrire('surl', {}); ecrire('notes', {}); return dire('Progression remise à zéro'); }
+  if (a === 'merci') return modal(`<div class="tete"><h2>Remerciements</h2><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button></div><p style="line-height:1.6;font-size:17px;margin:0">Merci aux traducteurs, aux paroisses et à tous ceux qui font vivre Doxologie par leurs prières et leurs dons.</p>`);
+  /* Carte */
+  if (a === 'carte-cherche') return carteChercheOuvrir();
+  if (a === 'carte-cherche-fermer') return carteChercheFermer();
+  if (a.startsWith('cc-aller-')) { const [, , t, i] = a.split('-'); return carteChercheAller(t, +i); }
+  if (a.startsWith('mode-')) { const m = a.slice(5); etat.sansFondu = true; return aller((route.nom === 'carte' ? 'carte-' : 'liste-') + m); }
+  if (a === 'ma-position') { window.dxZoomParis && window.dxZoomParis(); dessinerCarte(route.p || 'paroisses'); return dire('Vous êtes ici (position de démonstration)'); }
+  if (a === 'calques') return feuilleCarteInfo();
+  if (a.startsWith('fond-')) { etat.fondCarte = a.slice(5); ecrire('fondCarte', etat.fondCarte); $$('[data-act^="fond-"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === a)); return dessinerCarte(MODES[route.p] ? route.p : 'paroisses'); }
+  if (a === 'autour') { aller('carte-paroisses'); setTimeout(() => { window.dxZoomParis && window.dxZoomParis(); dessinerCarte('paroisses'); }, 60); return; }
+  if (a === 'juridiction') return feuille(teteFeuille('Filtrer les paroisses', 'Juridiction', '') + `<button class="param-ligne" data-jur="" style="border-radius:16px"><b>Toutes les juridictions</b>${!etat.filtreJur ? '✓' : ''}</button>` + D.JURIDICTIONS.map(([n, c]) => `<button class="param-ligne" data-jur="${esc(n)}"><span style="display:flex;align-items:center;gap:12px"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i><b>${esc(n)}</b></span>${etat.filtreJur === n ? '✓' : ''}</button>`).join(''), f => $$('[data-jur]', f).forEach(b => b.onclick = () => { etat.filtreJur = b.dataset.jur || null; fermerFeuille(); rendre(); }));
+  if (a === 'fiche-fermer') { epingleRelacher(); return ficheEpingle(''); }
+  if (a.startsWith('epingle-par-')) { const p = D.PAROISSES[+a.slice(12)]; return ficheEpingle(`<img src="${p.image}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><span style="flex:1;min-width:0"><b style="display:block;color:var(--titre);line-height:1.25">${esc(p.nom)}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(p.juridiction)}</span></span>`); }
+  if (a.startsWith('epingle-anon-')) return ficheEpingle(`<span style="flex:1"><b style="display:block;color:var(--titre)">Paroisse orthodoxe</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(decodeURIComponent(a.slice(13)))} · position illustrative</span></span>`);
+  if (a.startsWith('epingle-saint-')) { const s = POS_SAINTS[+a.slice(14)]; return ficheEpingle(`<span style="flex:1"><b style="display:block;color:var(--titre)">${esc(s[2])}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">Lieu lié à la vie du saint</span></span>`); }
+  if (a.startsWith('epingle-rel-')) { const r = D.RELIQUES[+a.slice(12)]; return ficheEpingle(r ? `<img src="${r.image}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><span style="flex:1;min-width:0"><b style="display:block;color:var(--titre)">${esc(r.objet)}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(r.lieu)}</span></span>` : `<span style="flex:1"><b style="color:var(--titre)">Reliques</b><span style="display:block;color:var(--doux);font-size:13.5px">Lieu de vénération</span></span>`); }
+  dire('Bientôt dans l’app');
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-act]');
+  if (!t) return;
+  e.preventDefault();
+  if (t.dataset.go) { if (t.hasAttribute('data-ferme')) fermerFeuille(); return aller(t.dataset.go); }
+  action(t.dataset.act, t);
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'cherche-liste') return;
+  const v = e.target.value.trim().toLowerCase(); let n = 0;
+  $$('#cartes-liste [data-cherche]').forEach(c => { const ok = !v || c.dataset.cherche.toLowerCase().includes(v); c.style.display = ok ? '' : 'none'; if (ok) n++; });
+  const cpt = $('#compte-liste'); if (cpt && v) cpt.textContent = n + ' résultat' + (n > 1 ? 's' : '') + ' dans la démo';
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') { fermerFeuille(); $$('.voile-modal').forEach(m => m.remove()); } });
+
+/* glisser le héros des vidéos */
+let gx = null;
+defile.addEventListener('touchstart', e => { if (e.target.closest('[data-glisse]')) gx = e.touches[0].clientX; }, { passive: true });
+defile.addEventListener('touchend', e => { if (gx == null) return; const dx = e.changedTouches[0].clientX - gx; gx = null; if (Math.abs(dx) > 50) { const n = Math.min(4, V.hero.length), h = $('.vh'); const k = ((etat.videoHero || 0) + (dx < 0 ? 1 : -1) + n) % n; if (h) vhMontrer(h, k); else { etat.videoHero = k; rendre(); } } });
+
+/* ---------- rendu ---------- */
+/* Chargement (comme sur le site) : le logo de l'écran d'ouverture, en filigrane, traversé par un reflet doré.
+   Il s'affiche derrière chaque grande image tant qu'elle n'est pas arrivée, puis disparaît en fondu. */
+const logoCharge = (t = 46) => `<span class="dx-charge" aria-hidden="true"><span class="dx-charge-logo" style="--t:${t}px"></span></span>`;
+function chargementImages(racine) {
+  /* on attend un peu : si l'image arrive vite (déjà en mémoire), aucun logo n'est montré */
+  setTimeout(() => chargementTardif(racine), 350);
+}
+function chargementTardif(racine) {
+  $$('img', racine).forEach(img => {
+    if (!img.isConnected || img.complete) return;
+    const p = img.parentElement; if (!p || p.querySelector(':scope > .dx-charge')) return;
+    /* pas dans le héros de l'accueil : il a son propre fondu, un cadre gris s'y verrait comme une bande */
+    if (p.closest('.heros2')) return;
+    /* seulement les images qui remplissent leur cadre (photos, couvertures, héros), pas les petites vignettes */
+    if (p.offsetWidth < 70 || img.offsetWidth < p.offsetWidth * .85) return;
+    if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
+    p.insertAdjacentHTML('afterbegin', logoCharge(p.offsetWidth > 250 ? 54 : 34));
+    const fin = () => { const imgs = $$(':scope > img', p); if (imgs.every(i => i.complete)) { const c = p.querySelector(':scope > .dx-charge'); if (c) { c.classList.add('fini'); setTimeout(() => c.remove(), 400); } } };
+    img.addEventListener('load', fin); img.addEventListener('error', fin);
+  });
+}
+function rendre(nouvellePage) {
+  const P = PAGES[route.nom];
+  const y = defile.scrollTop;
+  if (nouvellePage) { fermerFeuille(); $$('.voile-modal').forEach(m => m.remove()); }
+  app.classList.toggle('sombre-force', !!P.sombre);
+  barreHaut(P); barreOnglets(P.onglet); $('#haut').dataset.page = route.nom;
+  defile.style.overflowY = P.plein ? 'hidden' : '';
+  defile.style.paddingBottom = P.plein ? '0' : '';
+  /* changement d'onglet sur la carte : pas de fondu de page, seule la pastille glisse */
+  const fondu = nouvellePage && !etat.sansFondu; etat.sansFondu = false;
+  if (fondu && defile.firstElementChild && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    /* l'ancienne page s'efface en fondu pendant que la nouvelle arrive */
+    const ancienne = defile.firstElementChild, s = document.createElement('div');
+    s.className = 'page-sortie'; ancienne.style.animation = 'none'; ancienne.style.transform = `translateY(${-y}px)`;
+    s.appendChild(ancienne); defile.after(s);
+    s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
+  }
+  defile.innerHTML = `<div class="page${fondu ? ' entre' : ''}${P.sombre ? ' page-videos' : ''}"${P.plein ? ' style="height:100%"' : ''}>${P.rendre(route.p)}</div>`;
+  const sc = $('#surcouche'); sc.innerHTML = '';
+  $$('[data-fixe]', defile).forEach(x => sc.appendChild(x));
+  if (P.apres) P.apres(route.p);
+  radioMaj(); chargementImages(defile);
+  defile.scrollTop = nouvellePage ? 0 : y;
+  majVoile();
+  if (window.dxEcran) window.dxEcran(route.nom, route.p);
+  glisserSegCarte();
+}
+/* Carte : la pastille grise de l'onglet choisi glisse de l'ancien onglet vers le nouveau */
+let segCarteAvant = null;
+function glisserSegCarte() {
+  const s = document.querySelector('#surcouche .seg-carte, #defile .seg-carte') || document.querySelector('.seg-carte'); if (!s) return;
+  const b = s.querySelector('button[aria-pressed="true"]'); if (!b) return;
+  let p = s.querySelector('.seg-ind'); if (!p) { p = document.createElement('i'); p.className = 'seg-ind'; s.prepend(p); }
+  const fin = { x: b.offsetLeft, w: b.offsetWidth };
+  const poser = (q, anim) => { p.style.transition = anim ? 'transform .42s cubic-bezier(.3,1.25,.4,1), width .42s cubic-bezier(.3,1.25,.4,1)' : 'none'; p.style.transform = `translateX(${q.x}px)`; p.style.width = q.w + 'px'; };
+  if (segCarteAvant && (segCarteAvant.x !== fin.x || segCarteAvant.w !== fin.w) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    poser(segCarteAvant, false); void p.offsetWidth; requestAnimationFrame(() => poser(fin, true));
+  } else poser(fin, false);
+  segCarteAvant = fin;
+}
+appliquerTheme(); appliquerLangue();
+route = lireHash();
+rendre(true);
+/* ---------- visite guidée : un projecteur sur chaque fonction de l'accueil, une bulle qui l'explique ---------- */
+const TUTO = [
+  { c: true, t: 'Bienvenue dans', it: 'Doxologie', p: 'Une courte visite des principales fonctions de l’app. Une minute à peine.' },
+  { s: '.heros2 .cta', t: 'Le saint du jour', p: 'Lisez sa vie en un toucher. Glissez l’image pour découvrir les autres saints fêtés.' },
+  { s: '.date-fixe', t: 'Changer de jour', p: 'Les flèches parcourent le calendrier liturgique : saints, lectures et jeûnes de chaque jour.' },
+  { s: ['[data-act="ton"]', '[data-act="jeune"]'], t: 'Ton et jeûne', p: 'Le ton de la semaine et le jeûne en cours. Touchez-les pour en savoir plus.' },
+  { s: '.sec-radio', t: 'La radio', p: 'Chants liturgiques en direct ou à la demande, avec les paroles et leur traduction.' },
+  { s: '.sec-priere', t: 'À cette heure', p: 'La prière qui convient au moment : le matin, le soir, avant et après le repas.' },
+  { page: 'carte', s: '#onglets [data-go="carte"]', t: 'La carte', p: 'Paroisses, lieux de la vie des saints et reliques à vénérer. Changez de catégorie en haut de la carte.' },
+  { page: 'bible', s: '#onglets [data-go="bible"]', t: 'La Bible', p: 'Touchez un verset pour le surligner, l’annoter ou lire les commentaires des Pères.' },
+  { page: 'calendrier', s: '#onglets [data-go="calendrier"]', t: 'Le calendrier', p: 'Fêtes, jeûnes et lectures de toute l’année. Touchez un jour pour l’ouvrir.' },
+  { page: 'prieres', s: '#onglets [data-go="prieres"]', t: 'Les prières', p: 'Prières du matin et du soir, et pour chaque circonstance de la vie.' },
+  { s: '#haut [data-act="recherche"]', t: 'Rechercher', p: 'Un saint, une prière, un verset, une paroisse : tout se trouve ici.' },
+  { s: '#haut [data-act="menu"]', t: 'Menu et réglages', p: 'Votre compte, votre saint patron, les rappels et le thème de l’app.' },
+  { c: true, fin: true, t: 'À vous de', it: 'jouer', p: 'Vous pourrez revoir cette visite à tout moment dans les réglages.' }
+];
+let tutoI = 0, tutoTrou = null, tutoAnim = 0;
+/* voile sombre percé d'un trou arrondi (le trou glisse d'une zone à l'autre) */
+function voileTuto(cible) {
+  const t = $('#tuto'); if (!t) return;
+  const p = $('.tuto-voile path', t), W = t.offsetWidth, H = t.offsetHeight;
+  const dessin = q => { const [x, y, w, h, r] = q, rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    p.setAttribute('d', `M0 0H${W}V${H}H0Z` + (w > 0 ? `M${x + rr} ${y}H${x + w - rr}A${rr} ${rr} 0 0 1 ${x + w} ${y + rr}V${y + h - rr}A${rr} ${rr} 0 0 1 ${x + w - rr} ${y + h}H${x + rr}A${rr} ${rr} 0 0 1 ${x} ${y + h - rr}V${y + rr}A${rr} ${rr} 0 0 1 ${x + rr} ${y}Z` : '')); };
+  const de = tutoTrou || [cible[0] + cible[2] / 2, cible[1] + cible[3] / 2, 0, 0, 0];
+  cancelAnimationFrame(tutoAnim); tutoTrou = cible;
+  if (reduced) return dessin(cible);
+  const t0 = performance.now(), D = 450, ease = k => 1 - Math.pow(1 - k, 3);
+  const pas = now => { const k = Math.min(1, (now - t0) / D), e = ease(k); dessin(de.map((v, i) => v + (cible[i] - v) * e)); if (k < 1) tutoAnim = requestAnimationFrame(pas); };
+  tutoAnim = requestAnimationFrame(pas);
+}
+function lancerTuto() {
+  fermerFeuille(); $('#tuto')?.remove();
+  const go = () => {
+    defile.scrollTo({ top: 0 });
+    const t = document.createElement('div'); t.id = 'tuto';
+    t.innerHTML = `<svg class="tuto-voile" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="tuto-spot"></div><div class="tuto-carte" role="dialog" aria-live="polite"></div>`; tutoTrou = null;
+    t.classList.add('naissant'); app.appendChild(t); tutoI = 0; etapeTuto();
+    requestAnimationFrame(() => requestAnimationFrame(() => t.classList.remove('naissant')));
+    t.addEventListener('click', e => {
+      const b = e.target.closest('[data-tuto]'); if (!b) return;
+      const a = b.dataset.tuto;
+      if (a === 'fin') return finTuto();
+      tutoI = Math.max(0, tutoI + (a === 'suiv' ? 1 : -1)); etapeTuto();
+    });
+  };
+  if (route.nom !== 'aujourdhui') { aller('aujourdhui'); setTimeout(go, 450); } else go();
+}
+function finTuto() {
+  ecrire('tuto', true);
+  const t = $('#tuto'); if (!t) return;
+  t.classList.add('sort'); setTimeout(() => t.remove(), 320);
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function etapeTuto() {
+  const t = $('#tuto'); if (!t) return;
+  const E = TUTO[tutoI], spot = $('.tuto-spot', t), carte = $('.tuto-carte', t), n = TUTO.length;
+  const A = app.getBoundingClientRect();
+  /* la page suit la visite : carte, Bible, calendrier, prières ; sinon l'accueil */
+  const pg = E.page || 'aujourdhui', surPage = pg === 'carte' ? route.nom === 'carte' || !!MODES[route.nom] : route.nom === pg;
+  if (!surPage) {
+    t.classList.add('bouge'); carte.classList.add('cache');
+    aller(pg); await new Promise(z => setTimeout(z, 650));
+    if (!$('#tuto')) return;
+    if (pg === 'aujourdhui') defile.scrollTo({ top: 0 });
+    t.classList.remove('bouge'); carte.classList.remove('cache');
+  }
+  t.classList.toggle('sur-page', !!E.page);
+  let r = null;
+  if (!E.c) {
+    const els = [].concat(E.s).map(s => $(s)).filter(Boolean);
+    if (els.length) {
+      /* faire venir dans l'écran ce qui est plus bas dans la page */
+      const b0 = els[0].getBoundingClientRect();
+      if (defile.contains(els[0]) && (b0.top < A.top + 90 || b0.bottom > A.bottom - 200)) {
+        defile.scrollTo({ top: defile.scrollTop + b0.top - A.top - 150, behavior: reduced ? 'auto' : 'smooth' });
+        t.classList.add('bouge'); await new Promise(z => setTimeout(z, 420)); t.classList.remove('bouge');
+      }
+      /* barre du haut et onglets : on remonte la page pour les montrer dans leur état habituel */
+      else if (!defile.contains(els[0]) && defile.scrollTop > 10) {
+        defile.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        t.classList.add('bouge'); await new Promise(z => setTimeout(z, 450)); t.classList.remove('bouge');
+      }
+      const R = els.map(e => e.getBoundingClientRect());
+      r = { l: Math.min(...R.map(x => x.left)) - A.left, t: Math.min(...R.map(x => x.top)) - A.top, r: Math.max(...R.map(x => x.right)) - A.left, b: Math.max(...R.map(x => x.bottom)) - A.top };
+    }
+  }
+  const marge = 6;
+  if (r) {
+    const h = r.b - r.t, rayon = Math.min(26, h / 2 + marge);
+    Object.assign(spot.style, { left: r.l - marge + 'px', top: r.t - marge + 'px', width: r.r - r.l + marge * 2 + 'px', height: h + marge * 2 + 'px', borderRadius: rayon + 'px', opacity: 1 });
+    voileTuto([r.l - marge, r.t - marge, r.r - r.l + marge * 2, h + marge * 2, rayon]);
+  } else { spot.style.opacity = 0; voileTuto([A.width / 2, A.height / 2, 0, 0, 0]); }
+  t.classList.toggle('centre', !r);
+  const points = `<div class="tuto-barre"><i style="width:${Math.round(tutoI / (n - 2) * 100)}%"></i></div>`;
+  carte.innerHTML = E.c
+    ? `${E.fin ? `<span class="tuto-ok">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 30)}</span>` : '<img class="tuto-logo" src="v/logo-couleur.svg" alt="">'}
+       <h2 class="titre2"><span class="l1">${E.t}</span><span class="l2">${E.it}</span></h2><p>${E.p}</p>
+       ${E.fin ? `<button class="tuto-btn" data-tuto="fin">Commencer</button>` : `<button class="tuto-btn" data-tuto="suiv">Faire la visite</button><button class="tuto-passer" data-tuto="fin">Plus tard</button>`}`
+    : `<p class="tuto-n">${tutoI} / ${n - 2}</p><h3>${E.t}</h3><p>${E.p}</p>
+       <div class="tuto-bas">${points}<span>${tutoI > 1 ? `<button class="tuto-prec" data-tuto="prec" aria-label="Précédent">${sv('<path d="M15 6l-6 6 6 6"/>', 18)}</button>` : ''}<button class="tuto-btn tuto-suiv" data-tuto="suiv">${tutoI === n - 2 ? 'Terminer' : 'Suivant'}</button></span></div>
+       <button class="tuto-x" data-tuto="fin" aria-label="Passer la visite">Passer</button>`;
+  /* la bulle se place au-dessous de la zone éclairée, ou au-dessus s'il n'y a pas la place */
+  carte.style.top = carte.style.bottom = '';
+  if (r) {
+    const H = A.height, dessous = r.b + marge + 14;
+    if (dessous + 210 < H) carte.style.top = dessous + 'px'; else carte.style.bottom = H - (r.t - marge - 14) + 'px';
+    carte.style.setProperty('--fl', Math.max(28, Math.min(A.width - 28, (r.l + r.r) / 2)) - 16 + 'px');
+    carte.classList.toggle('fl-haut', !!carte.style.top); carte.classList.toggle('fl-bas', !!carte.style.bottom);
+  } else carte.classList.remove('fl-haut', 'fl-bas');
+  carte.classList.remove('entre'); void carte.offsetWidth; carte.classList.add('entre');
+}
+/* première ouverture : la visite commence quand l'animation du logo est terminée */
+if (!lire('tuto', false)) {
+  let essais = 0;
+  const attendre = setInterval(() => {
+    const l = document.getElementById('lancement');
+    if ((!l || getComputedStyle(l).opacity === '0' || l.style.display === 'none') && !$('#fe')) { clearInterval(attendre); if (route.nom === 'aujourdhui' && !$('#tuto')) setTimeout(lancerTuto, 500); }
+    if (++essais > 60) clearInterval(attendre);
+  }, 400);
+}
+
+})();
+
+
