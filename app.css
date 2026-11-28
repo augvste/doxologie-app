@@ -2574,3 +2574,35 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* Personnaliser l'accueil : cadenas pour les blocs qu'on ne peut pas retirer */
 .pa-fixe{background:none;color:var(--doux)}
 .pa-fixe svg{width:20px;height:20px}
+
+/* Page « Saints des Gaules » refaite : codes des pages de livres (texte noir / blanc, cartes, pas de doré) */
+.gl2-tete .ch-couv img{object-position:50% 20%}
+.gl2-tete .ch-info h1{font-size:34px}
+.gl2-jour{width:100%;text-align:left;margin-bottom:12px}
+.gl2-med{flex:none}
+.gl2-med .medaillon{width:58px;height:58px}
+.gl2-jour .lv-rep-t b{font-size:18px;line-height:1.2}
+.gl2-jour .lv-rep-t em{font-style:normal;font-size:13px;color:var(--doux);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gl2-stats{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:8px}
+.gl2-stats>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 6px;border-radius:18px;background:var(--carte);box-shadow:var(--ombre)}
+.gl2-stats b{font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--titre);font-variant-numeric:tabular-nums}
+.gl2-stats span{font-size:12px;color:var(--doux)}
+.gl2-stats button{background:var(--titre);color:var(--fond);box-shadow:none}
+.gl2-stats button span{color:inherit;font-weight:600;font-size:12.5px}
+.gl2-stats button:active,.gl2-cats button:active,.gl2-jour:active{opacity:.75}
+.gl2-h{margin-top:24px}
+.gl2-mois{margin:0 -16px;padding:2px 16px 4px}
+.gl2-mois button[aria-pressed="true"]{background:var(--titre)!important;color:var(--fond)!important;border-color:var(--titre)!important}
+.gl2-l .fl-n em{font-style:normal;font-size:12.5px;font-weight:400;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl2-l .fl-n{font-size:15.5px}
+.fl-carte .gl2-l + .gl2-l{border-top:1px solid var(--trait)}
+.gl2-date{flex:none;width:36px;height:40px;border-radius:11px;background:var(--gris);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:var(--titre)}
+.gl2-date b{font-size:16px;font-weight:700}
+.gl2-date small{font-size:9.5px;font-weight:600;color:var(--doux);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+.gl2-lu{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--gris);color:var(--doux)}
+.gl2-vide p{margin:0;padding:18px 16px;color:var(--doux);text-align:center}
+.gl2-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gl2-cats button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px;border-radius:20px;background:var(--carte);box-shadow:var(--ombre);text-align:left}
+.gl2-cats b{font-size:16px;font-weight:700;color:var(--titre)}
+.gl2-cats span{font-size:12.5px;color:var(--doux)}
+:root[data-dx="sombre"] .gl2-stats>*:not(button),:root[data-dx="sombre"] .gl2-cats button,:root[data-dx="sombre"] .gl2-jour{box-shadow:none}

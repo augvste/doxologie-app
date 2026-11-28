@@ -809,25 +809,34 @@ const GAULES_NOV = [
 const MOIS_C = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 PAGES.gaules = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
-  const m = etat.moisGaules ?? 10, lus = GAULES_NOV.filter(x => x.lu).length;
+  /* Vies des saints des Gaules : mêmes codes que les pages de livres (en-tête flouté, vignette, cartes blanches, listes ; pas de doré) */
+  const m = etat.moisGaules ?? 10, lus = GAULES_NOV.filter(x => x.lu).length, nov = m === 10;
   const mot = MOIS_L[m], de = /^[aeiou]/.test(mot) ? 'd’' : 'de ';
-  const lignes = m === 10 ? GAULES_NOV.map(x => `<button class="gl-ligne" data-act="bientot"><span class="gl-date"><b>${x.j}</b><small>nov.</small></span>${medaillon(x)}<span class="t">${esc(x.nom)}<small>${esc(x.sous)}</small></span>${x.lu ? '<span class="gl-lu">Lu</span>' : ''}<span class="ch">${I.droite}</span></button>`).join('')
-    : `<p class="gl-vide">Dans cette démo, seul le mois de novembre est rempli.</p>`;
-  return `<div class="gl-heros"><img src="v/gaules-heros.jpg" alt="Icône de la synaxe des saints"></div>
-  <div class="gl-tete pad">
-    <p class="gl-sur">Collection</p>
-    <h1 class="titre2 gl-titre"><span class="l1">Vies des saints</span><span class="l2">des Gaules</span></h1>
-    <p class="gl-sous">D’après les Petits Bollandistes</p>
-  </div>
-  <div class="gl-stats pad"><div><b>491</b><span>saints</span></div><div><b>12</b><span>mois</span></div><div><b>${lus}</b><span>lus</span></div></div>
-  <div class="gl-btns pad"><button class="gl-b1" data-act="bientot">${sv('<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>', 18)}Saint du jour</button><button class="gl-b2" data-act="bientot">Aléatoire</button></div>
-  <p class="gl-intro pad">Les vies des saints d’Occident, des premiers siècles jusqu’au schisme : évêques des Gaules, moines, martyrs et vierges que l’Église orthodoxe vénère aussi. Une sélection de 491 vies, à lire jour après jour.</p>
-  <h2 class="h2 pad gl-h">Au fil de l’année</h2>
-  <div class="gl-mois">${MOIS_C.map((t, i) => `<button data-act="gmois-${i}" aria-pressed="${i === m}">${t}</button>`).join('')}</div>
-  <div class="gl-st pad"><div><h2 class="h2">Saints ${de}${mot}</h2><p>${m === 10 ? '35 vies dans cette sélection' : 'Bientôt dans l’app'}</p></div>${m === 10 ? `<button class="lien-souligne" data-act="bientot"><span>Voir tout</span>${I.droite}</button>` : ''}</div>
-  <div class="gl-liste pad">${lignes}</div>
-  <h2 class="h2 pad gl-h">Par catégorie</h2>
-  <div class="gl-cats pad"><button data-act="bientot"><b>Évêques</b><span>217</span></button><button data-act="bientot"><b>Moines</b><span>102</span></button></div>`;
+  const jour = +etat.jour.slice(8), duJour = GAULES_NOV.find(x => x.j === jour) || GAULES_NOV.find(x => !x.lu) || GAULES_NOV[0], estDuJour = duJour.j === jour;
+  const fl = sv('<path d="M9 6l6 6-6 6"/>', 16);
+  const ligne = x => `<button class="fl-nom gl2-l" data-act="bientot"><span class="gl2-date"><b>${x.j}</b><small>nov.</small></span><span class="fl-n">${esc(x.nom)}<em>${esc(x.sous)}</em></span>${x.lu ? '<span class="gl2-lu">Lu</span>' : ''}<span class="lv-ch">${fl}</span></button>`;
+  return `<section class="ch-tete gl2-tete">
+    <img class="ch-fond" src="v/gaules-heros.jpg" alt="">
+    <div class="ch-haut">
+      <span class="ch-couv"><img src="v/gaules-heros.jpg" alt="Icône de la synaxe des saints des Gaules"></span>
+      <div class="ch-info"><p class="ch-eb">Collection</p><h1>Saints des Gaules</h1><p class="ch-meta"><span>491 vies</span><span>·</span><span>Petits Bollandistes</span></p></div>
+    </div>
+  </section>
+  <div class="ch-corps gl2">
+    <button class="lv-rep gl2-jour" data-act="bientot">
+      <span class="gl2-med">${medaillon(duJour)}</span>
+      <span class="lv-rep-t"><small>${estDuJour ? 'Saint du jour' : `À découvrir · ${duJour.j} nov.`}</small><b>${esc(duJour.nom)}</b><em>${esc(duJour.sous)}</em></span>
+      <span class="lv-rep-go">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}</span>
+    </button>
+    <div class="gl2-stats"><div><b>491</b><span>vies</span></div><div><b>12</b><span>mois</span></div><div><b>${lus}</b><span>lues</span></div><button data-act="bientot">${sv('<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l2 3-2 3M18 14l2 3-2 3"/>', 18)}<span>Au hasard</span></button></div>
+    <p class="fl-groupe gl2-h">Au fil de l’année</p>
+    <div class="gl-mois gl2-mois">${MOIS_C.map((t, i) => `<button data-act="gmois-${i}" aria-pressed="${i === m}">${t}</button>`).join('')}</div>
+    <p class="fl-groupe">Saints ${de}${mot}<span>${nov ? GAULES_NOV.length + ' dans cette démo' : ''}</span></p>
+    ${nov ? `<div class="fl-carte">${GAULES_NOV.map(ligne).join('')}</div>` : `<div class="fl-carte gl2-vide"><p>Dans cette démo, seul le mois de novembre est rempli.</p></div>`}
+    <p class="fl-groupe">Par catégorie</p>
+    <div class="gl2-cats">${[['Évêques', 217], ['Moines', 102], ['Martyrs', 96], ['Vierges', 76]].map(([t, n]) => `<button data-act="bientot"><b>${t}</b><span>${n} vies</span></button>`).join('')}</div>
+    <div class="lv-verset gl2-apropos"><small>À propos</small><p>Les vies des saints d’Occident, des premiers siècles jusqu’au schisme : évêques des Gaules, moines, martyrs et vierges que l’Église orthodoxe vénère aussi.</p><span>D’après Mgr Paul Guérin, Les Petits Bollandistes</span></div>
+  </div>`;
 }, apres() { const b = $('.gl-mois [aria-pressed="true"]'); if (b) b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2; } };
 
 /* Lectures du jour */
