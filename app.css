@@ -2447,3 +2447,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 #tuto::before{content:"";position:absolute;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);opacity:0;transition:opacity .35s ease}
 #tuto.centre::before{opacity:1}
 #tuto.sort::before,#tuto.naissant::before{opacity:0}
+
+/* Bible : deux groupes de même taille de chaque côté (retour + signets | recherche + réglages), la capsule « Jean | 1 » est au centre et l'écart est égal des deux côtés */
+.bib-barre:not(.fixe)>.bib-gauche{justify-self:start}
+.bib-barre:not(.fixe)>.bib-droite{justify-self:end}
+.bib-barre:not(.fixe) .bib-outils button{width:38px}

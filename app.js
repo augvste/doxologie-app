@@ -893,12 +893,11 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const anim = etat.selAnim; etat.selAnim = false; /* animation d'ouverture seulement quand on vient de choisir un verset */
   const nc = sel == null ? 0 : nbCom(sel);
   const barre = sel == null
-    ? `<button class="bib-bt bib-retour" data-act="retour" aria-label="Retour">${I.flecheG}</button>
+    ? `<div class="bib-bt bib-outils bib-gauche"><button data-act="retour" aria-label="Retour">${I.flecheG}</button><button data-act="sauvegardes" aria-label="Signets">${sv('<path d="M7 3.8h10a.8.8 0 01.8.8v15.6l-5.8-4-5.8 4V4.6a.8.8 0 01.8-.8z"/>', 19)}</button></div>
        <span style="flex:1"></span>
        <div class="bib-bt bib-ref-btn"><button data-act="choisir-livre" aria-label="Choisir un livre">Jean</button><button data-act="choisir-chap" aria-label="Choisir un chapitre">1${sv('<path d="M8 10l4 4 4-4"/>', 14)}</button></div>
        <span style="flex:1"></span>
-       <div class="bib-bt bib-outils">
-         <button data-act="sauvegardes" aria-label="Signets">${sv('<path d="M7 3.8h10a.8.8 0 01.8.8v15.6l-5.8-4-5.8 4V4.6a.8.8 0 01.8-.8z"/>', 19)}</button>
+       <div class="bib-bt bib-outils bib-droite">
          <button data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4-4"/>', 19)}</button>
          <button data-act="reglages-bible" aria-label="Réglages de la Bible">${I.rouage}</button>
        </div>`
