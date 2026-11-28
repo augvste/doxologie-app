@@ -789,19 +789,10 @@ PAGES.saints = { onglet: 'aujourdhui', haut: 'retour', rendre() {
     <h2 class="titre2 vs-titre"><span class="l1">Vies</span><span class="l2">des saints</span></h2>
     <p class="vs-compte">${nSyn + nGau} saints fêtés ce jour</p>
   </div>
-  <div class="vs-decouvrir">
-  <div class="vs-dc-tete pad"><h2 class="h2">Découvrez nos saints</h2><button class="lien-souligne" data-go="calendrier"><span>Calendrier</span>${I.fleche}</button></div>
-  ${(() => { /* petit calendrier de la semaine : choisir un jour pour voir ses saints */
-    const d0 = dateDe(etat.jour), lun = new Date(d0); lun.setDate(d0.getDate() - (d0.getDay() + 6) % 7);
-    const jrs = etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-    return `<div class="vs-sem">${jrs.map((l, i) => { const x = new Date(lun); x.setDate(lun.getDate() + i); const iso = isoDe(x), plein = !!D.JOURS[iso];
-      return `<button class="vs-jr${plein ? ' plein' : ''}" data-act="vsjour-${iso}" aria-pressed="${iso === etat.jour}"><small>${l}</small><b>${x.getDate()}</b><i></i></button>`; }).join('')}</div>
-    <p class="vs-sem-mois">${MOIS[lun.getMonth()][0].toUpperCase() + MOIS[lun.getMonth()].slice(1)} ${lun.getFullYear()}</p>`; })()}
   <div class="seg vs-seg"><button data-act="ong-synaxaire" aria-pressed="${syn}">Synaxaire <em>(${nSyn})</em></button><button data-act="ong-gaulois" aria-pressed="${!syn}">Saints Gaulois <em>(${nGau})</em></button></div>
   ${syn ? '' : `<button class="gl-carte" data-go="gaules"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Collection</span><span class="t">Vies des saints<br>des Gaules</span></span></button>`}
   <p class="groupe-titre vs-source">${syn ? 'Synaxaire du père Macaire de Simonos-Pétra' : 'Les Petits Bollandistes'}</p>
-  ${syn ? lignesSyn : lignesGau}
-  </div>`;
+  ${syn ? lignesSyn : lignesGau}`;
 } };
 
 /* Vies des saints des Gaules (collection des Petits Bollandistes) */
@@ -836,7 +827,7 @@ PAGES.gaules = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
   </section>
   <div class="ch-corps gl2">
     <div class="gl2-stats"><div><b>491</b><span>vies</span></div><div><b>12</b><span>mois</span></div><div><b>${lus}</b><span>lues</span></div><button data-act="bientot">${sv('<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l2 3-2 3M18 14l2 3-2 3"/>', 18)}<span>Au hasard</span></button></div>
-    <p class="fl-groupe gl2-h">Au fil de l’année</p>
+    <div class="sec-tete gl2-cat"><div><h2 class="h2">Découvrez nos saints</h2><p class="gl2-cat-st">Au fil de l’année</p></div></div>
     <div class="gl-mois gl2-mois">${MOIS_C.map((t, i) => `<button data-act="gmois-${i}" aria-pressed="${i === m}">${t}</button>`).join('')}</div>
     <p class="fl-groupe">Saints ${de}${mot}<span>${nov ? GAULES_NOV.length + ' dans cette démo' : ''}</span></p>
     ${nov ? `<div class="fl-carte">${GAULES_NOV.map(ligne).join('')}</div>` : `<div class="fl-carte gl2-vide"><p>Dans cette démo, seul le mois de novembre est rempli.</p></div>`}
@@ -2271,7 +2262,6 @@ function action(a, el) {
   if (a.startsWith('mois')) { let [y, m] = etat.mois; m += a === 'mois+1' ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; rendre(); return fonduCal(); }
   if (a.startsWith('gmois-')) { etat.moisGaules = +a.slice(6); return rendre(); }
   if (a.startsWith('ong-')) { etat.ongletSaints = a.slice(4); return rendre(); }
-  if (a.startsWith('vsjour-')) { const iso = a.slice(7); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; return rendre(); }
   if (a.startsWith('fav-')) { const id = a.slice(4), i = etat.favoris.indexOf(id); if (i < 0) etat.favoris.push(id); else etat.favoris.splice(i, 1); ecrire('favoris', etat.favoris); dire(i < 0 ? 'Ajouté à vos favoris' : 'Retiré de vos favoris'); return rendre(); }
   if (a === 'partager') { if (navigator.share) navigator.share({ title: 'Doxologie', url: 'https://doxologie.fr' }).catch(() => {}); else dire('Lien copié'); return; }
   if (a === 'signaler') return el && el.closest('.signaler') ? bulleSignaler(el) : feuilleSignaler();

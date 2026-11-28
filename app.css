@@ -2662,21 +2662,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .cal-saints{margin-top:0}
 .cal-saints .grandes-cartes{margin-top:14px}
 
-/* Vies des saints : catégorie « Découvrez nos saints » (petit calendrier de la semaine + saints du jour choisi) */
-.vs-decouvrir{margin-top:30px}
-.vs-dc-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.vs-dc-tete .h2{margin:0}
-.vs-sem{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 16px 0;padding:10px;border-radius:22px;background:var(--carte);box-shadow:var(--ombre)}
-.vs-jr{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:14px;color:var(--pale)}
-.vs-jr small{font-size:11px;font-weight:600;color:var(--doux)}
-.vs-jr b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-.vs-jr i{width:5px;height:5px;border-radius:50%;background:transparent}
-.vs-jr.plein{color:var(--titre)}
-.vs-jr.plein i{background:var(--titre)}
-.vs-jr[aria-pressed="true"]{background:var(--titre);color:var(--fond)}
-.vs-jr[aria-pressed="true"] small{color:var(--fond);opacity:.75}
-.vs-jr[aria-pressed="true"] i{background:var(--fond)}
-.vs-jr:active{transform:scale(.94)}
-.vs-sem-mois{margin:8px 20px 0;font-size:13px;color:var(--doux)}
-.vs-decouvrir .vs-seg{margin-top:18px}
-:root[data-dx="sombre"] .vs-sem{box-shadow:none}
+
+/* Saints des Gaules : catégorie « Découvrez nos saints » (même titre que Radio, Nos vidéos sur l'accueil) */
+.gl2 .gl2-cat{padding:0;margin:30px 0 14px}
+.gl2-cat .h2{margin:0}
+.gl2-cat-st{margin:4px 0 0;font-size:14px;color:var(--doux)}
