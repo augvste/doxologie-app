@@ -1144,7 +1144,7 @@ html:root[data-profond] body{background:#000}
 /* Bible : même langage que les lectures et les prières */
 .bib-cite{margin:0 0 18px;padding-left:14px;border-left:2px solid var(--trait);font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.45;color:var(--doux)}
 .bib-carte{border-radius:20px;background:var(--gris);padding:16px 18px;margin-bottom:10px}
-.bib-com{margin:14px 0 0;font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--texte)}
+.bib-com-tx{margin:14px 0 0;font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--texte)}
 .bib-sauv{position:relative;padding-left:24px;overflow:hidden}
 .bib-sauv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
 .bib-sauv b{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
@@ -2080,3 +2080,18 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .sv-tx b{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--doux)}
 .sv-tx span{font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--titre);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sv-vide{margin:8px 4px;color:var(--doux);line-height:1.5}
+
+/* Bible en paragraphe, façon liseuse : texte aéré, numéros discrets, bulle des commentaires */
+.bib-para{font-family:var(--serif);line-height:1.95;text-align:left;-webkit-hyphens:manual;hyphens:manual;color:#2b2b2b}
+.bib-para .bp{margin:0 0 .9em;font-size:1.12em}
+.bib-para .bp-titre{font-family:var(--serif);font-weight:700;font-size:1.12em;line-height:1.3;color:#1c1c1c;margin:4px 0 12px}
+.bib-para .verset sup{color:#8a8a8a;font-weight:500;font-size:.62em;margin:0 3px 0 2px;vertical-align:.6em}
+.bib-texte .verset .v-note{margin-left:4px}
+.v-com{display:inline-flex;align-items:center;justify-content:center;width:22px;height:20px;margin:0 1px 0 3px;padding:0;border:0;border-radius:6px;background:none;vertical-align:-3px;color:#8c8c8c;cursor:pointer}
+.v-com svg{width:16px;height:16px;stroke-width:1.6}
+.v-com:active{background:color-mix(in srgb,#333 10%,transparent)}
+.bib-texte:not(.bib-para) .v-com{margin-left:6px}
+:root[data-dx="sombre"] .bib-para{color:#fff}
+:root[data-dx="sombre"] .bib-para .bp-titre{color:#fff}
+:root[data-dx="sombre"] .bib-para .verset sup{color:#9a9a9a}
+:root[data-dx="sombre"] .v-com{color:#9a9a9a}

@@ -867,11 +867,16 @@ PAGES.bible = { onglet: 'bible', rendre() {
        <span style="flex:1"></span>
        ${nc ? `<button class="btn-gris bib-com" data-act="commentaires"><span class="bib-com-av"><img src="v/m-cyrille.jpg" alt=""><img src="v/m-chrysostome.jpg" alt=""></span>Commentaires <span class="bib-com-n">${nc}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`
            : `<span class="bib-com bib-com-vide">Pas de commentaire</span>`}`;
-  const icCom = `<span class="v-com" aria-label="Commentaires des Pères">${sv('<path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M9 9.5h6M9 12h4"/>', 13)}</span>`;
+  const icCom = k => `<button class="v-com" data-act="com-${k}" aria-label="Commentaires des Pères sur le verset ${k + 1}">${sv('<path d="M4.5 5h15v10.5H10.5L6.5 19v-3.5h-2z"/><path d="M8.5 9h7M8.5 12h4.5"/>', 16)}</button>`;
+  /* sections du chapitre (titres en mode paragraphe) */
+  const SECTIONS = { 0: 'La Parole faite chair', 5: '', 8: '', 13: '' };
   const vs = B.fr.map((t, k) => {
     const cle = 'Jean 1, ' + (k + 1), c = etat.surl[cle];
     const texte = etat.latinSeul ? B.la[k] : t;
-    return `<span class="verset${sel === k ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${para && nbCom(k) ? icCom : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la">${esc(B.la[k])}</span>` : ''}${etat.notes[cle] ? ` <span class="v-note">${I.notePlein}</span>` : ''}</span>${para ? ' ' : ''}`;
+    const v = `<span class="verset${sel === k ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.notes[cle] ? `<span class="v-note">${I.notePlein}</span>` : ''}${nbCom(k) ? icCom(k) : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la">${esc(B.la[k])}</span>` : ''}</span>`;
+    if (!para) return v;
+    const debut = k in SECTIONS, fin = k + 1 === B.fr.length || (k + 1) in SECTIONS;
+    return (debut ? (k ? '<p class="bp">' : `<h3 class="bp-titre">${SECTIONS[0]}</h3><p class="bp">`) : '') + v + (fin ? '</p>' : ' ');
   }).join('');
   const aNote = sel != null && etat.notes['Jean 1, ' + (sel + 1)];
   return `<div class="bib-barre${sel == null ? '' : ' fixe'}${anim ? ' anim' : ''}">${barre}</div>
@@ -1165,9 +1170,16 @@ PAGES.parametres = { haut: 'fermer', rendre() {
       ${menu('cal', 'Calendrier', 'cal', [['revise', 'Révisé'], ['julien', 'Julien']], etat.calendrier)}
       ${menu('cal', 'Début de semaine', 'semaine', [['lundi', 'Lundi'], ['dimanche', 'Dimanche']], etat.semaine)}
       ${menu('livre', 'Usage des lectures', 'usage', [['grec', 'Grec'], ['slave', 'Slave']], etat.usage)}
-      ${menu('livre', 'Affichage de la Bible', 'bibaff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
     </div>
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
+
+    <p class="rg-h">Bible</p>
+    <div class="rg-g">
+      ${menu('livre', 'Affichage', 'bibaff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
+      ${menu('lecture', 'Taille du texte', 'bibtaille', [['16', 'Petite'], ['18', 'Normale'], ['21', 'Grande'], ['24', 'Très grande']].concat([16, 18, 21, 24].includes(etat.police) ? [] : [[String(etat.police), 'Personnalisée']]), String(etat.police))}
+      ${menu('livre', 'Langue du texte', 'bibbil', [['fr', 'Français'], ['bil', 'Français et latin'], ['la', 'Latin seul']], etat.latinSeul ? 'la' : etat.bilingue ? 'bil' : 'fr')}
+    </div>
+    <p class="rg-note">En paragraphe, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>
 
     <p class="rg-h">Apparence</p>
     <div class="rg-g">${menu('theme', 'Thème', 'theme', [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre'], ['profond', 'Noir']], etat.theme)}</div>
@@ -1688,11 +1700,11 @@ function feuilleAffichage() {
       $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
     });
 }
-function feuilleCommentaires() {
-  const v = etat.verset ?? 0;
-  feuille(teteFeuille(`Jean 1, ${v + 1} · ${v === 0 ? 18 : 3 + (v % 5)} commentaires`, 'Commentaires', 'des Pères') +
+function feuilleCommentaires(k) {
+  const v = k ?? etat.verset ?? 0;
+  feuille(teteFeuille(`Jean 1, ${v + 1} · ${nbCom(v)} commentaire${nbCom(v) > 1 ? 's' : ''}`, 'Commentaires', 'des Pères') +
     `<p class="bib-cite">${esc(D.JEAN1.fr[v])}</p>` +
-    D.COMMENTAIRES.map(c => `<div class="bib-carte"><div style="display:flex;gap:14px;align-items:center"><img src="${c.image}" alt="" style="width:56px;height:56px;border-radius:50%;border:2px solid var(--or-vif);flex:none"><span><b style="display:block;color:var(--titre);font-size:17px;line-height:1.25">${esc(c.auteur)}</b><span style="color:var(--doux);font-size:14px">${esc(c.oeuvre)}</span></span></div>${c.texte ? `<p class="bib-com">${esc(c.texte)}</p>` : ''}<button style="margin-top:12px;font-weight:700;color:var(--titre);display:inline-flex;gap:8px;align-items:center" data-act="bientot">Lire le commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</button></div>`).join(''));
+    D.COMMENTAIRES.map(c => `<div class="bib-carte"><div style="display:flex;gap:14px;align-items:center"><img src="${c.image}" alt="" style="width:56px;height:56px;border-radius:50%;border:2px solid var(--or-vif);flex:none"><span><b style="display:block;color:var(--titre);font-size:17px;line-height:1.25">${esc(c.auteur)}</b><span style="color:var(--doux);font-size:14px">${esc(c.oeuvre)}</span></span></div>${c.texte ? `<p class="bib-com-tx">${esc(c.texte)}</p>` : ''}<button style="margin-top:12px;font-weight:700;color:var(--titre);display:inline-flex;gap:8px;align-items:center" data-act="bientot">Lire le commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</button></div>`).join(''));
 }
 /* Signaler un bug ou une erreur (prototype : rien n'est réellement envoyé) */
 function feuilleSignaler() {
@@ -1870,6 +1882,7 @@ function action(a, el) {
   if (a === 'cherche-bible') return feuilleRechercheBible();
   if (a === 'affichage') return feuilleAffichage();
   if (a === 'commentaires') return feuilleCommentaires();
+  if (a.startsWith('com-')) return feuilleCommentaires(+a.slice(4));
   if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');
   if (a.startsWith('surl-')) { const cle = 'Jean 1, ' + (etat.verset + 1), c = a.slice(5); if (etat.surl[cle] === c) delete etat.surl[cle]; else etat.surl[cle] = c; ecrire('surl', etat.surl); dire(etat.surl[cle] ? 'Verset surligné' : 'Surlignage retiré'); return rendre(); }
   if (a === 'signet') return dire('Signet ajouté à ' + 'Jean 1, ' + (etat.verset + 1));
@@ -1877,6 +1890,8 @@ function action(a, el) {
   if (a === 'copier-verset') { const k = etat.verset; const t = `« ${D.JEAN1.fr[k]} » (Jean 1, ${k + 1})`; navigator.clipboard?.writeText(t).then(() => dire('Verset copié'), () => dire('Copie impossible ici')); return; }
   /* Paramètres */
   if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); return; }
+  if (a.startsWith('bibtaille-')) { const n = +a.slice(10); if (n >= 14 && n <= 26) { etat.police = n; ecrire('police', n); } return; }
+  if (a.startsWith('bibbil-')) { const m = a.slice(7); etat.bilingue = m === 'bil' || m === 'la'; etat.latinSeul = m === 'la'; ecrire('bilingue', etat.bilingue); ecrire('latinSeul', etat.latinSeul); return; }
   if (a.startsWith('bibaff-')) { etat.bibAff = a.slice(7) === 'para' ? 'para' : 'versets'; ecrire('bibAff', etat.bibAff); return; }
   if (a.startsWith('usage-')) { etat.usage = a.slice(6); ecrire('usage', etat.usage); $('#bulle')?.remove(); return rendre(); }
   if (a.startsWith('cal-')) { etat.calendrier = a.slice(4); ecrire('calendrier', etat.calendrier); return rendre(); }
