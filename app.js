@@ -16,7 +16,7 @@ const etat = {
   fondCarte: lire('fondCarte', 'plan'),
   jour: AUJ, menu: false, pile: [],
   theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), bibAff: lire('bibAff', 'versets'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
-  police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), langue1: lire('langue1', 'fr'), continue: lire('continue', false),
+  police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), langue1: lire('langue1', 'fr'), fondBible: lire('fondBible', 'auto'), continue: lire('continue', false),
   surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
   ongletSaints: 'synaxaire', verset: null, filtreVideos: 'Toutes', mois: [2026, 10], jourChoisi: null, filtreJur: null,
@@ -128,11 +128,15 @@ function appliquerLangue() { document.documentElement.lang = etat.langue === 'en
 /* ---------- thème ---------- */
 const media = matchMedia('(prefers-color-scheme: dark)');
 function appliquerTheme() {
-  const t = etat.theme === 'auto' ? (media.matches ? 'sombre' : 'clair') : etat.theme;
+  let t = etat.theme === 'auto' ? (media.matches ? 'sombre' : 'clair') : etat.theme;
+  /* dans la Bible, le fond de lecture choisi passe avant le thème de l'app */
+  const fb = route && route.nom === 'bible' ? etat.fondBible : 'auto';
+  if (fb === 'blanc' || fb === 'creme') t = 'clair'; else if (fb === 'sombre') t = 'sombre'; else if (fb === 'noir') t = 'profond';
+  if (fb === 'creme') document.documentElement.dataset.creme = ''; else delete document.documentElement.dataset.creme;
   /* « profond » : le mode sombre, en noir pur (mêmes règles, couleurs plus profondes) */
   document.documentElement.dataset.dx = t === 'profond' ? 'sombre' : t;
   if (t === 'profond') document.documentElement.dataset.profond = ''; else delete document.documentElement.dataset.profond;
-  const m = $('meta[name=theme-color]'); if (m) m.content = t === 'profond' ? '#000000' : t === 'sombre' ? '#141414' : '#ffffff';
+  const m = $('meta[name=theme-color]'); if (m) m.content = t === 'profond' ? '#000000' : t === 'sombre' ? '#141414' : fb === 'creme' ? '#f6efdf' : '#ffffff';
   if (window.dxThemeChange) window.dxThemeChange(etat.theme);
 }
 media.addEventListener('change', () => etat.theme === 'auto' && appliquerTheme());
@@ -1790,6 +1794,8 @@ function feuilleReglagesBible(seul) {
     <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
     <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">${APERCU[etat.langue1] || APERCU.fr}</p>
     ${tit('Affichage')}${seg('aff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
+    ${tit('Fond de lecture')}
+    <div class="fb-choix">${[['auto', 'Comme l’app'], ['blanc', 'Blanc'], ['creme', 'Crème'], ['sombre', 'Sombre'], ['noir', 'Noir']].map(([k, t]) => `<button data-fb="${k}" aria-pressed="${etat.fondBible === k}"><span class="fb-${k}">Aa</span><small>${t}</small></button>`).join('')}</div>
     ${tit('Langue du texte')}
     <div class="rg-g rb-g">${liste('livre', 'Texte', 'langue1', Object.entries(LANGUES1), etat.langue1)}</div>
     ${tit('Langues liturgiques')}
@@ -1802,6 +1808,7 @@ function feuilleReglagesBible(seul) {
   feuille(html, f => {
       const r = $('#taille', f), ap = $('#apercu', f);
       r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte,.bib-suite').forEach(v => v.style.fontSize = r.value + 'px'); };
+      $$('[data-fb]', f).forEach(b => b.onclick = () => { etat.fondBible = b.dataset.fb; ecrire('fondBible', etat.fondBible); $$('[data-fb]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); document.documentElement.classList.add('fb-transition'); appliquerTheme(); setTimeout(() => document.documentElement.classList.remove('fb-transition'), 500); });
       $$('[data-rb]', f).forEach(s => $$('button', s).forEach(b => b.onclick = () => {
         const v = b.dataset.v, nom = s.dataset.rb;
         if (nom === 'aff') { etat.bibAff = v; ecrire('bibAff', v); }
@@ -2228,6 +2235,7 @@ function chargementTardif(racine) {
 }
 function rendre(nouvellePage) {
   if (nouvellePage) document.documentElement.classList.remove('bib-cache');
+  if (etat.fondBible !== 'auto' || document.documentElement.hasAttribute('data-creme')) appliquerTheme();
   const P = PAGES[route.nom];
   const y = defile.scrollTop;
   if (nouvellePage) { fermerFeuille(); fermerRadioPop(); $$('.voile-modal').forEach(m => m.remove()); }

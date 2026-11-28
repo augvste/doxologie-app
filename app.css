@@ -2347,3 +2347,21 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 @keyframes fv-sort{from{opacity:1}to{opacity:0}}
 .bib-sel.anim>*{animation-duration:.55s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
 .bib-barre.anim>*,.bib-barre.revient>*{animation-duration:.45s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+
+/* Bible : fond de lecture « crème » (blanc cassé chaud, façon Night Shift) */
+:root[data-creme]{--fond:#f6efdf; --carte:#fbf6ea; --carte2:#f1e8d4; --gris:#eee4cf; --trait:rgba(70,45,10,.13);
+  --texte:#2e271d; --titre:#2a2318; --doux:#7b6f5c; --pale:#a39780; --nav:rgba(246,239,223,.78); --nav-trait:rgba(255,250,240,.9); --verre:rgba(251,246,234,.7)}
+:root[data-creme] .bib-para,:root[data-creme] .bib-para .bp-titre{color:var(--texte)}
+:root[data-creme] body{background:#f6efdf}
+.fb-transition .app,.fb-transition .defile,.fb-transition .bib-barre,.fb-transition .feuille{transition:background-color .45s ease,color .45s ease}
+.fb-choix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fb-choix button{display:flex;flex-direction:column;align-items:center;gap:7px}
+.fb-choix span{width:100%;aspect-ratio:1/1;max-width:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"EB Garamond",Georgia,serif;font-size:19px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:box-shadow .2s,transform .2s}
+.fb-choix small{font-size:12.5px;font-weight:600;color:var(--doux);white-space:nowrap}
+.fb-choix button[aria-pressed="true"] span{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--titre);transform:scale(1.04)}
+.fb-choix button[aria-pressed="true"] small{color:var(--titre)}
+.fb-auto{background:linear-gradient(135deg,#fff 50%,#1d1d1f 50%);color:#888}
+.fb-blanc{background:#fff;color:#141414}
+.fb-creme{background:#f6efdf;color:#2e271d}
+.fb-sombre{background:#1d1d1f;color:#fff}
+.fb-noir{background:#000;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important}

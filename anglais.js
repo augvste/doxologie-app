@@ -273,6 +273,10 @@ window.EN = { t: {
   'Copie impossible sur cet appareil': 'Copying is not possible on this device',
   'Partage indisponible ici : texte copié': 'Sharing unavailable here: text copied',
   'Partage indisponible ici': 'Sharing unavailable here',
+  'Fond de lecture': 'Reading background',
+  'Comme l’app': 'Like the app',
+  'Blanc': 'White',
+  'Crème': 'Cream',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
