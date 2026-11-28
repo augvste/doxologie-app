@@ -2667,3 +2667,15 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .gl2 .gl2-cat{padding:0;margin:30px 0 14px}
 .gl2-cat .h2{margin:0}
 .gl2-cat-st{margin:4px 0 0;font-size:14px;color:var(--doux)}
+
+/* Accueil : Saintes Écritures et Hymnographie en deux blocs côte à côte (image pleine, texte en bas) */
+.grandes-cartes.gc-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gc-duo .grande-carte{min-height:228px;align-items:flex-end;border-radius:22px}
+.gc-duo .grande-carte img{width:100%;-webkit-mask-image:none;mask-image:none;transform:none;object-position:50% 30%}
+.gc-duo .grande-carte .in{max-width:none;padding:14px 14px 16px}
+.gc-duo .grande-carte .t{font-size:20px;line-height:1.08}
+.gc-duo .grande-carte .st{margin-top:5px;font-size:14px;line-height:1.2;padding-right:30px}
+.gc-duo .grande-carte .gc-fl{width:30px;height:30px;right:10px;bottom:12px}
+.gc-duo .grande-carte .gc-fl svg{width:13px;height:13px}
+.gc-duo .grande-carte.gc-ecr::before{background:linear-gradient(0deg,rgba(29,26,22,.92) 22%,rgba(29,26,22,.45) 52%,rgba(29,26,22,0) 75%)}
+.gc-duo .grande-carte.gc-hymno::before{background:linear-gradient(0deg,#f3ede3 24%,rgba(243,237,227,.8) 46%,rgba(243,237,227,0) 74%)}
