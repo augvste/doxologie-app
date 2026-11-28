@@ -1435,9 +1435,48 @@ function feuille(html, apres) {
   f.innerHTML = `<div class="poignee"></div>${html}`;
   v.onclick = () => fermerFeuille(true); f.addEventListener('click', e => { if (e.target.closest('[data-ferme]')) fermerFeuille(true); });
   app.append(v, f); if (apres) apres(f);
+  if (etat.retourFeuille) { etat.retourFeuille = false; const y = memFeuille[cleFeuille(f)]; if (y) f.scrollTop = y; }
 }
+/* Fermer une fenêtre en la glissant vers le bas avec le doigt (depuis le haut, ou n'importe où quand elle est déjà tout en haut) */
+(() => {
+  let f = null, y0 = 0, dy = 0, t0 = 0, actif = false, depuisTete = false;
+  const pt = e => (e.touches ? e.touches[0] : e).clientY;
+  const debut = e => {
+    const el = e.target.closest('#fe'); if (!el || el.classList.contains('feuille-rch') || e.target.closest('input,textarea,select,input[type=range]')) return;
+    f = el; y0 = pt(e); dy = 0; t0 = performance.now(); actif = false;
+    depuisTete = !!e.target.closest('.poignee,.tete,.cc-tete');
+  };
+  const bouge = e => {
+    if (!f) return;
+    const d = pt(e) - y0;
+    if (!actif) { if (d > 6 && (depuisTete || f.scrollTop <= 0)) { actif = true; y0 = pt(e); f.style.transition = 'none'; f.style.animation = 'none'; } else if (Math.abs(d) > 6) { f = null; return; } else return; }
+    dy = Math.max(0, pt(e) - y0);
+    if (e.cancelable) e.preventDefault();
+    f.style.transform = `translateY(${dy}px)`;
+    const v = $('#fv'); if (v) v.style.opacity = String(Math.max(0, 1 - dy / 400));
+  };
+  const fin = () => {
+    if (!f) return; const el = f; f = null; if (!actif) return;
+    const vitesse = dy / Math.max(1, performance.now() - t0);
+    if (dy > 120 || (vitesse > .6 && dy > 40)) {
+      el.style.transition = 'transform .24s cubic-bezier(.4,0,1,1)'; el.style.transform = 'translateY(100%)';
+      const v = $('#fv'); if (v) { v.style.transition = 'opacity .24s'; v.style.opacity = '0'; }
+      setTimeout(() => { if (document.getElementById('fe') === el) fermerFeuille(false); else el.remove(); }, 240);
+    } else {
+      el.style.transition = 'transform .32s cubic-bezier(.2,.9,.3,1.1)'; el.style.transform = '';
+      const v = $('#fv'); if (v) { v.style.transition = 'opacity .3s'; v.style.opacity = ''; }
+    }
+  };
+  document.addEventListener('touchstart', debut, { passive: true });
+  document.addEventListener('touchmove', bouge, { passive: false });
+  document.addEventListener('touchend', fin); document.addEventListener('touchcancel', fin);
+})();
+/* position de défilement de chaque fenêtre (par titre + sous-titre), pour y revenir au même endroit */
+const memFeuille = {};
+const cleFeuille = f => (f.querySelector('h2')?.textContent || '') + '|' + (f.querySelector('.cp-verset small, .tete .eb')?.textContent || '');
 function fermerFeuille(anime) {
   const v = $('#fv'), f = $('#fe');
+  if (f) memFeuille[cleFeuille(f)] = f.scrollTop;
   if (!anime || matchMedia('(prefers-reduced-motion: reduce)').matches) { v?.remove(); f?.remove(); return; }
   /* la feuille redescend et le voile s'efface, puis on les retire */
   [v, f].forEach(x => { if (x) { x.removeAttribute('id'); x.classList.add('sort'); } });
@@ -1884,17 +1923,27 @@ const COM_SUITE = [
   ['Les autres évangélistes commencent par la naissance selon la chair ; Jean, lui, s’élance d’abord vers la génération éternelle, comme l’aigle qui fixe le soleil.',
    'Il ne dit pas « au commencement fut fait », mais « au commencement était » : il montre ainsi que le Fils n’a pas eu de début. Écoutons-le avec crainte et avec amour, car il ne parle pas de lui-même, mais par l’Esprit qui le fait parler.',
    'C’est pourquoi l’Église place ces paroles au cœur de la nuit de Pâques : la lumière du Verbe éternel éclaire la Résurrection.']];
+function texteCommentaire(v, i) {
+  const c = D.COMMENTAIRES[i] || D.COMMENTAIRES[0], suite = COM_SUITE[i] || [];
+  const paras = (c.texte ? [c.texte.replace(/\s*(\.\.\.|…)\s*$/, '…')] : []).concat(suite);
+  return `${c.auteur}, sur Jean 1, ${v + 1}\n« ${D.JEAN1.fr[v]} »\n\n${paras.join('\n\n')}\n\n${c.oeuvre} · Doxologie`;
+}
+function copierTexte(t) {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(t).then(() => true, () => copierVieux(t));
+  return Promise.resolve(copierVieux(t));
+}
+function copierVieux(t) { const z = document.createElement('textarea'); z.value = t; z.style.cssText = 'position:fixed;opacity:0'; document.body.append(z); z.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} z.remove(); return ok; }
 function feuilleCommentaire(v, i) {
   const c = D.COMMENTAIRES[i] || D.COMMENTAIRES[0], suite = COM_SUITE[i] || [];
   const paras = (c.texte ? [c.texte.replace(/\s*(\.\.\.|…)\s*$/, '…')] : []).concat(suite);
   let taille = lire('tailleCom', 19);
-  feuille(`<div class="cc-tete"><button class="cc-retour" data-act="com-${v}" aria-label="Retour aux commentaires">${I.flecheG}</button><span></span><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button></div>
+  feuille(`<div class="cc-tete"><button class="cc-retour" data-act="com-retour-${v}" aria-label="Retour aux commentaires">${I.flecheG}</button><span></span><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button></div>
     <div class="cc-auteur"><img src="${c.image}" alt=""><p class="eb gris">Commentaire patristique</p><h2>${esc(c.auteur)}</h2><p class="cc-oeuvre">${esc(c.oeuvre)}</p></div>
     <div class="cp-verset"><small>Jean 1, ${v + 1}</small><p>${esc(D.JEAN1.fr[v])}</p></div>
     <div class="cc-taille"><span>Taille du texte</span><div><button data-t="-1" aria-label="Plus petit">A</button><button data-t="1" aria-label="Plus grand">A</button></div></div>
     <div class="cc-texte" style="font-size:${taille}px">${paras.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     <p class="cc-source">Source : ${esc(c.oeuvre)}. Dans ce prototype, la suite du texte est une paraphrase de démonstration.</p>
-    <div class="cc-actions"><button data-act="com-${v}">${sv('<path d="M15 6l-6 6 6 6"/>', 16)}Tous les commentaires</button><button data-act="bientot">${sv('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', 16)}Partager</button></div>`,
+    <div class="cc-actions"><button data-act="com-retour-${v}">${sv('<path d="M15 6l-6 6 6 6"/>', 16)}Tous</button><button data-act="com-copier-${v}-${i}">${sv('<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 00-1.7-1.7H6.2a1.7 1.7 0 00-1.7 1.7v7.6a1.7 1.7 0 001.7 1.7h2.3"/>', 16)}Copier</button><button data-act="com-partager-${v}-${i}">${sv('<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 11H6.5a1.5 1.5 0 00-1.5 1.5v6.5A1.5 1.5 0 006.5 20.5h11a1.5 1.5 0 001.5-1.5v-6.5a1.5 1.5 0 00-1.5-1.5h-2"/>', 16)}Partager</button></div>`,
     f => {
       f.classList.add('feuille-cc');
       const t = $('.cc-texte', f);
@@ -2090,6 +2139,11 @@ function action(a, el) {
   if (a.startsWith('liturg-')) { const l = a.slice(7); etat.bilingue = !!LANGUES2[l]; if (LANGUES2[l]) { etat.langue2 = l; ecrire('langue2', l); } else { etat.latinSeul = false; ecrire('latinSeul', false); } ecrire('bilingue', etat.bilingue); rendre(); majReglagesBible(); return; }
   if (a.startsWith('liturgaff-')) { etat.latinSeul = a.endsWith('seule'); ecrire('latinSeul', etat.latinSeul); rendre(); majReglagesBible(); return; }
   if (a === 'commentaires') return feuilleCommentaires();
+  if (a.startsWith('com-retour-')) { etat.retourFeuille = true; return feuilleCommentaires(+a.slice(11)); }
+  if (a.startsWith('com-copier-')) { const [v, i] = a.slice(11).split('-').map(Number); copierTexte(texteCommentaire(v, i)).then(ok => dire(ok ? 'Commentaire copié' : 'Copie impossible sur cet appareil')); return; }
+  if (a.startsWith('com-partager-')) { const [v, i] = a.slice(13).split('-').map(Number), t = texteCommentaire(v, i);
+    if (navigator.share) { navigator.share({ title: 'Commentaire patristique', text: t }).catch(() => {}); return; }
+    copierTexte(t).then(ok => dire(ok ? 'Partage indisponible ici : texte copié' : 'Partage indisponible ici')); return; }
   if (a.startsWith('com-plein-')) { const [v, i] = a.slice(10).split('-').map(Number); return feuilleCommentaire(v, i); }
   if (a.startsWith('com-')) return feuilleCommentaires(+a.slice(4));
   if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');

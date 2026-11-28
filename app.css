@@ -2319,3 +2319,19 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .cc-source{margin:6px 4px 18px;font-size:13px;line-height:1.45;color:var(--doux)}
 .cc-actions{display:flex;gap:10px;padding-bottom:10px}
 .cc-actions button{flex:1;height:46px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gris);font-size:14.5px;font-weight:600;color:var(--titre)}
+
+/* le texte d'un commentaire se sélectionne et se copie */
+.cc-texte,.cc-texte *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.cc-actions button{gap:7px;font-size:14px}
+
+/* Fenêtres : la croix, le retour et le titre restent en haut pendant le défilement */
+.feuille .tete{position:sticky;top:-10px;z-index:6;margin:-12px -14px 16px;padding:12px 14px 10px;background:var(--fond)}
+.feuille .poignee{position:relative;z-index:7}
+.feuille .poignee + .tete{margin-top:-4px}
+.cc-tete{position:sticky;top:-10px;z-index:6;margin:-12px -14px 18px;padding:12px 14px 10px;background:var(--fond)}
+.feuille .tete::after,.cc-tete::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(var(--fond),color-mix(in srgb,var(--fond) 0%,transparent));pointer-events:none}
+
+/* Bible : la capsule livre / chapitre bien au centre de la barre */
+.bib-barre:not(.fixe) .bib-ref-btn{position:absolute;left:50%;transform:translateX(-50%)}
+
+.feuille{overscroll-behavior:contain}

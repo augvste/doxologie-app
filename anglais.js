@@ -268,6 +268,11 @@ window.EN = { t: {
   'Les livres': 'The books',
   'Commentaire patristique': 'Patristic commentary',
   'Tous les commentaires': 'All commentaries',
+  'Tous': 'All',
+  'Commentaire copié': 'Commentary copied',
+  'Copie impossible sur cet appareil': 'Copying is not possible on this device',
+  'Partage indisponible ici : texte copié': 'Sharing unavailable here: text copied',
+  'Partage indisponible ici': 'Sharing unavailable here',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
