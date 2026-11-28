@@ -1656,3 +1656,6 @@ img[src*="logo-couleur"]{border-radius:0!important}
 #tuto.sur-page .tuto-voile path{fill-opacity:.62}
 #tuto.bouge .tuto-voile path{fill-opacity:.35}
 #tuto.sort .tuto-voile path{fill-opacity:0!important}
+
+/* Fondu du haut plus court */
+.haut::after{height:150px}

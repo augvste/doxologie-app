@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="v/icones-app/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="v/icones-app/icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Cormorant+Garamond:ital,wght@1,600&amp;family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Roboto:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="app.css?v=329">
+<link rel="stylesheet" href="app.css?v=331">
 <style>
 html,body{margin:0;height:100%;background:#e9e5dc}
 :root[data-dx="sombre"] body{background:#0c0c0d}
@@ -73,10 +73,10 @@ html,body{margin:0;height:100%;background:#e9e5dc}
     </div>
   </div>
 </div>
-<script src="fond.js?v=329"></script>
-<script src="videos.js?v=329"></script>
-<script src="donnees.js?v=329"></script>
-<script src="precharge.js?v=329"></script>
+<script src="fond.js?v=331"></script>
+<script src="videos.js?v=331"></script>
+<script src="donnees.js?v=331"></script>
+<script src="precharge.js?v=331"></script>
 <script>
 /* panneau du prototype (ordinateur) */
 const ECRANS = [['aujourdhui','Aujourd’hui'],['saint-alypios','Vie d’un saint'],['saints','Vies des saints du jour'],['lecture-evangile','L’Évangile du jour'],['lecture-apotre','L’Apôtre du jour'],['hymnographie','Hymnographie'],['videos','Nos vidéos'],['carte-paroisses','Carte'],['liste-paroisses','Paroisses'],['liste-saints','Saints gaulois'],['liste-reliques','Reliques'],['bible','Bible'],['calendrier','Calendrier'],['prieres','Prières'],['priere-soir','Prières du soir'],['parametres','Paramètres']];
@@ -107,11 +107,15 @@ addEventListener('resize', ajuster); ajuster();
      sa queue avance deux fois moins vite que sa tête, et le cadre se ferme au bout de 1,95 s */
   const cadre = document.getElementById('lancement-cadre'), trait = cadre.querySelector('path');
   const placer = () => {                          // même cadrage que la vidéo (1080 × 2336, « cover ») : logo de 310 px
-    const W = app.offsetWidth, H = app.offsetHeight, e = Math.max(W / 1080, H / 2336), t = 310 * e;
+    const W = l.clientWidth, H = l.clientHeight, e = Math.max(W / 1080, H / 2336), t = 310 * e;   // taille réelle de l'écran de lancement
     cadre.style.width = cadre.style.height = t + 'px';
     cadre.style.transform = `translate(${(W / 2 + .5 * e - t / 2).toFixed(2)}px,${(H / 2 - 1.5 * e - t / 2).toFixed(2)}px)`;
   };
   placer(); addEventListener('resize', placer);
+  /* sur iPhone, la hauteur de l'écran change encore après le chargement (barres de Safari, écran d'accueil) : on recale le trait */
+  if (window.ResizeObserver) new ResizeObserver(placer).observe(l);
+  if (window.visualViewport) visualViewport.addEventListener('resize', placer);
+  v.addEventListener('loadedmetadata', placer); v.addEventListener('playing', placer);
   const courbe = x => { const c = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
     let lo = 0, hi = 1, s = x; for (let k = 0; k < 30; k++) { s = (lo + hi) / 2; if (c(.25, .45, s) < x) lo = s; else hi = s; } return c(.05, 1, s); };
   const T0 = 1.75, TD = 1.95;
@@ -226,5 +230,5 @@ addEventListener('resize', ajuster); ajuster();
   setTimeout(fermer, 8000);
 })();
 </script>
-<script src="anglais.js?v=329"></script>
-<script src="app.js?v=329"></script>
+<script src="anglais.js?v=331"></script>
+<script src="app.js?v=331"></script>

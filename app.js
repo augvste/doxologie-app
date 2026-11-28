@@ -148,13 +148,16 @@ function aller(cible) {
   etat.menu = false;
   if ('#' + cible === location.hash) { defile.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   etat.pile.push(location.hash.slice(1) || 'aujourdhui');
-  location.hash = cible;
+  etat.avance = true; location.hash = cible;
 }
 window.dxAller = aller;
 function retour() {
   const prec = etat.pile.pop();
   if (prec) { history.back(); } else location.hash = 'aujourdhui';
 }
+/* position de défilement de chaque page : au retour, on revient là où on était */
+const positions = {};
+defile.addEventListener('scroll', () => { if (!etat.restaure) positions[location.hash || '#aujourdhui'] = defile.scrollTop; }, { passive: true });
 addEventListener('hashchange', () => { route = lireHash(); etat.verset = null; rendre(true); });
 
 /* ---------- barre du haut ---------- */
@@ -997,6 +1000,10 @@ PAGES.carte = { onglet: 'carte', plein: true, rendre(mode) {
   <div id="fiche-epingle"></div>`;
 }, apres(mode) { dessinerCarte(MODES[mode] ? mode : 'paroisses'); } };
 
+/* icônes des épingles, pleines et lisibles : église à bulbe, saint auréolé, reliquaire */
+const icoEglise = c => `<g fill="#fff"><path d="M0-10.2v3.4M-1.7-8.7h3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M0-6.6c-3.3 1.9-4.2 3.7-3.8 5.6h7.6c.4-1.9-.5-3.7-3.8-5.6z"/><rect x="-4.6" y="-.2" width="9.2" height="6.9" rx=".6"/><path d="M-1.35 6.7V4.1a1.35 1.35 0 012.7 0v2.6z" fill="${c}"/></g>`;
+const icoSaint = `<g fill="#fff"><circle cy="-3.6" r="5.4" opacity=".42"/><circle cy="-3.2" r="2.6"/><path d="M-5.2 7.4c.2-3.3 2.3-5 5.2-5s5 1.7 5.2 5z"/></g>`;
+const icoRelique = c => `<g fill="#fff"><path d="M0-10v4.4M-1.7-8.4h3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M-5.6-1.6L-4-4.6h8l1.6 3z"/><rect x="-5.2" y="-1.1" width="10.4" height="7.4" rx="1"/><path d="M0 .6v4M-1.6 2.2h3.2" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/></g>`;
 function dessinerCarte(mode) {
   const el = $('#carte'); if (!el) return;
   const sombre = document.documentElement.dataset.dx === 'sombre';
@@ -1007,12 +1014,12 @@ function dessinerCarte(mode) {
   const pin = (lat, lon, coul, icone, data) => { const [x, y] = proj(lat, lon); nPin++; return `<g class="epingle" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${data}><g class="ep-in" style="animation-delay:${Math.min(600, (nPin * 9) % 620)}ms"><circle r="13.5" fill="#fff" opacity=".95"/><circle r="11.5" fill="${coul}"/>${icone}</g></g>`; };
   if (mode === 'paroisses') {
     let k = 0;
-    D.VILLES.forEach(([la, lo, nb]) => { for (let i = 0; i < nb; i++) { k++; const j = D.JURIDICTIONS[(k * 7 + i * 3) % D.JURIDICTIONS.length]; if (etat.filtreJur && j[0] !== etat.filtreJur) continue; const dx = ((k * 37) % 11 - 5) * .06, dy = ((k * 53) % 9 - 4) * .05; pins += pin(la + dy, lo + dx, j[1], I.egliseMini, `data-act="epingle-anon-${encodeURIComponent(j[0])}"`); } });
-    D.PAROISSES.forEach((p, i) => { if (!etat.filtreJur || p.juridiction.includes(etat.filtreJur.split(' ').pop())) pins += pin(p.pos[0], p.pos[1], p.couleur, I.egliseMini, `data-act="epingle-par-${i}"`); });
+    D.VILLES.forEach(([la, lo, nb]) => { for (let i = 0; i < nb; i++) { k++; const j = D.JURIDICTIONS[(k * 7 + i * 3) % D.JURIDICTIONS.length]; if (etat.filtreJur && j[0] !== etat.filtreJur) continue; const dx = ((k * 37) % 11 - 5) * .06, dy = ((k * 53) % 9 - 4) * .05; pins += pin(la + dy, lo + dx, j[1], icoEglise(j[1]), `data-act="epingle-anon-${encodeURIComponent(j[0])}"`); } });
+    D.PAROISSES.forEach((p, i) => { if (!etat.filtreJur || p.juridiction.includes(etat.filtreJur.split(' ').pop())) pins += pin(p.pos[0], p.pos[1], p.couleur, icoEglise(p.couleur), `data-act="epingle-par-${i}"`); });
   } else if (mode === 'saints') {
-    POS_SAINTS.forEach(([la, lo, n], i) => { pins += pin(la, lo, '#b8902a', `<text y="5" text-anchor="middle" font-size="13" font-family="Georgia" fill="#fff">✠</text>`, `data-act="epingle-saint-${i}"`); });
+    POS_SAINTS.forEach(([la, lo, n], i) => { pins += pin(la, lo, '#b8902a', icoSaint, `data-act="epingle-saint-${i}"`); });
   } else {
-    POS_RELIQUES.forEach(([la, lo], i) => { pins += pin(la, lo, '#7a1f2b', `<text y="4.5" text-anchor="middle" font-size="12" fill="#fff">✦</text>`, `data-act="epingle-rel-${i}"`); });
+    POS_RELIQUES.forEach(([la, lo], i) => { pins += pin(la, lo, '#7a1f2b', icoRelique('#7a1f2b'), `data-act="epingle-rel-${i}"`); });
   }
   const [ux, uy] = proj(48.86, 2.33);
   const etiquettes = [['BELGIQUE', 50.6, 4.4], ['LUXEMBOURG', 49.75, 6.1], ['SUISSE', 46.8, 7.6], ['ITALIE', 45.2, 8.6], ['ESPAGNE', 42.0, -3.0], ['ANDORRE', 42.5, 1.5], ['ROYAUME-UNI', 51.3, -1.5], ['ALLEMAGNE', 50.3, 8.0], ['Manche', 50.0, -2.2], ['Golfe de Gascogne', 45.3, -3.8], ['Méditerranée', 42.6, 5.6]];
@@ -1103,7 +1110,7 @@ function feuilleCarteInfo() {
   const f = etat.fondCarte || 'plan', mode = MODES[route.p] ? route.p : 'paroisses';
   const point = (c, sym) => `<i class="ci-pt" style="background:${c}">${sym || ''}</i>`;
   const legende = mode === 'paroisses' ? D.JURIDICTIONS.map(([n, c]) => `<p>${point(c)}<span>${esc(n)}</span></p>`).join('')
-    : mode === 'saints' ? `<p>${point('#b8902a', '✠')}<span>Lieux liés à la vie des saints</span></p>` : `<p>${point('#7a1f2b', '✦')}<span>Lieux de vénération des reliques</span></p>`;
+    : mode === 'saints' ? `<p>${point('#b8902a', `<svg viewBox="-12 -12 24 24" width="11" height="11">${icoSaint}</svg>`)}<span>Lieux liés à la vie des saints</span></p>` : `<p>${point('#7a1f2b', `<svg viewBox="-12 -12 24 24" width="11" height="11">${icoRelique('#7a1f2b')}</svg>`)}<span>Lieux de vénération des reliques</span></p>`;
   const btn = $('[data-act="calques"]'); btn?.classList.add('on');
   btn?.insertAdjacentHTML('beforebegin', `<div class="ci-pop" role="dialog" aria-label="Fond et légende">
     <p class="ci-h">Fond</p>
@@ -1658,7 +1665,13 @@ function rendre(nouvellePage) {
   $$('[data-fixe]', defile).forEach(x => sc.appendChild(x));
   if (P.apres) P.apres(route.p);
   radioMaj(); chargementImages(defile);
-  defile.scrollTop = nouvellePage ? 0 : y;
+  if (nouvellePage && !etat.avance && positions[location.hash || '#aujourdhui']) {
+    /* retour en arrière : même endroit qu'avant (on attend que la page soit posée) */
+    const cible = positions[location.hash || '#aujourdhui']; etat.restaure = true;
+    defile.scrollTop = cible;
+    requestAnimationFrame(() => { defile.scrollTop = cible; setTimeout(() => { if (defile.scrollTop < cible - 2) defile.scrollTop = cible; etat.restaure = false; }, 120); });
+  } else defile.scrollTop = nouvellePage ? 0 : y;
+  if (nouvellePage) etat.avance = false;
   majVoile();
   if (window.dxEcran) window.dxEcran(route.nom, route.p);
   glisserSegCarte();
@@ -1800,6 +1813,30 @@ if (!lire('tuto', false)) {
   }, 400);
 }
 
+
+/* ---------- pression : les blocs (cartes de l'accueil, des prières…) s'enfoncent un peu sous le doigt ---------- */
+(() => {
+  /* retour haptique : vibreur sur Android ; sur iPhone (iOS 18+), petit « tic » via un interrupteur caché */
+  const sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true');
+  sw.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
+  sw.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(sw);
+  const tic = () => { try { if (navigator.vibrate) navigator.vibrate(8); else sw.click(); } catch (e) {} };
+  let el = null, x0 = 0, y0 = 0, t0 = 0, anim = null;
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const enfoncer = b => { if (reduit) return; anim = b.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.965)', filter: 'brightness(.94)' }], { duration: 120, easing: 'ease-out', fill: 'forwards' }); };
+  const relever = (b, a) => { if (!a) return; const d = Math.max(0, 110 - (performance.now() - t0));
+    setTimeout(() => { a.cancel(); b.animate([{ transform: 'scale(.965)', filter: 'brightness(.94)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' }); }, d); };
+  const lacher = () => { if (!el) return; relever(el, anim); el = null; anim = null; };
+  defile.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button, a, [data-go]'); if (!b || !defile.contains(b)) return;
+    const r = b.getBoundingClientRect(); if (r.width < 90 || r.height < 56) return;
+    el = b; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); enfoncer(b);
+  }, { passive: true });
+  defile.addEventListener('pointermove', e => { if (el && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) lacher(); }, { passive: true });
+  defile.addEventListener('pointerup', () => { if (el) tic(); lacher(); });
+  ['pointercancel', 'pointerleave'].forEach(n => defile.addEventListener(n, lacher));
+  defile.addEventListener('scroll', lacher, { passive: true });
+})();
 })();
 
 
