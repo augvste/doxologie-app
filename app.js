@@ -16,7 +16,7 @@ const etat = {
   fondCarte: lire('fondCarte', 'plan'),
   jour: AUJ, menu: false, pile: [],
   theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), bibAff: lire('bibAff', 'versets'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
-  police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), continue: lire('continue', false),
+  police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), langue1: lire('langue1', 'fr'), continue: lire('continue', false),
   surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
   ongletSaints: 'synaxaire', verset: null, filtreVideos: 'Toutes', mois: [2026, 10], jourChoisi: null, filtreJur: null,
@@ -855,7 +855,10 @@ PAGES.videos = { onglet: 'aujourdhui', haut: 'fermer', sombre: true, rendre() {
 
 /* Bible */
 const I_ROUAGE = '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>';
-const LANGUES2 = { grc: 'Grec', la: 'Latin', cu: 'Slavon', en: 'Anglais' };
+const LANGUES2 = { grc: 'Grec', cu: 'Slavon', la: 'Latin' };
+const LANGUES1 = { fr: 'Français', en: 'Anglais' };
+const APERCU = { fr: 'Au commencement était la Parole, et la Parole était avec Dieu.', en: 'In the beginning was the Word, and the Word was with God.' };
+if (etat.langue2 === 'en') { etat.langue2 = 'grc'; etat.langue1 = 'en'; ecrire('langue2', 'grc'); ecrire('langue1', 'en'); }
 PAGES.bible = { onglet: 'bible', rendre() {
   const B = D.JEAN1, sel = etat.verset, para = etat.bibAff === 'para';
   const L2 = B[etat.langue2] || B.la, nomL2 = LANGUES2[etat.langue2] || 'Latin';
@@ -877,7 +880,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const SECTIONS = { 0: 'La Parole faite chair', 5: '', 8: '', 13: '' };
   const vs = B.fr.map((t, k) => {
     const cle = 'Jean 1, ' + (k + 1), c = etat.surl[cle];
-    const texte = etat.latinSeul ? L2[k] : t;
+    const texte = etat.latinSeul ? L2[k] : etat.langue1 === 'en' ? B.en[k] : t;
     const v = `<span class="verset${sel === k ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.notes[cle] ? `<span class="v-note">${I.notePlein}</span>` : ''}${nbCom(k) ? icCom(k) : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la" lang="${etat.langue2}">${esc(L2[k])}</span>` : ''}</span>`;
     if (!para) return v;
     const debut = k in SECTIONS, fin = k + 1 === B.fr.length || (k + 1) in SECTIONS;
@@ -1181,7 +1184,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
 
     <p class="rg-h">Bible</p>
-    <div class="rg-g"><button class="rg-l" data-act="reglages-bible">${ic(I_ROUAGE)}<span class="rg-t">Réglages de la Bible<small>${etat.bibAff === 'para' ? 'En paragraphe' : 'Verset par verset'} · ${LANGUES2[etat.langue2]}${etat.continue ? ' · lecture continue' : ''}</small></span>${ch}</button></div>
+    <div class="rg-g"><button class="rg-l" data-act="reglages-bible">${ic(I_ROUAGE)}<span class="rg-t">Réglages de la Bible<small>${etat.bibAff === 'para' ? 'En paragraphe' : 'Verset par verset'} · ${LANGUES1[etat.langue1] || 'Français'}${etat.bilingue ? ' et ' + LANGUES2[etat.langue2].toLowerCase() : ''}${etat.continue ? ' · lecture continue' : ''}</small></span>${ch}</button></div>
     <p class="rg-note">Aussi accessibles par la roulette, en haut de la Bible.</p>
 
     <p class="rg-h">Apparence</p>
@@ -1706,21 +1709,28 @@ function feuilleAffichage() {
       $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
     });
 }
-function feuilleReglagesBible() {
+function feuilleReglagesBible(seul) {
+  const ICB = { livre: '<path d="M12 6.4C9.9 5 7.2 4.5 3.8 4.8v13.5c3.4-.3 6.1.2 8.2 1.6zM12 6.4c2.1-1.4 4.8-1.9 8.2-1.6v13.5c-3.4-.3-6.1.2-8.2 1.6z"/>',
+    croix: '<path d="M12 3v18M7.5 7.5h9M8.5 15.5l7-2"/>', lignes: '<path d="M5 7h14M5 11h14M5 15h9M5 19h6"/>' };
+  const liste = (i, t, act, opts, val) => `<label class="rg-l rg-sel"><span class="rg-i">${sv(ICB[i], 17)}</span><span class="rg-t">${t}</span><span class="rg-v"><select data-menu="${act}" aria-label="${t}">${opts.map(([v, l]) => `<option value="${v}"${val === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>`;
   const seg = (nom, opts, val) => `<div class="seg" style="margin:0;border:0" data-rb="${nom}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${val === v}">${t}</button>`).join('')}</div>`;
   const tit = t => `<p class="eb gris" style="margin:26px 4px 12px">${t}</p>`;
   const modeLangue = () => etat.latinSeul ? 'seule' : etat.bilingue ? 'bil' : 'fr';
-  feuille(`${teteFeuille('Bible', 'Réglages', 'de lecture')}
+  const html = `${teteFeuille('Bible', 'Réglages', 'de lecture')}
     <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
-    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">Au commencement était la Parole, et la Parole était avec Dieu.</p>
+    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">${APERCU[etat.langue1] || APERCU.fr}</p>
     ${tit('Affichage')}${seg('aff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
-    ${tit('Seconde langue')}${seg('l2', Object.entries(LANGUES2), etat.langue2)}
-    ${tit('Langue du texte')}${seg('mode', [['fr', 'Français'], ['bil', 'Bilingue'], ['seule', `${LANGUES2[etat.langue2]} seul`]], modeLangue())}
+    ${tit('Langue du texte')}
+    <div class="rg-g rb-g">${liste('livre', 'Texte', 'langue1', Object.entries(LANGUES1), etat.langue1)}</div>
+    ${tit('Langues liturgiques')}
+    <div class="rb-g rg-g">${liste('croix', 'Langue', 'liturg', [['aucune', 'Aucune'], ...Object.entries(LANGUES2)], etat.bilingue ? etat.langue2 : 'aucune')}${etat.bilingue ? liste('lignes', 'Présentation', 'liturgaff', [['sous', 'Sous chaque verset'], ['seule', 'Seule']], etat.latinSeul ? 'seule' : 'sous') : ''}</div>
+    <p class="rg-note" style="margin:10px 6px 0">${etat.bilingue ? (etat.latinSeul ? `Le ${LANGUES2[etat.langue2].toLowerCase()} seul ; la traduction s’affiche en touchant un verset.` : `Le ${LANGUES2[etat.langue2].toLowerCase()} s’affiche sous chaque verset.`) : 'Affichez le grec, le slavon ou le latin à côté de la traduction.'}</p>
     ${tit('Lecture')}
     <div class="param-carte" style="margin:0;background:var(--gris);border:0"><div class="param-ligne" style="padding:14px 18px"><span><b>Lecture continue</b><span class="s" style="font-size:14px">Enchaîner tout le livre sans s’arrêter</span></span><button class="inter" role="switch" aria-checked="${etat.continue}" data-bascule="continue" aria-label="Lecture continue"></button></div></div>
-    <p class="rg-note" style="margin:14px 6px 0">En paragraphe, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>`,
-    f => {
+    <p class="rg-note" style="margin:14px 6px 0">En paragraphe, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>`;
+  if (seul) return html;
+  feuille(html, f => {
       const r = $('#taille', f), ap = $('#apercu', f);
       r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte,.bib-suite').forEach(v => v.style.fontSize = r.value + 'px'); };
       $$('[data-rb]', f).forEach(s => $$('button', s).forEach(b => b.onclick = () => {
@@ -1732,6 +1742,13 @@ function feuilleReglagesBible() {
       }));
       $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
     });
+}
+/* redessine les langues liturgiques dans la feuille ouverte, sans la fermer */
+function majReglagesBible() {
+  const g = document.querySelectorAll('#fe .rb-g'); if (g.length < 2) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = feuilleReglagesBible(true);
+  const n = tmp.querySelectorAll('.rb-g'); if (n.length < 2) return;
+  const p = g[1].nextElementSibling, q = n[1].nextElementSibling; g[1].replaceWith(n[1]); if (p && q) p.textContent = q.textContent;
 }
 function feuilleCommentaires(k) {
   const v = k ?? etat.verset ?? 0;
@@ -1919,6 +1936,9 @@ function action(a, el) {
   if (a === 'cherche-bible') return feuilleRechercheBible();
   if (a === 'affichage') return feuilleAffichage();
   if (a === 'reglages-bible') return feuilleReglagesBible();
+  if (a.startsWith('langue1-')) { const l = a.slice(8); if (LANGUES1[l]) { etat.langue1 = l; ecrire('langue1', l); } const ap = $('#fe #apercu'); if (ap) ap.textContent = APERCU[etat.langue1]; rendre(); return; }
+  if (a.startsWith('liturg-')) { const l = a.slice(7); etat.bilingue = !!LANGUES2[l]; if (LANGUES2[l]) { etat.langue2 = l; ecrire('langue2', l); } else { etat.latinSeul = false; ecrire('latinSeul', false); } ecrire('bilingue', etat.bilingue); rendre(); majReglagesBible(); return; }
+  if (a.startsWith('liturgaff-')) { etat.latinSeul = a.endsWith('seule'); ecrire('latinSeul', etat.latinSeul); rendre(); majReglagesBible(); return; }
   if (a === 'commentaires') return feuilleCommentaires();
   if (a.startsWith('com-')) return feuilleCommentaires(+a.slice(4));
   if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');

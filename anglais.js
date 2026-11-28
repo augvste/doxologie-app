@@ -236,6 +236,13 @@ window.EN = { t: {
   'Slavon seul': 'Slavonic only',
   'Anglais seul': 'English only',
   'Aussi accessibles par la roulette, en haut de la Bible.': 'Also available from the gear at the top of the Bible.',
+  'Langues liturgiques': 'Liturgical languages',
+  'Texte': 'Text',
+  'Aucune': 'None',
+  'Présentation': 'Layout',
+  'Sous chaque verset': 'Under each verse',
+  'Seule': 'Alone',
+  'Affichez le grec, le slavon ou le latin à côté de la traduction.': 'Show the Greek, Slavonic or Latin next to the translation.',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

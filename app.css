@@ -2117,3 +2117,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .seg-anim.seg > .seg-ind{background:#fff}
 .seg2.seg-anim > .seg-ind{border-radius:13px;background:var(--titre);box-shadow:none}
 .bib-roue svg{width:22px;height:22px}
+
+/* réglages de la Bible : listes comme dans Paramètres */
+.feuille .rb-g{margin:0;background:var(--gris);border-radius:18px}
+.feuille .rb-g .rg-l + .rg-l{border-top:1px solid var(--trait)}
