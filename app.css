@@ -2501,3 +2501,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* pastille des filtres : ombre plus courte et plus douce (elle ne bave plus sur le bord du rail) */
 .seg .seg-ind{box-shadow:0 1px 2px rgba(0,0,0,.08),0 1px 4px -1px rgba(0,0,0,.1)}
 :root[data-dx="sombre"] .seg .seg-ind,:root[data-dx="profond"] .seg .seg-ind{box-shadow:none}
+
+/* Fenêtre « Créer votre compte » : l'en-tête reprenait par erreur la mise en page de l'en-tête des commentaires (même nom de classe) ; on le remet en colonne, centré */
+.feuille-compte .cp-tete{display:block;text-align:center;padding:10px 6px 0}
+.feuille-compte .cp-tete img{width:56px;height:56px;border-radius:0;margin:0 auto 14px;display:block;object-fit:contain;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
+.feuille-compte .cp-tete .titre2 span{display:block;text-align:center;align-items:center}
+.feuille-compte .cp-tete p{margin:12px auto 0;max-width:300px;text-align:center}
