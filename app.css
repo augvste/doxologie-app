@@ -2325,10 +2325,10 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .cc-actions button{gap:7px;font-size:14px}
 
 /* Fenêtres : la croix, le retour et le titre restent en haut pendant le défilement */
-.feuille .tete{position:sticky;top:-10px;z-index:6;margin:-12px -14px 16px;padding:12px 14px 10px;background:var(--fond)}
+.feuille .tete{position:sticky;top:-12px;z-index:6;margin:-12px -14px 16px;padding:12px 14px 10px;background:var(--fond)}
 .feuille .poignee{position:relative;z-index:7}
 .feuille .poignee + .tete{margin-top:-4px}
-.cc-tete{position:sticky;top:-10px;z-index:6;margin:-12px -14px 18px;padding:12px 14px 10px;background:var(--fond)}
+.cc-tete{position:sticky;top:-12px;z-index:6;margin:-12px -14px 18px;padding:12px 14px 10px;background:var(--fond)}
 .feuille .tete::after,.cc-tete::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(var(--fond),color-mix(in srgb,var(--fond) 0%,transparent));pointer-events:none}
 
 /* Bible : la capsule livre / chapitre bien au centre de la barre */
@@ -2365,3 +2365,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .fb-creme{background:#f6efdf;color:#2e271d}
 .fb-sombre{background:#1d1d1f;color:#fff}
 .fb-noir{background:#000;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important}
+
+/* en-tête collé des fenêtres : son fond déborde vers le haut, plus aucune fine bande où le contenu passe au-dessus */
+.feuille .tete,.cc-tete{box-shadow:0 -40px 0 0 var(--fond)}
