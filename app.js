@@ -797,14 +797,14 @@ PAGES.saints = { onglet: 'aujourdhui', haut: 'retour', rendre() {
 
 /* Vies des saints des Gaules (collection des Petits Bollandistes) */
 const GAULES_NOV = [
-  { j: 1, nom: 'Saint Bénigne de Smyrne', img: 'v/gaules/benigne.jpg', sous: 'Disciple de saint Polycarpe de Smyrne, apôtre de la Bourgogne', lu: true },
-  { j: 1, nom: 'Saint Marcel', img: 'v/gaules/marcel.jpg', sous: 'Évêque et confesseur', lu: true },
-  { j: 1, nom: 'Saint Vigor de Bayeux', img: 'v/gaules/vigor.jpg', sous: 'Évêque' },
+  { j: 1, nom: 'Saint Bénigne de Smyrne', img: (window.GAULES_IMG || {}).benigne, sous: 'Disciple de saint Polycarpe de Smyrne, apôtre de la Bourgogne', lu: true },
+  { j: 1, nom: 'Saint Marcel', img: (window.GAULES_IMG || {}).marcel, sous: 'Évêque et confesseur', lu: true },
+  { j: 1, nom: 'Saint Vigor de Bayeux', img: (window.GAULES_IMG || {}).vigor, sous: 'Évêque' },
   { j: 1, nom: 'Saint Laurentin', sous: 'Ami de saint Grégoire de Langres', lu: true },
-  { j: 1, nom: 'Saint Lézin d’Angers', img: 'v/gaules/lezin.jpg', sous: 'Évêque' },
-  { j: 3, nom: 'Saint Gwenaël', img: 'v/gaules/gwenael.jpg', sous: 'Second higoumène de Landévennec' },
-  { j: 3, nom: 'Saint Pirmin', img: 'v/gaules/pirmin.jpg', sous: 'Chorévêque titulaire de Meltis' },
-  { j: 4, nom: 'Saint Amans de Rodez', img: 'v/gaules/amans.jpg', sous: 'Évêque' }
+  { j: 1, nom: 'Saint Lézin d’Angers', img: (window.GAULES_IMG || {}).lezin, sous: 'Évêque' },
+  { j: 3, nom: 'Saint Gwenaël', img: (window.GAULES_IMG || {}).gwenael, sous: 'Second higoumène de Landévennec' },
+  { j: 3, nom: 'Saint Pirmin', img: (window.GAULES_IMG || {}).pirmin, sous: 'Chorévêque titulaire de Meltis' },
+  { j: 4, nom: 'Saint Amans de Rodez', img: (window.GAULES_IMG || {}).amans, sous: 'Évêque' }
 ];
 const MOIS_C = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 const MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
