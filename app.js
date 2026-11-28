@@ -259,6 +259,7 @@ function herosAccueil(j) {
 function changerJourHeros(sens) {
   const avant = $('.heros2 .heros2-imgs img.on');
   const src = avant && avant.getAttribute('src'), flou = avant && avant.classList.contains('flou');
+  const plAvant = $('.heros2 .pile-blocs .bloc.on .place'), topAvant = plAvant ? plAvant.offsetTop + 'px' : ''; /* la date garde sa place pendant le glissement */
   rendre();
   const h = $('.heros2'); if (!h || !src) return;
   const o = document.createElement('img'); o.className = 'heros2-ancien' + (flou ? ' flou' : ''); o.src = src; o.alt = '';
@@ -266,8 +267,8 @@ function changerJourHeros(sens) {
   h.classList.remove('jour-suiv', 'jour-prec'); void h.offsetWidth;
   h.classList.add(sens > 0 ? 'jour-suiv' : 'jour-prec');
   /* replace la date sur l'emplacement du saint une fois la mise en page faite */
-  const caler = () => { const df = h.querySelector('.date-fixe'), pl = h.querySelector('.pile-blocs .bloc.on .place'); if (df && pl && df.offsetParent) df.style.top = Math.round(pl.getBoundingClientRect().top - df.offsetParent.getBoundingClientRect().top) + 'px'; }; /* mesure à l'écran : le bloc qui glisse fausse offsetTop */
-  const t0 = performance.now(); const suivre = () => { caler(); if (performance.now() - t0 < 1000) requestAnimationFrame(suivre); }; suivre();
+  const caler = () => { const df = h.querySelector('.date-fixe'), pl = h.querySelector('.pile-blocs .bloc.on .place'); if (df && pl) df.style.top = pl.offsetTop + 'px'; }; /* position dans la mise en page (sans les transformations de l'animation), comme pour le changement de diapo */
+  const dfn = h.querySelector('.date-fixe'); if (dfn && topAvant) dfn.style.top = topAvant; else caler();
   setTimeout(() => { o.remove(); h.classList.remove('jour-suiv', 'jour-prec'); caler(); }, 1000);
 }
 /* Héros : une diapo toutes les 10 s, en fondu ; glisser du doigt pour changer ; le petit trait actif se remplit */
@@ -303,7 +304,7 @@ function herosMontrer(h, k) {
   choisir('.heros2-imgs', k); choisir('.pile-blocs', k); teinteHeros(h, k);
   /* la date reste fixe : posée sur l'emplacement réservé du saint affiché (même hauteur pour tous) */
   const df = h.querySelector('.date-fixe'), pl = h.querySelectorAll('.pile-blocs .bloc')[k].querySelector('.place');
-  df.classList.toggle('cache', !pl); if (pl) df.style.top = pl.offsetTop + 'px';
+  df.classList.toggle('cache', !pl); if (pl && !h.classList.contains('jour-suiv') && !h.classList.contains('jour-prec')) df.style.top = pl.offsetTop + 'px'; /* pendant le changement de jour, la mise en page bouge : on ne la mesure pas */
   pts.forEach((x, i) => { x.classList.remove('on', 'fait'); if (i < k) x.classList.add('fait'); });
   void pts[k].offsetWidth; pts[k].classList.add('on');
 }
