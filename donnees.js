@@ -251,7 +251,7 @@ const PRIERES = {
     ['Accorde-moi un sommeil paisible et tranquille ; envoie ton Ange gardien pour me protéger de tout mal.'],
     ['Entre tes mains, Seigneur, je remets mon âme et mon corps ; bénis-moi, aie pitié de moi, et accorde-moi la vie éternelle. Amen.']
   ] },
-  avantRepas: { titre: 'Avant le repas', sous: 'Bénédiction de la table', image: 'v/repas-avant-cuisine.jpg', blocs: [
+  avantRepas: { titre: 'Avant le repas', sous: 'Bénédiction de la table', image: 'v/repas-avant-christ.jpg', blocs: [
     ['Les yeux de tous espèrent en toi, Seigneur, et tu leur donnes la nourriture en son temps ; tu ouvres ta main et tu rassasies tout être vivant selon ta bienveillance.'],
     ['Notre Père…'],
     ['Christ notre Dieu, bénis la nourriture et la boisson de tes serviteurs, car tu es saint, maintenant et toujours et aux siècles des siècles. Amen.']

@@ -539,6 +539,15 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     <div class="sec-tete"><div><h2 class="h2">Fêtés ce jour</h2></div><button class="lien-souligne" data-go="saints"><span>Tous les saints</span>${I.fleche}</button></div>
     <div class="carrousel">${j.fetes.filter(id => !idsHeros(j).includes(id)).map(id => { const x = D.SAINTS[id]; return `<button class="carte-saint" data-go="saint-${id}">${x.image ? `<img src="${x.image}" alt="">` : `<span class="lettre-fond">${x.nom.replace(/^(Saint|Vénérable Père)\s+/, '')[0]}</span>`}<span class="nom">${titreCarte(nomCourt(x.nom))}${x.auteur ? `<span class="aut">${x.auteur}</span>` : ''}</span><span class="fl">${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 13)}</span></button>`; }).join('')}</div>
   </section>${j.fetes.some(id => !idsHeros(j).includes(id)) ? '' : '-->'}
+  ${(() => { /* petit bloc calendrier : la date du jour et les fêtes du mois */
+    const d = dateDe(etat.jour), cle = etat.jour.slice(0, 7);
+    let f = Object.entries(FETES).filter(([k]) => k.startsWith(cle));
+    const titreF = f.length ? 'Fêtes du mois' : 'Prochaine fête';
+    if (!f.length) f = Object.entries(FETES).filter(([k]) => k > etat.jour).sort().slice(0, 1);
+    return `<section class="sec sec-cal"><button class="acc-cal" data-go="calendrier">
+      <span class="acc-cal-date"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${MOIS_C[d.getMonth()]}</small></span>
+      <span class="acc-cal-tx"><span class="acc-cal-h">${titreF}</span>${f.slice(0, 2).map(([k, n]) => `<span class="acc-cal-f"><b>${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</b> ${esc(n)}</span>`).join('')}</span>
+      <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></section>`; })()}
   <section class="sec sec-priere">
     <div class="grandes-cartes">
       ${soir() ? `<button class="grande-carte gc-priere" data-go="priere-soir"><img src="v/bandeau-soir.svg" alt=""><span class="in"><span class="sur">À cette heure</span><span class="t">Prières du soir</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>`
@@ -843,7 +852,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
       ${s ? `<button class="cal-saint" data-act="ouvrir-jour-${choisi}">${medaillon(s)}<span><small>Saint du jour</small>${esc(nomCourt(s.nom))}</span><span class="cal-go">Ouvrir ${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`
         : `<p class="cal-note">Saints et lectures de ce jour : disponibles dans l’app iPhone.</p>`}
     </div>`;
-  return `<div class="cal" style="padding-top:116px">
+  return `<div class="cal" style="padding-top:84px">
     <h1 class="h1 pad cal-titre" style="font-size:44px;font-weight:600">Calendrier</h1>
     <div class="cal-carte">
       <div class="cal-tete">
@@ -859,7 +868,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
     <p class="rg-h cal-h">Carêmes</p>
     <div class="cal-cars">${careme.filter(c => c[3] >= AUJ).map(c => { const enCours = c[2] <= AUJ, tot = jours(c[2], c[3]) + 1, fait = enCours ? jours(c[2], AUJ) + 1 : 0;
       return `<div class="cal-car${enCours ? ' en-cours' : ''}"><div class="cal-car-l"><span class="cal-nom">${c[0]}</span>${enCours ? `<span class="cal-badge">En cours</span>` : `<span class="cal-badge cal-avenir">À venir</span>`}</div><small>${c[1]}</small>${enCours ? `<div class="cal-barre"><i style="width:${Math.round(fait / tot * 100)}%"></i></div><small class="cal-reste">Jour ${fait} sur ${tot} · encore ${tot - fait} jour${tot - fait > 1 ? 's' : ''}</small>` : `<small class="cal-reste">Dans ${jours(AUJ, c[2])} jour${jours(AUJ, c[2]) > 1 ? 's' : ''} · ${tot} jour${tot > 1 ? 's' : ''} de jeûne</small>`}</div>`; }).join('')}</div>
-    <p class="pad cal-note" style="margin-top:14px">Règles de jeûne indicatives : demandez conseil à votre autorité spirituelle.</p>
+    <p class="pad cal-note cal-avert" style="margin-top:14px">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>', 17)}<span>Règles de jeûne indicatives : demandez conseil à votre autorité spirituelle.</span></p>
   </div>`;
 } };
 
@@ -1027,7 +1036,7 @@ PAGES.carte = { onglet: 'carte', plein: true, rendre(mode) {
 }, apres(mode) { dessinerCarte(MODES[mode] ? mode : 'paroisses'); } };
 
 /* icônes des épingles, style iOS : glyphes pleins et arrondis (croix orthodoxe, saint auréolé, flamme de lampade) */
-const icoEglise = () => `<g fill="#fff"><rect x="-1.15" y="-8.4" width="2.3" height="16.8" rx="1.15"/><rect x="-2.9" y="-6.1" width="5.8" height="2.1" rx="1.05"/><rect x="-5.2" y="-2.6" width="10.4" height="2.3" rx="1.15"/><rect x="-3.7" y="3.4" width="7.4" height="2.1" rx="1.05" transform="rotate(-20 0 4.45)"/></g>`;
+const icoEglise = () => `<g fill="#fff"><path d="M0-9.2c.5 1.5 4.6 3.2 4.6 6.1 0 .8-.4 1.3-1 1.5H-3.6c-.6-.2-1-.7-1-1.5 0-2.9 4.1-4.6 4.6-6.1z"/><rect x="-5.2" y="-.9" width="10.4" height="9" rx="1.2"/><path d="M-1.6 8.1V5.2a1.6 1.6 0 013.2 0v2.9z" fill="rgba(0,0,0,.28)"/></g>`;
 const icoSaint = `<g fill="#fff"><path d="M0-9.4a4.9 4.9 0 0 1 4.9 4.9H3.3a3.3 3.3 0 0 0-6.6 0H-4.9A4.9 4.9 0 0 1 0-9.4z" opacity=".85"/><circle cy="-3.3" r="2.6"/><path d="M-5.4 7.8c0-3.4 2.4-5.6 5.4-5.6s5.4 2.2 5.4 5.6c0 .6-.4.9-.9.9H-4.5c-.5 0-.9-.3-.9-.9z"/></g>`;
 const icoRelique = () => `<g fill="#fff"><path d="M.4-9.2c.3 2.3 1.8 3.4 3.1 5 1.2 1.5 1.9 3.1 1.9 4.9C5.4 3.9 3 6.6 0 6.6S-5.4 3.9-5.4.7c0-2 1-3.8 2.5-5-.1 1.4.4 2.6 1.4 3.2-.3-3 .4-6.2 1.9-8.1z"/></g>`;
 function dessinerCarte(mode) {

@@ -1759,3 +1759,27 @@ img[src*="logo-couleur"]{border-radius:0!important}
 :root[data-dx="sombre"] .cal-badge,:root[data-dx="profond"] .cal-badge{background:#fff;color:#141414}
 .cal-badge.cal-avenir,:root[data-dx="sombre"] .cal-badge.cal-avenir,:root[data-dx="profond"] .cal-badge.cal-avenir{background:var(--gris);color:var(--titre)}
 .cal-fiche{animation:none}
+
+/* Calendrier : noms des fêtes et carêmes en police droite (nom en gras, date en italique), avertissement */
+.cal-liste .cal-nom,.cal-cars .cal-nom{font-family:var(--sans);font-size:16px;font-weight:600;letter-spacing:-.01em}
+.cal-liste .cal-nom{font-weight:500}
+.cal-cars .cal-car>small:not(.cal-reste){font-style:italic}
+.cal-avert{display:flex;gap:8px;align-items:flex-start}
+.cal-avert svg{flex:none;margin-top:1px}
+:root[data-dx="sombre"] .cal-barre i,:root[data-dx="profond"] .cal-barre i{background:#fff}
+:root[data-dx="sombre"] .cal-car small,:root[data-dx="profond"] .cal-car small,:root[data-dx="sombre"] .cal-car .cal-nom,:root[data-dx="profond"] .cal-car .cal-nom{color:#fff}
+:root[data-dx="sombre"] .cal-car .cal-reste,:root[data-dx="profond"] .cal-car .cal-reste{color:rgba(255,255,255,.7)}
+/* Accueil : petit bloc calendrier */
+.sec-cal{padding:0 14px}
+.acc-cal{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:12px 44px 12px 12px;border-radius:22px;background:var(--carte);box-shadow:0 1px 0 var(--trait),0 12px 30px -22px rgba(0,0,0,.35);text-align:left}
+.acc-cal-date{width:58px;height:64px;flex:none;border-radius:16px;background:var(--gris);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.acc-cal-date b{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--titre);margin:2px 0}
+.acc-cal-date small{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rouge-fonce)}
+.acc-cal-date small:last-child{color:var(--doux)}
+.acc-cal-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.acc-cal-h{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--doux)}
+.acc-cal-f{font-size:14.5px;line-height:1.35;color:var(--titre);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acc-cal-f b{font-weight:600}
+.acc-cal-fl{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--doux)}
+.sec.sec-cal{margin-top:26px}
+.sec-cal+.sec-priere{margin-top:12px}
