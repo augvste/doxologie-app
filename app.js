@@ -888,6 +888,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const nc = sel == null ? 0 : nbCom(sel);
   const barre = sel == null
     ? `<button class="bib-bt bib-retour" data-act="retour" aria-label="Retour">${I.flecheG}</button>
+       <span style="flex:1"></span>
        <div class="bib-bt bib-ref-btn"><button data-act="choisir-livre" aria-label="Choisir un livre">Jean</button><button data-act="choisir-chap" aria-label="Choisir un chapitre">1${sv('<path d="M8 10l4 4 4-4"/>', 14)}</button></div>
        <span style="flex:1"></span>
        <div class="bib-bt bib-outils">
@@ -1481,7 +1482,7 @@ function fermerFeuille(anime) {
   /* la feuille redescend et le voile s'efface, puis on les retire */
   [v, f].forEach(x => { if (x) { x.removeAttribute('id'); x.classList.add('sort'); } });
   if (f?.classList.contains('feuille-rch')) document.activeElement?.blur();
-  setTimeout(() => { v?.remove(); f?.remove(); }, f?.classList.contains('feuille-rch') ? 400 : 300);
+  setTimeout(() => { v?.remove(); f?.remove(); }, f?.classList.contains('feuille-rch') ? 400 : 380);
 }
 /* ---------- compte (démo : rien n'est envoyé, le mot de passe n'est jamais gardé) ---------- */
 /* saints proposés comme patron : d'abord ceux dont on a l'icône (elle devient la photo de profil) */

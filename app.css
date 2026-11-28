@@ -2332,6 +2332,18 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .feuille .tete::after,.cc-tete::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(var(--fond),color-mix(in srgb,var(--fond) 0%,transparent));pointer-events:none}
 
 /* Bible : la capsule livre / chapitre bien au centre de la barre */
-.bib-barre:not(.fixe) .bib-ref-btn{position:absolute;left:50%;transform:translateX(-50%)}
+
 
 .feuille{overscroll-behavior:contain}
+
+/* ouvertures et fermetures plus fluides : courbe « ressort amorti » à l'ouverture, sortie douce, sur la carte graphique */
+.feuille{animation:feuille .5s cubic-bezier(.32,.72,0,1) both;will-change:transform}
+@keyframes feuille{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
+.feuille.sort{animation:fe-sort .36s cubic-bezier(.4,0,.7,.2) forwards}
+@keyframes fe-sort{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,105%,0)}}
+.feuille-voile{animation:fv-entre .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fv-entre{from{opacity:0}to{opacity:1}}
+.feuille-voile.sort{animation:fv-sort .36s ease forwards}
+@keyframes fv-sort{from{opacity:1}to{opacity:0}}
+.bib-sel.anim>*{animation-duration:.55s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+.bib-barre.anim>*,.bib-barre.revient>*{animation-duration:.45s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
