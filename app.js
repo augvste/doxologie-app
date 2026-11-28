@@ -1790,6 +1790,8 @@ const ICONE_LIVRE = (() => { const m = {}, p = (fig, ids) => ids.split(' ').forE
   p('luc', 'actesdesapotres'); p('jean', '1jean 2jean 3jean apocalypse'); p('pierre', '1pierre 2pierre');
   p('paul', 'romains 1corinthiens 2corinthiens galates ephesiens philippiens colossiens 1thessaloniciens 2thessaloniciens 1timothee 2timothee tite philemon hebreux');
   p('maccabees', '1maccabees 2maccabees 3maccabees 4maccabees'); p('sirac', 'sagessedesirac'); p('manasse', 'prieredemanasse');
+  /* pas d'icône byzantine trouvée pour ces figures : l'abréviation reste */
+  for (const k in m) if (['esdras', 'tobie', 'sirac', 'manasse'].includes(m[k])) delete m[k];
   return m; })();
 function feuilleLivres(deplier) {
   let test = lire('testament', 'tout'), q = '';
