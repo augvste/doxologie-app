@@ -1860,14 +1860,43 @@ function feuilleCommentaires(k) {
     <p class="cp-n">${n} commentaire${n > 1 ? 's' : ''}</p>
     ${coms.map((c, i) => `<article class="cp-carte">
       <div class="cp-tete"><img src="${c.image}" alt=""><span><b>${esc(c.auteur)}</b><small>${esc(c.oeuvre)}</small></span></div>
-      ${c.texte ? `<p class="cp-tx">${esc(c.texte)}</p><div class="cp-pied"><button class="cp-suite" data-cp="${i}">Lire la suite</button><button class="cp-lien" data-act="bientot">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`
-        : `<p class="cp-vide">Le texte de ce commentaire sera bientôt disponible.</p><div class="cp-pied"><span></span><button class="cp-lien" data-act="bientot">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`}
+      ${c.texte ? `<p class="cp-tx">${esc(c.texte)}</p><div class="cp-pied"><button class="cp-suite" data-cp="${i}">Lire la suite</button><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`
+        : `<p class="cp-vide">Le texte de ce commentaire sera bientôt disponible.</p><div class="cp-pied"><span></span><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`}
     </article>`).join('')}`,
     f => {
       f.classList.add('feuille-cp');
       $$('.cp-suite', f).forEach(b => b.onclick = () => { const p = b.closest('.cp-carte').querySelector('.cp-tx'), o = p.classList.toggle('ouvert'); b.textContent = o ? 'Réduire' : 'Lire la suite'; });
       /* « Lire la suite » seulement si le texte est coupé */
       requestAnimationFrame(() => $$('.cp-tx', f).forEach(p => { if (p.scrollHeight <= p.clientHeight + 2) { const b = p.parentElement.querySelector('.cp-suite'); if (b) b.style.visibility = 'hidden'; } }));
+    });
+}
+/* Lire un commentaire en entier : texte aéré, taille réglable, retour à la liste.
+   Prototype : la suite des textes est une paraphrase de démonstration. */
+const COM_SUITE = [
+  ['Le Verbe n’a pas commencé d’être : il était, dit l’évangéliste, et ce mot suffit à écarter toute idée d’un temps où il n’aurait pas été. Avant toute création, avant les siècles, le Fils demeure avec le Père, de même nature que lui.',
+   'S’il est « auprès de Dieu », c’est qu’il est distinct du Père selon la personne ; s’il « est Dieu », c’est qu’il lui est égal selon la nature. Ainsi Jean garde à la fois l’unité de la divinité et la distinction des personnes.',
+   'Celui qui lit ces paroles avec foi apprend donc à adorer le Fils avec le Père, sans les confondre et sans les séparer.'],
+  ['Le Verbe dont parle l’évangéliste n’est pas une parole qui passe, prononcée puis évanouie. C’est la Parole par laquelle tout a été fait, qui demeure immuable tandis que toute chose change.',
+   'Notre propre parole naît dans le cœur avant d’être dite ; ainsi, d’une manière bien plus haute, le Verbe est éternellement dans le Père. Mais l’image reste faible, car notre pensée commence, tandis que le Verbe n’a pas de commencement.',
+   'Que l’esprit s’élève donc au-dessus de tout ce qui est créé, pour contempler celui par qui tout a été créé.'],
+  ['Les autres évangélistes commencent par la naissance selon la chair ; Jean, lui, s’élance d’abord vers la génération éternelle, comme l’aigle qui fixe le soleil.',
+   'Il ne dit pas « au commencement fut fait », mais « au commencement était » : il montre ainsi que le Fils n’a pas eu de début. Écoutons-le avec crainte et avec amour, car il ne parle pas de lui-même, mais par l’Esprit qui le fait parler.',
+   'C’est pourquoi l’Église place ces paroles au cœur de la nuit de Pâques : la lumière du Verbe éternel éclaire la Résurrection.']];
+function feuilleCommentaire(v, i) {
+  const c = D.COMMENTAIRES[i] || D.COMMENTAIRES[0], suite = COM_SUITE[i] || [];
+  const paras = (c.texte ? [c.texte.replace(/\s*(\.\.\.|…)\s*$/, '…')] : []).concat(suite);
+  let taille = lire('tailleCom', 19);
+  feuille(`<div class="cc-tete"><button class="cc-retour" data-act="com-${v}" aria-label="Retour aux commentaires">${I.flecheG}</button><span></span><button class="fermer" data-ferme aria-label="Fermer">${I.croix}</button></div>
+    <div class="cc-auteur"><img src="${c.image}" alt=""><p class="eb gris">Commentaire patristique</p><h2>${esc(c.auteur)}</h2><p class="cc-oeuvre">${esc(c.oeuvre)}</p></div>
+    <div class="cp-verset"><small>Jean 1, ${v + 1}</small><p>${esc(D.JEAN1.fr[v])}</p></div>
+    <div class="cc-taille"><span>Taille du texte</span><div><button data-t="-1" aria-label="Plus petit">A</button><button data-t="1" aria-label="Plus grand">A</button></div></div>
+    <div class="cc-texte" style="font-size:${taille}px">${paras.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+    <p class="cc-source">Source : ${esc(c.oeuvre)}. Dans ce prototype, la suite du texte est une paraphrase de démonstration.</p>
+    <div class="cc-actions"><button data-act="com-${v}">${sv('<path d="M15 6l-6 6 6 6"/>', 16)}Tous les commentaires</button><button data-act="bientot">${sv('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', 16)}Partager</button></div>`,
+    f => {
+      f.classList.add('feuille-cc');
+      const t = $('.cc-texte', f);
+      $$('.cc-taille button', f).forEach(b => b.onclick = () => { taille = Math.max(15, Math.min(26, taille + +b.dataset.t)); ecrire('tailleCom', taille); t.style.fontSize = taille + 'px'; });
     });
 }
 /* Signaler un bug ou une erreur (prototype : rien n'est réellement envoyé) */
@@ -2059,6 +2088,7 @@ function action(a, el) {
   if (a.startsWith('liturg-')) { const l = a.slice(7); etat.bilingue = !!LANGUES2[l]; if (LANGUES2[l]) { etat.langue2 = l; ecrire('langue2', l); } else { etat.latinSeul = false; ecrire('latinSeul', false); } ecrire('bilingue', etat.bilingue); rendre(); majReglagesBible(); return; }
   if (a.startsWith('liturgaff-')) { etat.latinSeul = a.endsWith('seule'); ecrire('latinSeul', etat.latinSeul); rendre(); majReglagesBible(); return; }
   if (a === 'commentaires') return feuilleCommentaires();
+  if (a.startsWith('com-plein-')) { const [v, i] = a.slice(10).split('-').map(Number); return feuilleCommentaire(v, i); }
   if (a.startsWith('com-')) return feuilleCommentaires(+a.slice(4));
   if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');
   if (a.startsWith('surl-')) { const cle = 'Jean 1, ' + (etat.verset + 1), c = a.slice(5); if (etat.surl[cle] === c) delete etat.surl[cle]; else etat.surl[cle] = c; ecrire('surl', etat.surl); dire(etat.surl[cle] ? 'Verset surligné' : 'Surlignage retiré'); return rendre(); }

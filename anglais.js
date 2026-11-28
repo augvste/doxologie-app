@@ -266,6 +266,8 @@ window.EN = { t: {
   'Commentaire complet': 'Full commentary',
   'Le texte de ce commentaire sera bientôt disponible.': 'The text of this commentary will be available soon.',
   'Les livres': 'The books',
+  'Commentaire patristique': 'Patristic commentary',
+  'Tous les commentaires': 'All commentaries',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

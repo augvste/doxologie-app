@@ -2295,3 +2295,27 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .cp-suite{font-size:14.5px;font-weight:600;color:var(--doux);padding:6px 0}
 .cp-lien{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;background:var(--gris);font-size:14px;font-weight:600;color:var(--titre)}
 .cp-tete span{text-align:left;align-items:flex-start}
+
+/* Commentaire complet */
+.feuille.feuille-cc{height:92%;max-height:none}
+.cc-tete{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin-bottom:18px}
+.cc-tete span{text-align:center;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--doux)}
+.cc-retour{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.06);color:var(--titre)}
+:root[data-dx="sombre"] .cc-retour{background:rgba(255,255,255,.1)}
+.cc-auteur{text-align:center;margin-bottom:20px}
+.cc-auteur img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--trait),0 12px 26px -14px rgba(0,0,0,.5);margin-bottom:12px}
+.cc-auteur .eb{margin:0 0 6px;font-size:11.5px}
+.cc-auteur h2{margin:0 auto;max-width:300px;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--titre)}
+.cc-oeuvre{margin:6px 0 0;font-size:14px;color:var(--doux)}
+.cc-taille{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px;font-size:13px;color:var(--doux)}
+.cc-taille div{display:flex;border-radius:999px;background:var(--gris);padding:3px}
+.cc-taille button{width:40px;height:30px;border-radius:999px;font-family:"EB Garamond",Georgia,serif;color:var(--titre)}
+.cc-taille button:first-child{font-size:14px}
+.cc-taille button:last-child{font-size:20px}
+.cc-taille button:active{background:var(--carte)}
+.cc-texte{font-family:"EB Garamond",Georgia,serif;line-height:1.7;color:var(--titre);padding:0 4px}
+.cc-texte p{margin:0 0 1em}
+.cc-texte p:first-child::first-letter{font-size:2.6em;line-height:.9;float:left;margin:.06em .1em 0 0;font-weight:600}
+.cc-source{margin:6px 4px 18px;font-size:13px;line-height:1.45;color:var(--doux)}
+.cc-actions{display:flex;gap:10px;padding-bottom:10px}
+.cc-actions button{flex:1;height:46px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gris);font-size:14.5px;font-weight:600;color:var(--titre)}
