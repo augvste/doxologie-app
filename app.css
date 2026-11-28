@@ -2458,3 +2458,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* le mois qui glisse reste dans la carte du calendrier (rien ne dépasse sur les côtés) */
 .cal-carte{overflow:hidden;overflow:clip}
+
+/* Bible : la barre du livre colle davantage au logo (moins de vide entre les deux) */
+.bib-barre:not(.fixe){padding-top:70px}
