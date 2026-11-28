@@ -556,7 +556,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     const titreF = f.length ? 'Fêtes du mois' : 'Prochaine fête';
     if (!f.length) f = Object.entries(FETES).filter(([k]) => k > etat.jour).sort().slice(0, 1);
     return `<section class="sec sec-cal"><button class="acc-cal" data-go="calendrier">
-      <span class="acc-cal-date"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${MOIS_C[d.getMonth()]}</small></span>
+      ${f[0] && FETES_IMG[f[0][0]] ? `<span class="acc-cal-ico"><img src="${FETES_IMG[f[0][0]]}" alt=""></span>` : `<span class="acc-cal-date"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><small>${MOIS_C[d.getMonth()]}</small></span>`}
       <span class="acc-cal-tx"><span class="acc-cal-h">${titreF}</span>${f.slice(0, 2).map(([k, n]) => `<span class="acc-cal-f"><b>${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</b> ${esc(n)}</span>`).join('')}</span>
       <span class="gc-fl acc-cal-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></section>`; })()}
   <section class="sec sec-priere">
@@ -821,6 +821,8 @@ PAGES.bible = { onglet: 'bible', rendre() {
 } };
 
 /* Calendrier */
+/* icônes des fêtes (à compléter) */
+const FETES_IMG = { '2026-11-21': 'v/il-est-digne2.jpg' };
 const FETES = { '2026-11-21': 'Entrée au Temple de la Très Sainte Mère de Dieu', '2026-12-25': 'Nativité de notre Seigneur Jésus-Christ', '2027-01-06': 'Théophanie de notre Seigneur', '2027-02-02': 'Sainte Rencontre du Seigneur', '2026-09-08': 'Nativité de la Très Sainte Mère de Dieu', '2026-09-14': 'Exaltation de la Sainte Croix' };
 function jeune(d) {
   const iso = isoDe(d), m = d.getMonth() + 1, j = d.getDate();
@@ -838,30 +840,31 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
   const [a, m] = etat.mois, prem = new Date(a, m, 1), nb = new Date(a, m + 1, 0).getDate();
   const dec = (prem.getDay() + 6) % 7;
   const choisi = etat.jourChoisi || AUJ;
-  let cases = '<span></span>'.repeat(dec);
-  for (let k = 1; k <= nb; k++) {
-    const d = new Date(a, m, k), iso = isoDe(d);
-    const cls = ['cal-j']; if (d.getDay() === 0) cls.push('dim'); if (iso === AUJ) cls.push('auj'); if (iso === choisi) cls.push('sel'); if (FETES[iso]) cls.push('fete');
-    cases += `<button class="${cls.join(' ')}" data-act="jourcal-${iso}" aria-label="${dateLongue(iso)}"><b>${k}</b><span class="pts">${FETES[iso] ? '<i class="f"></i>' : ''}${jeune(d) ? '<i class="j"></i>' : ''}</span></button>`;
-  }
-  const moisCle = a + '-' + String(m + 1).padStart(2, '0');
-  const fetesMois = Object.entries(FETES).filter(([k]) => k.startsWith(moisCle));
   /* carêmes selon le calendrier choisi (dates civiles ; Pâques 2027 le 2 mai pour les deux calendriers) */
   const careme = etat.calendrier === 'julien'
     ? [['Carême de la Nativité', 'du 28 novembre 2026 au 6 janvier 2027', '2026-11-28', '2027-01-06'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'du 28 juin au 11 juillet 2027', '2027-06-28', '2027-07-11'], ['Jeûne de la Dormition', 'du 14 au 27 août 2027', '2027-08-14', '2027-08-27']]
     : [['Carême de la Nativité', 'du 15 novembre au 24 décembre 2026', '2026-11-15', '2026-12-24'], ['Grand Carême', 'du 15 mars au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'le 28 juin 2027 (un seul jour cette année)', '2027-06-28', '2027-06-28'], ['Jeûne de la Dormition', 'du 1ᵉʳ au 14 août 2027', '2027-08-01', '2027-08-14']];
+  const enCareme = iso => careme.some(c => iso >= c[2] && iso <= c[3]);
+  let cases = '<span></span>'.repeat(dec);
+  for (let k = 1; k <= nb; k++) {
+    const d = new Date(a, m, k), iso = isoDe(d);
+    const cls = ['cal-j']; if (d.getDay() === 0) cls.push('dim'); if (iso === AUJ) cls.push('auj'); if (iso === choisi) cls.push('sel'); if (FETES[iso]) cls.push('fete'); if (FETES[iso] && enCareme(iso)) cls.push('fete-car');
+    cases += `<button class="${cls.join(' ')}" data-act="jourcal-${iso}" aria-label="${dateLongue(iso)}"><b>${k}</b><span class="pts">${FETES[iso] ? '<i class="f"></i>' : ''}${jeune(d) ? '<i class="j"></i>' : ''}</span></button>`;
+  }
+  const moisCle = a + '-' + String(m + 1).padStart(2, '0');
+  const fetesMois = Object.entries(FETES).filter(([k]) => k.startsWith(moisCle));
   const jours = (x, y) => Math.round((dateDe(y) - dateDe(x)) / 864e5);
   const surMoisCourant = a === +AUJ.slice(0, 4) && m === +AUJ.slice(5, 7) - 1;
   /* fiche du jour choisi */
   const dd = dateDe(choisi), J = D.JOURS[choisi], jn = jeune(dd), f = FETES[choisi], s = J && D.SAINTS[J.une];
-  const pastilles = [J ? `<span class="cal-p">Ton ${J.ton}</span>` : '', jn ? `<span class="cal-p cal-p-j"><i></i>${J ? esc(J.jeune) : 'Jour de jeûne'}</span>` : `<span class="cal-p"><i class="libre"></i>Pas de jeûne</span>`, f ? `<span class="cal-p cal-p-f"><i></i>Fête</span>` : ''].join('');
+  const pastilles = [J ? `<span class="cal-p">Ton ${J.ton}</span>` : '', jn ? `<span class="cal-p cal-p-j"><i></i>${J ? esc(J.jeune) : 'Jour de jeûne'}</span>` : `<span class="cal-p"><i class="libre"></i>Pas de jeûne</span>`, f ? `<span class="cal-p cal-p-f${enCareme(choisi) ? ' en-car' : ''}"><i></i>${enCareme(choisi) ? 'Fête en temps de carême' : 'Fête'}</span>` : ''].join('');
   const fiche = `<div class="cal-fiche">
       <p class="eb">${choisi === AUJ ? 'Aujourd’hui' : dd.toLocaleDateString('fr-FR', { weekday: 'long' })}</p>
       <h2>${dd.getDate()} ${MOIS[dd.getMonth()]}${dd.getFullYear() !== new Date().getFullYear() ? ' ' + dd.getFullYear() : ''}</h2>
       ${f ? `<p class="cal-fete">${esc(f)}</p>` : ''}
       <div class="cal-ps">${pastilles}</div>
       ${s ? `<button class="cal-saint" data-act="ouvrir-jour-${choisi}">${medaillon(s)}<span><small>Saint du jour</small>${esc(nomCourt(s.nom))}</span><span class="cal-go">Ouvrir ${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`
-        : `<p class="cal-note">Saints et lectures de ce jour : disponibles dans l’app iPhone.</p>`}
+        : `<p class="cal-note">Démo : les saints et les lectures de ce jour ne sont pas encore chargés (seuls le 26 et le 27 novembre le sont).</p>`}
     </div>`;
   return `<div class="cal" style="padding-top:84px">
     <h1 class="h1 pad cal-titre" style="font-size:44px;font-weight:600">Calendrier</h1>
@@ -872,7 +875,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
         <button class="cal-nav" data-act="mois+1" aria-label="Mois suivant">${I.droite}</button>
       </div>
       <div class="cal-grille">${(etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(x => `<span class="js">${x}</span>`).join('')}${cases}</div>
-      <div class="cal-leg"><span><i class="f"></i>Fête</span><span><i class="j"></i>Jeûne</span>${surMoisCourant ? '' : `<button data-act="cal-auj">Aujourd’hui</button>`}</div>
+      <div class="cal-leg"><span><i class="f"></i>Fête</span><span><i class="f car"></i>En carême</span><span><i class="j"></i>Jeûne</span>${surMoisCourant ? '' : `<button data-act="cal-auj">Aujourd’hui</button>`}</div>
     </div>
     ${fiche}
     ${fetesMois.length ? `<p class="rg-h cal-h">Grandes fêtes du mois</p><div class="cal-liste">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}"><span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span><span class="cal-nom">${esc(n)}</span></button>`).join('')}</div>` : ''}
@@ -1047,7 +1050,7 @@ PAGES.carte = { onglet: 'carte', plein: true, rendre(mode) {
 }, apres(mode) { dessinerCarte(MODES[mode] ? mode : 'paroisses'); } };
 
 /* icônes des épingles, style iOS : glyphes pleins et arrondis (croix orthodoxe, saint auréolé, flamme de lampade) */
-const icoEglise = () => `<g fill="#fff"><path d="M0-9.2c.5 1.5 4.6 3.2 4.6 6.1 0 .8-.4 1.3-1 1.5H-3.6c-.6-.2-1-.7-1-1.5 0-2.9 4.1-4.6 4.6-6.1z"/><rect x="-5.2" y="-.9" width="10.4" height="9" rx="1.2"/><path d="M-1.6 8.1V5.2a1.6 1.6 0 013.2 0v2.9z" fill="rgba(0,0,0,.28)"/></g>`;
+const icoEglise = () => `<image href="v/icones/paroisse-blanc.png" x="-7.5" y="-7.5" width="15" height="15"/>`;
 const icoSaint = `<g fill="#fff"><path d="M0-9.4a4.9 4.9 0 0 1 4.9 4.9H3.3a3.3 3.3 0 0 0-6.6 0H-4.9A4.9 4.9 0 0 1 0-9.4z" opacity=".85"/><circle cy="-3.3" r="2.6"/><path d="M-5.4 7.8c0-3.4 2.4-5.6 5.4-5.6s5.4 2.2 5.4 5.6c0 .6-.4.9-.9.9H-4.5c-.5 0-.9-.3-.9-.9z"/></g>`;
 const icoRelique = () => `<g fill="#fff"><path d="M.4-9.2c.3 2.3 1.8 3.4 3.1 5 1.2 1.5 1.9 3.1 1.9 4.9C5.4 3.9 3 6.6 0 6.6S-5.4 3.9-5.4.7c0-2 1-3.8 2.5-5-.1 1.4.4 2.6 1.4 3.2-.3-3 .4-6.2 1.9-8.1z"/></g>`;
 function dessinerCarte(mode) {
@@ -1177,8 +1180,7 @@ document.addEventListener('click', e => {
   /* l'épingle touchée se soulève en goutte (avec sa pointe et son ombre au sol), comme dans Plans */
   const coul = g.querySelector('.ep-in circle:nth-child(2)')?.getAttribute('fill') || '#1c2541';
   g.classList.add('choisie'); g.parentNode.appendChild(g);
-  g.insertAdjacentHTML('afterbegin', '<ellipse class="ep-ombre" cx="0" cy="14" rx="8" ry="2.6"/><circle class="ep-onde" cx="0" cy="14" r="6"/>');
-  g.querySelector('.ep-in').insertAdjacentHTML('afterbegin', `<path class="ep-queue" d="M-8.5 8 Q-2.5 15 0 27 Q2.5 15 8.5 8Z" fill="${coul}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`);
+  g.insertAdjacentHTML('afterbegin', '<circle class="ep-onde" r="13"/>');
 }, true);
 function epingleRelacher() {
   $$('.epingle.choisie').forEach(x => { x.classList.remove('choisie'); x.classList.add('relache'); x.querySelectorAll('.ep-onde,.ep-ombre,.ep-queue').forEach(e => e.remove()); setTimeout(() => x.classList.remove('relache'), 400); });
@@ -1879,7 +1881,7 @@ if (!lire('tuto', false)) {
     setTimeout(() => { a.cancel(); b.animate([{ transform: 'scale(.965)', filter: 'brightness(.94)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' }); }, d); };
   const lacher = () => { if (!el) return; relever(el, anim); el = null; anim = null; };
   defile.addEventListener('pointerdown', e => {
-    const b = e.target.closest('button, a, [data-go]'); if (!b || !defile.contains(b)) return;
+    const b = e.target.closest('button, a, [data-go]'); if (!b || !defile.contains(b) || b.closest('.cal-liste, .cal-cars, .cal-grille')) return;
     const r = b.getBoundingClientRect(); if (r.width < 90 || r.height < 56) return;
     el = b; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); enfoncer(b);
   }, { passive: true });

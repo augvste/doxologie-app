@@ -124,6 +124,7 @@ window.EN = { t: {
   'Le': 'The', 'calendrier': 'calendar', 'Pas de jeûne': 'No fast', 'Jour de jeûne': 'Fast day', 'Fête': 'Feast', 'Jeûne': 'Fast', 'Saint du jour': 'Saint of the day', 'Ouvrir': 'Open', 'Saints et lectures de ce jour : disponibles dans l’app iPhone.': 'Saints and readings for this day: available in the iPhone app.', 'Grandes fêtes du mois': 'Great feasts this month', 'Carêmes': 'Fasting seasons', 'En cours': 'Ongoing', 'Règles de jeûne indicatives : demandez conseil à votre père spirituel.': 'Fasting rules are indicative: ask your spiritual father for advice.',
   'Règles de jeûne indicatives : demandez conseil à votre autorité spirituelle.': 'Fasting rules are indicative: ask your spiritual authority for advice.', 'À venir': 'Upcoming',
   'Fêtes du mois': 'Feasts this month', 'Prochaine fête': 'Next feast',
+  'En carême': 'In a fast', 'Fête en temps de carême': 'Feast during a fast', 'Démo : les saints et les lectures de ce jour ne sont pas encore chargés (seuls le 26 et le 27 novembre le sont).': 'Demo: the saints and readings for this day are not loaded yet (only 26 and 27 November are).',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 
