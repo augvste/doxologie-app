@@ -34,7 +34,7 @@ const I = {
   gauche: sv('<path d="M15 5l-7 7 7 7"/>', 22), droite: sv('<path d="M9 5l7 7-7 7"/>', 20), bas: sv('<path d="M6 9l6 6 6-6"/>', 16),
   fleche: sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 20), flecheG: sv('<path d="M19 12H5M11 6l-6 6 6 6"/>', 22),
   coeur: sv('<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>', 22),
-  partage: sv('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>', 22),
+  partage: sv('<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 11H6.5a1.5 1.5 0 00-1.5 1.5v6.5A1.5 1.5 0 006.5 20.5h11a1.5 1.5 0 001.5-1.5v-6.5a1.5 1.5 0 00-1.5-1.5h-2"/>', 22),
   envoyer: sv('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/>', 22),
   drapeau: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 18),
   signet: sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 22), crayon: sv('<path d="M4 20l1-4 11-11 3 3-11 11z"/><path d="M14 6l3 3"/>', 22),
@@ -809,7 +809,7 @@ PAGES.hymnographie = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre
     <p class="sous-t">Tropaires et kondakia du jour</p>
     <div class="orne" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3v18M6.5 8.5h11M8 17.5h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><i></i></div>
   </div>
-  ${h.map(x => `<section class="pad hymne"><p class="genre">${x.genre} <span>· Ton ${x.ton}</span></p><h2>${x.titre}</h2><div class="lecture hymne-texte" style="font-size:${etat.police + 2}px">${lettrine(x.lettrine)}<p>${esc(x.texte)}</p></div><div class="rangee" style="gap:24px;clear:both"><button style="display:inline-flex;gap:8px;align-items:center;color:var(--doux);font-weight:600" data-act="copier-hymne">${I.copier}Copier</button><button style="display:inline-flex;gap:8px;align-items:center;color:var(--doux);font-weight:600" data-act="partager">${I.envoyer}Partager</button></div></section>`).join('')}`;
+  ${h.map(x => `<section class="pad hymne"><p class="genre">${x.genre} <span>· Ton ${x.ton}</span></p><h2>${x.titre}</h2><div class="lecture hymne-texte" style="font-size:${etat.police + 2}px">${lettrine(x.lettrine)}<p>${esc(x.texte)}</p></div><div class="rangee" style="gap:24px;clear:both"><button style="display:inline-flex;gap:8px;align-items:center;color:var(--doux);font-weight:600" data-act="copier-hymne">${I.copier}Copier</button><button style="display:inline-flex;gap:8px;align-items:center;color:var(--doux);font-weight:600" data-act="partager">${I.partage}Partager</button></div></section>`).join('')}`;
 } };
 
 /* Nos vidéos (toujours sombre) */
@@ -929,7 +929,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
       <div class="bib-sel-outils">
         ${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" data-act="surl-${c}" aria-label="Surligner en ${c}" aria-pressed="${etat.surl['Jean 1, ' + (sel + 1)] === c}" style="background:${{ jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' }[c]}"></button>`).join('')}
         <span class="bib-sel-sep"></span>
-        <button class="ib" data-act="signet" aria-label="Ajouter un signet">${I.signet}</button><button class="ib${aNote ? ' a-note' : ''}" data-act="note" aria-label="${aNote ? 'Modifier la note' : 'Ajouter une note'}">${aNote ? I.notePlein : I.note}</button><button class="ib" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" data-act="partager" aria-label="Partager">${I.envoyer}</button>
+        <button class="ib" data-act="signet" aria-label="Ajouter un signet">${I.signet}</button><button class="ib${aNote ? ' a-note' : ''}" data-act="note" aria-label="${aNote ? 'Modifier la note' : 'Ajouter une note'}">${aNote ? I.notePlein : I.note}</button><button class="ib" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" data-act="partager" aria-label="Partager">${I.partage}</button>
       </div></div>`}`;
 } };
 
