@@ -244,7 +244,7 @@ function herosAccueil(j) {
   /* une diapo par saint, puis « Reprendre la lecture » ; on passe de l'une à l'autre en fondu */
   const diapos = [...ids.map(id => { const s = D.SAINTS[id]; return {
     img: s.image, titre: titreSaint(nomCourt(s.nom)),
-    corps: `<p class="resume">${esc(s.extrait || `${s.type} · fêté le ${s.fete}`)}</p><button class="cta cta-vie" data-go="saint-${id}">${livre}<span>Lire la vie</span><i>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 16)}</i></button>` }; }),
+    corps: `<p class="resume">${esc(s.extrait || `${s.type} · fêté le ${s.fete}`)}</p><button class="cta cta-vie" data-go="saint-${id}"><span>Lire la vie</span>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 18)}</button>` }; }),
     { img: 'v/jean-manuscrit.jpg', avant: '<img class="heros-livre" src="v/jean-manuscrit.jpg" alt="Manuscrit de l’Évangile selon saint Jean">', titre: 'Reprendre la lecture<em>Évangile selon saint Jean</em>', corps: `<div class="cta-duo"><button class="cta" data-go="bible">${livre}Reprendre</button><button class="cta cta-2" data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 18)}Chapitres</button></div>` }];
   const on = i => i ? '' : ' on';
   return `<div class="heros2" data-saints="${ids.length}"><div class="heros2-diapo">
@@ -357,9 +357,9 @@ function radioMaj() {
     b.setAttribute('aria-label', RADIO.joue ? 'Mettre en pause' : 'Écouter le direct');
     b.innerHTML = RADIO.joue ? sv('<path d="M8.5 5v14M15.5 5v14"/>', 24) : sv('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', 24); });
   let m = $('#radio-mini');
-  if (RADIO.joue && !$('.radio')) {
+  if (RADIO.joue && !$('#defile .radio')) {   /* (la page qui s'efface ne compte pas) */
     if (!m) { m = document.createElement('div'); m.id = 'radio-mini'; app.appendChild(m); }
-    m.className = 'radio-mini'; m.innerHTML = `${egaliseur}<span class="t">${esc(radioTitreFr())}</span><button data-act="radio" aria-label="Mettre en pause">${sv('<path d="M8 5v14M16 5v14"/>', 18)}</button>`;
+    m.className = 'radio-mini'; m.innerHTML = `<button class="rm-ouvrir" data-act="radio-demande" aria-label="Ouvrir la radio"><span class="rm-pochette"><img src="v/radio-ange.jpg" alt="">${egaliseur}</span><span class="rm-tx"><span class="t">${esc(radioTitreFr())}</span><small>Radio Doxologie · ${RADIO.dem ? 'À la demande' : 'Direct'}</small></span></button><button class="rm-pause" data-act="radio" aria-label="Mettre en pause">${sv('<path d="M8.5 5.5v13M15.5 5.5v13"/>', 18)}</button>`;
   } else if (m) m.remove();
 }
 async function radioTitre() {
@@ -812,28 +812,46 @@ function jeune(d) {
 PAGES.calendrier = { onglet: 'calendrier', rendre() {
   const [a, m] = etat.mois, prem = new Date(a, m, 1), nb = new Date(a, m + 1, 0).getDate();
   const dec = (prem.getDay() + 6) % 7;
+  const choisi = etat.jourChoisi || AUJ;
   let cases = '<span></span>'.repeat(dec);
-  for (let j = 1; j <= nb; j++) {
-    const d = new Date(a, m, j), iso = isoDe(d);
-    const cls = ['jour']; if (d.getDay() === 0) cls.push('dim'); if (iso === AUJ) cls.push('auj'); if (iso === etat.jourChoisi) cls.push('sel');
-    cases += `<button class="${cls.join(' ')}" data-act="jourcal-${iso}" aria-label="${dateLongue(iso)}">${j}<span class="pts">${FETES[iso] ? '<i class="f"></i>' : ''}${jeune(d) ? '<i></i>' : ''}</span></button>`;
+  for (let k = 1; k <= nb; k++) {
+    const d = new Date(a, m, k), iso = isoDe(d);
+    const cls = ['cal-j']; if (d.getDay() === 0) cls.push('dim'); if (iso === AUJ) cls.push('auj'); if (iso === choisi) cls.push('sel'); if (FETES[iso]) cls.push('fete');
+    cases += `<button class="${cls.join(' ')}" data-act="jourcal-${iso}" aria-label="${dateLongue(iso)}"><b>${k}</b><span class="pts">${FETES[iso] ? '<i class="f"></i>' : ''}${jeune(d) ? '<i class="j"></i>' : ''}</span></button>`;
   }
-  const fetesMois = Object.entries(FETES).filter(([k]) => k.startsWith(a + '-' + String(m + 1).padStart(2, '0')));
+  const moisCle = a + '-' + String(m + 1).padStart(2, '0');
+  const fetesMois = Object.entries(FETES).filter(([k]) => k.startsWith(moisCle));
   const careme = [['Carême de la Nativité', 'du 15 novembre au 24 décembre', '2026-11-15', '2026-12-24'], ['Grand Carême', 'du 15 mars 2027 au 1ᵉʳ mai 2027', '2027-03-15', '2027-05-01'], ['Jeûne des Apôtres', 'du 31 mai au 28 juin 2027', '2027-05-31', '2027-06-28'], ['Jeûne de la Dormition', 'du 1ᵉʳ au 14 août 2027', '2027-08-01', '2027-08-14']];
-  const filet = (t) => `<div style="display:flex;align-items:center;gap:14px;margin:36px 14px 18px"><span style="flex:1;height:1px;background:color-mix(in srgb,var(--or-vif) 50%,transparent)"></span><span class="eb">${t}</span><span style="flex:1;height:1px;background:color-mix(in srgb,var(--or-vif) 50%,transparent)"></span></div>`;
-  return `<div style="padding-top:110px">
-    <h1 class="h1s pad" style="font-size:46px">Calendrier</h1>
-    <div class="pad" style="display:flex;align-items:center;justify-content:space-between;margin-top:26px">
-      <div><span style="font-family:var(--serif);font-size:36px;color:var(--titre)">${MOIS[m][0].toUpperCase() + MOIS[m].slice(1)}</span> <span style="font-family:var(--serif);font-weight:700;color:var(--rouge-fonce);font-size:18px">${a}</span></div>
-      <div class="rangee" style="gap:8px"><button class="ib" style="background:var(--carte);box-shadow:var(--ombre);width:44px;height:44px" data-act="mois-1" aria-label="Mois précédent">${I.gauche}</button><button class="ib" style="background:var(--carte);box-shadow:var(--ombre);width:44px;height:44px" data-act="mois+1" aria-label="Mois suivant">${I.droite}</button></div>
+  const jours = (x, y) => Math.round((dateDe(y) - dateDe(x)) / 864e5);
+  const surMoisCourant = a === +AUJ.slice(0, 4) && m === +AUJ.slice(5, 7) - 1;
+  /* fiche du jour choisi */
+  const dd = dateDe(choisi), J = D.JOURS[choisi], jn = jeune(dd), f = FETES[choisi], s = J && D.SAINTS[J.une];
+  const pastilles = [J ? `<span class="cal-p">Ton ${J.ton}</span>` : '', jn ? `<span class="cal-p cal-p-j"><i></i>${J ? esc(J.jeune) : 'Jour de jeûne'}</span>` : `<span class="cal-p"><i class="libre"></i>Pas de jeûne</span>`, f ? `<span class="cal-p cal-p-f"><i></i>Fête</span>` : ''].join('');
+  const fiche = `<div class="cal-fiche">
+      <p class="eb">${choisi === AUJ ? 'Aujourd’hui' : dd.toLocaleDateString('fr-FR', { weekday: 'long' })}</p>
+      <h2>${dd.getDate()} ${MOIS[dd.getMonth()]}${dd.getFullYear() !== new Date().getFullYear() ? ' ' + dd.getFullYear() : ''}</h2>
+      ${f ? `<p class="cal-fete">${esc(f)}</p>` : ''}
+      <div class="cal-ps">${pastilles}</div>
+      ${s ? `<button class="cal-saint" data-act="ouvrir-jour-${choisi}">${medaillon(s)}<span><small>Saint du jour</small>${esc(nomCourt(s.nom))}</span><span class="cal-go">Ouvrir ${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`
+        : `<p class="cal-note">Saints et lectures de ce jour : disponibles dans l’app iPhone.</p>`}
+    </div>`;
+  return `<div class="cal" style="padding-top:110px">
+    <h2 class="titre2 pad"><span class="l1">Le</span><span class="l2">calendrier</span></h2>
+    <div class="cal-carte">
+      <div class="cal-tete">
+        <button class="cal-nav" data-act="mois-1" aria-label="Mois précédent">${I.gauche}</button>
+        <div class="cal-mois"><b>${MOIS[m][0].toUpperCase() + MOIS[m].slice(1)} ${a}</b><small>${calLib()}</small></div>
+        <button class="cal-nav" data-act="mois+1" aria-label="Mois suivant">${I.droite}</button>
+      </div>
+      <div class="cal-grille">${(etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(x => `<span class="js">${x}</span>`).join('')}${cases}</div>
+      <div class="cal-leg"><span><i class="f"></i>Fête</span><span><i class="j"></i>Jeûne</span>${surMoisCourant ? '' : `<button data-act="cal-auj">Aujourd’hui</button>`}</div>
     </div>
-    <p class="eb gris pad" style="margin:8px 0 14px;font-size:11.5px;letter-spacing:.12em">${calLib()}</p>
-    <div class="grille">${(etat.langue === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(x => `<span class="js">${x}</span>`).join('')}${cases}</div>
-    <div class="pad rangee" style="gap:20px;margin-top:18px;color:var(--doux);font-size:15px"><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:8px;height:8px;border-radius:50%;background:var(--or-vif)"></i>Fête</span><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:8px;height:8px;border-radius:50%;background:var(--rouge-fonce)"></i>Jeûne</span><span style="display:inline-flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:50%;border:2px solid var(--or-vif)"></i>Aujourd’hui</span></div>
-    <p class="pad" style="color:var(--doux);font-size:13.5px;line-height:1.5;margin-top:12px">Touchez un jour pour voir son ton, son jeûne, ses saints et ses lectures. Règles de jeûne indicatives — voir votre père spirituel.</p>
-    ${fetesMois.length ? filet('Fêtes majeures du mois') + fetesMois.map(([k, n]) => `<div class="pad" style="display:flex;gap:22px;align-items:baseline;margin-bottom:12px"><span class="it" style="font-size:44px;color:var(--rouge-fonce);width:46px">${+k.slice(8)}</span><span style="font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--titre)">${n}</span></div>`).join('') : ''}
-    ${filet('Carêmes à venir')}
-    ${careme.filter(c => c[3] >= AUJ).map(c => `<div class="pad" style="display:flex;justify-content:space-between;gap:10px;margin-bottom:16px"><div><div style="font-family:var(--serif);font-size:20px;color:var(--titre)">${c[0]}</div><div style="color:var(--doux);font-size:15px;margin-top:4px">${c[1]}</div></div>${c[2] <= AUJ ? '<span class="eb" style="color:var(--rouge-fonce);font-size:11px;letter-spacing:.2em">En cours</span>' : ''}</div>`).join('')}
+    ${fiche}
+    ${fetesMois.length ? `<p class="rg-h cal-h">Grandes fêtes du mois</p><div class="cal-liste">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}"><span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span><span class="cal-nom">${esc(n)}</span></button>`).join('')}</div>` : ''}
+    <p class="rg-h cal-h">Carêmes</p>
+    <div class="cal-liste">${careme.filter(c => c[3] >= AUJ).map(c => { const enCours = c[2] <= AUJ, tot = jours(c[2], c[3]) + 1, fait = enCours ? jours(c[2], AUJ) + 1 : 0;
+      return `<div class="cal-car${enCours ? ' en-cours' : ''}"><div class="cal-car-l"><span class="cal-nom">${c[0]}</span>${enCours ? `<span class="cal-badge">En cours</span>` : `<span class="cal-dans">dans ${jours(AUJ, c[2])} j</span>`}</div><small>${c[1]}</small>${enCours ? `<div class="cal-barre"><i style="width:${Math.round(fait / tot * 100)}%"></i></div><small class="cal-reste">Jour ${fait} sur ${tot} · encore ${tot - fait} jours</small>` : ''}</div>`; }).join('')}</div>
+    <p class="pad cal-note" style="margin-top:14px">Règles de jeûne indicatives : demandez conseil à votre père spirituel.</p>
   </div>`;
 } };
 
@@ -994,16 +1012,16 @@ PAGES.carte = { onglet: 'carte', plein: true, rendre(mode) {
   return `<div class="carte-fond" id="carte"></div>
   <div style="position:absolute;left:0;right:0;top:118px;z-index:15">${segCarte(mode, true)}
     <div class="carrousel" style="margin-top:12px;padding-bottom:6px"><button class="filtre" style="min-width:0;width:46px;padding:0;justify-content:center;border:0;box-shadow:var(--ombre)" data-act="carte-cherche" aria-label="Rechercher">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 20)}</button>${filtres.map(f => `<button class="filtre" style="border:0;box-shadow:var(--ombre)" data-act="${f === 'Juridiction' ? 'juridiction' : 'filtre-liste'}">${f === 'Juridiction' && etat.filtreJur ? esc(etat.filtreJur) : f}${I.bas}</button>`).join('')}</div></div>
-  <button class="carte-ctrl" style="bottom:252px" data-go="liste-${mode}" aria-label="Liste">${I.liste}</button>
-  <button class="carte-ctrl" style="bottom:190px" data-act="ma-position" aria-label="Ma position">${I.position}</button>
-  <button class="carte-ctrl" style="bottom:128px" data-act="calques" aria-label="Légende et fond de carte">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>', 22)}</button>
+  <button class="carte-ctrl" style="bottom:calc(var(--bas) + 236px)" data-go="liste-${mode}" aria-label="Liste">${I.liste}</button>
+  <button class="carte-ctrl" style="bottom:calc(var(--bas) + 174px)" data-act="ma-position" aria-label="Ma position">${I.position}</button>
+  <button class="carte-ctrl" style="bottom:calc(var(--bas) + 112px)" data-act="calques" aria-label="Légende et fond de carte">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>', 22)}</button>
   <div id="fiche-epingle"></div>`;
 }, apres(mode) { dessinerCarte(MODES[mode] ? mode : 'paroisses'); } };
 
-/* icônes des épingles, pleines et lisibles : église à bulbe, saint auréolé, reliquaire */
-const icoEglise = c => `<g fill="#fff"><path d="M0-10.2v3.4M-1.7-8.7h3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M0-6.6c-3.3 1.9-4.2 3.7-3.8 5.6h7.6c.4-1.9-.5-3.7-3.8-5.6z"/><rect x="-4.6" y="-.2" width="9.2" height="6.9" rx=".6"/><path d="M-1.35 6.7V4.1a1.35 1.35 0 012.7 0v2.6z" fill="${c}"/></g>`;
-const icoSaint = `<g fill="#fff"><circle cy="-3.6" r="5.4" opacity=".42"/><circle cy="-3.2" r="2.6"/><path d="M-5.2 7.4c.2-3.3 2.3-5 5.2-5s5 1.7 5.2 5z"/></g>`;
-const icoRelique = c => `<g fill="#fff"><path d="M0-10v4.4M-1.7-8.4h3.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M-5.6-1.6L-4-4.6h8l1.6 3z"/><rect x="-5.2" y="-1.1" width="10.4" height="7.4" rx="1"/><path d="M0 .6v4M-1.6 2.2h3.2" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/></g>`;
+/* icônes des épingles, style épuré : croix orthodoxe (paroisses), saint auréolé, lampade (reliques) */
+const icoEglise = () => `<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M0-8.2v16.4M-2.4-5.4h4.8M-4.9-1.6h9.8M-3.2 4.9l6.4-2.4"/></g>`;
+const icoSaint = `<g fill="#fff"><circle cy="-2.6" r="4.6" fill="none" stroke="#fff" stroke-width="1.3"/><circle cy="-2.6" r="2.3"/><path d="M-5.2 8c.3-2.9 2.4-4.4 5.2-4.4s4.9 1.5 5.2 4.4z"/></g>`;
+const icoRelique = () => `<g fill="#fff"><path d="M0-9.2c2.7 2.8 2.9 5.2.9 6.6-.3.2-.6.3-.9.3s-.6-.1-.9-.3c-2-1.4-1.8-3.8.9-6.6z"/><path d="M-5.4-.8h10.8c0 4-2.4 6.8-5.4 6.8S-5.4 3.2-5.4-.8z"/><path d="M-2.4 7.6h4.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>`;
 function dessinerCarte(mode) {
   const el = $('#carte'); if (!el) return;
   const sombre = document.documentElement.dataset.dx === 'sombre';
@@ -1525,12 +1543,14 @@ function action(a, el) {
   if (a === 'haut') return defile.scrollTo({ top: 0, behavior: 'smooth' });
   if (a === 'ton') return bulleTon(j, el);
   if (a === 'jeune') return bulleJeune(j, el);
-  if (a.startsWith('jour')) {
+  if (a === 'jour-auj' || a === 'jour+1' || a === 'jour-1') {
     if (a === 'jour-auj') etat.jour = AUJ;
     else { const d = dateDe(etat.jour); d.setDate(d.getDate() + (a === 'jour+1' ? 1 : -1)); const iso = isoDe(d); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; }
     return changerJourHeros(a === 'jour-1' ? -1 : 1);
   }
-  if (a.startsWith('jourcal-')) { const iso = a.slice(8); etat.jourChoisi = iso; if (D.JOURS[iso]) { etat.jour = iso; return aller('aujourdhui'); } dire(dateLongue(iso) + (jeune(dateDe(iso)) ? ' · jour de jeûne' : '') + (FETES[iso] ? ' · ' + FETES[iso] : '')); return rendre(); }
+  if (a.startsWith('jourcal-')) { const iso = a.slice(8); etat.jourChoisi = iso; const [y, mo] = iso.split('-').map(Number); etat.mois = [y, mo - 1]; return rendre(); }
+  if (a.startsWith('ouvrir-jour-')) { etat.jour = a.slice(12); return aller('aujourdhui'); }
+  if (a === 'cal-auj') { etat.jourChoisi = AUJ; etat.mois = [+AUJ.slice(0, 4), +AUJ.slice(5, 7) - 1]; return rendre(); }
   if (a.startsWith('mois')) { let [y, m] = etat.mois; m += a === 'mois+1' ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } etat.mois = [y, m]; return rendre(); }
   if (a.startsWith('gmois-')) { etat.moisGaules = +a.slice(6); return rendre(); }
   if (a.startsWith('ong-')) { etat.ongletSaints = a.slice(4); return rendre(); }

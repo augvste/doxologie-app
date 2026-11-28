@@ -1659,3 +1659,89 @@ img[src*="logo-couleur"]{border-radius:0!important}
 
 /* Fondu du haut plus court */
 .haut::after{height:150px}
+
+/* Bas de l'écran : une seule hauteur de référence (menu, mini lecteur, boutons de la carte) */
+:root{--bas:16px}
+.onglets{bottom:var(--bas)!important}
+.flottant{bottom:calc(var(--bas) + 80px)}
+/* Mini lecteur radio : pastille en verre, pochette, titre et état, bouton pause */
+.radio-mini{left:12px;right:12px;bottom:calc(var(--bas) + 74px);transform:none;max-width:none;height:56px;padding:6px 6px 6px 6px;gap:8px;border:0;border-radius:20px;background:color-mix(in srgb,var(--carte) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 14px 34px -16px rgba(0,0,0,.45),inset 0 0 0 1px var(--trait);animation:rm-entre .35s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rm-entre{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.rm-ouvrir{flex:1;min-width:0;display:flex;align-items:center;gap:11px;text-align:left;height:100%}
+.rm-pochette{position:relative;width:44px;height:44px;flex:none;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rm-pochette img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rm-pochette::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.32)}
+.rm-pochette .eg{position:relative;z-index:1;height:16px;color:#fff}
+.rm-tx{min-width:0;display:flex;flex-direction:column;gap:1px}
+.radio-mini .t{font-size:14.5px;font-weight:600;line-height:1.25}
+.rm-tx small{font-size:12.5px;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-mini .rm-pause{width:44px;height:44px;border-radius:14px;background:var(--titre);color:var(--fond)}
+#app:has(#surcouche .flottant) .radio-mini{bottom:calc(var(--bas) + 140px)}
+/* sur la carte, les boutons ronds remontent au-dessus du mini lecteur */
+#app:has(.radio-mini) .carte-ctrl{translate:0 -66px;transition:translate .3s}
+
+/* Calendrier : grille dans une carte, fiche du jour choisi, fêtes et carêmes en cartes */
+.cal .titre2{margin:0 0 18px}
+.cal-carte{margin:0 14px;padding:14px 10px 12px;border-radius:28px;background:var(--carte);box-shadow:0 1px 0 var(--trait),0 12px 34px -22px rgba(0,0,0,.35)}
+.cal-tete{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+.cal-nav{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gris);color:var(--titre)}
+.cal-mois{text-align:center}
+.cal-mois b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;color:var(--titre);letter-spacing:-.01em}
+.cal-mois small{display:block;margin-top:1px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pale)}
+.cal-grille{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.cal-grille .js{font-size:12px;font-weight:600;color:var(--pale);text-align:center;padding:8px 0 6px}
+.cal-j{position:relative;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--titre)}
+.cal-j b{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:500;transition:background .2s,color .2s}
+.cal-j.dim b{color:var(--rouge)}
+.cal-j.fete b{font-weight:700}
+.cal-j.auj b{background:var(--titre);color:var(--fond)!important;font-weight:700}
+.cal-j.sel:not(.auj) b{box-shadow:inset 0 0 0 1.5px var(--titre)}
+.cal-j .pts{position:absolute;bottom:1px;display:flex;gap:3px;height:4px}
+.cal-j .pts i{width:4px;height:4px;border-radius:50%}
+.cal-leg i,.cal-j .pts i{background:var(--rouge-fonce)}
+.cal-leg i.f,.cal-j .pts i.f{background:var(--or-vif)}
+.cal-leg{display:flex;align-items:center;gap:16px;padding:10px 8px 2px;font-size:13px;color:var(--doux)}
+.cal-leg span{display:inline-flex;align-items:center;gap:6px}
+.cal-leg i{width:7px;height:7px;border-radius:50%}
+.cal-leg button{margin-left:auto;height:30px;padding:0 12px;border-radius:999px;background:var(--gris);font-size:13px;font-weight:600;color:var(--titre)}
+.cal-fiche{margin:14px 14px 0;padding:18px 18px 16px;border-radius:28px;background:var(--carte);box-shadow:0 1px 0 var(--trait),0 12px 34px -22px rgba(0,0,0,.35);animation:cal-fiche .35s cubic-bezier(.2,1.1,.4,1) both}
+@keyframes cal-fiche{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cal-fiche .eb{margin:0;font-size:11.5px;letter-spacing:.18em;color:var(--doux)}
+.cal-fiche h2{margin:4px 0 0;font-family:var(--serif);font-size:30px;font-weight:600;color:var(--titre);letter-spacing:-.01em}
+.cal-fete{margin:4px 0 0;font-family:var(--ital);font-style:italic;font-size:20px;line-height:1.25;color:var(--or)}
+.cal-ps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cal-p{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:var(--gris);font-size:13.5px;font-weight:500;color:var(--titre)}
+.cal-p i{width:7px;height:7px;border-radius:50%;background:var(--rouge-fonce)}
+.cal-p i.libre{background:#34c759}
+.cal-p-f i{background:var(--or-vif)}
+.cal-saint{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 12px 10px 10px;border-radius:18px;background:var(--gris);text-align:left}
+.cal-saint .medaillon{width:46px;height:46px;flex:none}
+.cal-saint>span:nth-child(2){flex:1;min-width:0;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--titre)}
+.cal-saint small{display:block;font-family:var(--sans);font-size:12px;font-weight:500;color:var(--doux)}
+.cal-go{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--titre)}
+.cal-note{margin:14px 0 0;font-size:13.5px;line-height:1.5;color:var(--doux)}
+.cal-h{margin:28px 22px 10px}
+.cal-liste{margin:0 14px;border-radius:24px;background:var(--carte);box-shadow:0 1px 0 var(--trait),0 12px 34px -22px rgba(0,0,0,.3);overflow:hidden}
+.cal-liste>button,.cal-car{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;text-align:left}
+.cal-liste>*+*{border-top:1px solid var(--trait)}
+.cal-date{width:46px;height:50px;flex:none;border-radius:14px;background:var(--gris);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cal-date b{font-family:var(--serif);font-size:22px;line-height:1;color:var(--rouge-fonce)}
+.cal-date small{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--doux)}
+.cal-nom{font-family:var(--serif);font-size:18px;line-height:1.3;color:var(--titre)}
+.cal-car{flex-direction:column;align-items:stretch;gap:4px;padding:14px 16px}
+.cal-car-l{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cal-car small{font-size:13.5px;color:var(--doux)}
+.cal-badge{height:24px;padding:0 10px;border-radius:999px;background:var(--rouge-fonce);color:#fff;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;flex:none}
+.cal-dans{font-size:13px;font-weight:600;color:var(--pale);flex:none}
+.cal-barre{height:6px;margin-top:8px;border-radius:3px;background:var(--gris);overflow:hidden}
+.cal-barre i{display:block;height:100%;border-radius:inherit;background:var(--rouge-fonce)}
+.cal-car .cal-reste{font-size:12.5px;margin-top:2px}
+:root[data-dx="sombre"] .cal-j.auj b,:root[data-dx="profond"] .cal-j.auj b{background:#f5f1ea;color:#141414!important}
+
+/* Héros de l'accueil : bouton « Lire la vie » net, une seule capsule pleine (texte + flèche) */
+:root .heros2 .cta.cta-vie,:root[data-dx="sombre"] .heros2 .cta.cta-vie,:root:not([data-dx="sombre"]) .heros2 .cta.cta-vie{width:auto;height:50px;padding:0 22px 0 26px;gap:10px;border:0;border-radius:999px;background:#141414;color:#fff;font-size:16px;font-weight:600;letter-spacing:.005em;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.55)}
+:root[data-dx="sombre"] .heros2 .cta.cta-vie,:root[data-dx="profond"] .heros2 .cta.cta-vie{background:#f5f1ea;color:#141414;box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+.heros2 .cta.cta-vie span{margin:0}
+.heros2 .cta.cta-vie svg{width:18px;height:18px;opacity:1;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.heros2 .cta.cta-vie:hover svg{transform:translateX(3px)}
+.radio-mini .rm-ouvrir{width:auto;height:100%;flex:1;min-width:0;justify-content:flex-start;border-radius:14px;background:none;color:inherit}
