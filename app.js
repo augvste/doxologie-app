@@ -936,7 +936,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
 
 /* Calendrier */
 /* icônes des fêtes (à compléter) */
-const FETES_IMG = { '2026-11-21': 'v/il-est-digne2.jpg', '2026-12-25': 'v/fetes/nativite.jpg', '2027-01-06': 'v/fetes/theophanie.jpg', '2027-02-02': 'v/fetes/rencontre.jpg', '2026-09-08': 'v/fetes/nativite-mdd.jpg', '2026-09-14': 'v/fetes/exaltation.jpg' };
+const FETES_IMG = { '2026-11-21': 'v/fetes/entree-temple.jpg', '2026-12-25': 'v/fetes/nativite.jpg', '2027-01-06': 'v/fetes/theophanie.jpg', '2027-02-02': 'v/fetes/rencontre.jpg', '2026-09-08': 'v/fetes/nativite-mdd.jpg', '2026-09-14': 'v/fetes/exaltation.jpg' };
 /* Accueil personnalisable : ordre et choix des blocs (gardés sur l'appareil) */
 const BLOCS_ACC = [['cal', 'Prochaine fête'], ['fetes', 'Fêtés ce jour'], ['priere', 'Prière de l’heure'], ['radio', 'Radio'], ['lectures', 'Lectures du jour'], ['videos', 'Nos vidéos'], ['carte', 'Paroisses et reliques'], ['saints', 'Vies des saints']];
 const ACC_DEFAUT = ['cal', 'fetes', 'priere', 'radio', 'lectures', 'videos'];
