@@ -2095,3 +2095,17 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .bib-para .bp-titre{color:#fff}
 :root[data-dx="sombre"] .bib-para .verset sup{color:#9a9a9a}
 :root[data-dx="sombre"] .v-com{color:#9a9a9a}
+
+/* lecture continue d'un livre */
+.lire-cont-n{margin:12px 2px 0;font-size:13.5px;line-height:1.4;color:rgba(248,243,232,.82)}
+.bib-cont{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 -2px}
+.bib-cont-p{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:var(--gris);color:var(--titre);font-size:13px;font-weight:600}
+.bib-cont button{font-size:13.5px;font-weight:600;color:var(--doux);padding:6px 4px}
+.bib-continu{padding-bottom:10px}
+.bib-suite{padding-bottom:150px}
+.bib-suite-t{font-family:var(--serif);font-weight:700;font-size:1.12em;color:var(--titre);margin:8px 0 10px;padding-top:18px;border-top:1px solid var(--ligne,rgba(0,0,0,.1))}
+.bib-suite-tx{margin:0 0 12px;line-height:1.7;color:var(--texte)}
+.bib-suite-tx sup{color:#8a8a8a;font-size:.62em;margin-right:4px;vertical-align:.6em}
+.bib-suite i{display:block;height:12px;border-radius:6px;margin:0 0 12px;background:var(--gris)}
+.bib-suite-n{margin:16px 0 0;font-size:14px;color:var(--doux)}
+.bib-fin.cache{display:none}

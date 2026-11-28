@@ -16,7 +16,7 @@ const etat = {
   fondCarte: lire('fondCarte', 'plan'),
   jour: AUJ, menu: false, pile: [],
   theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), bibAff: lire('bibAff', 'versets'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
-  police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), continue: lire('continue', false),
+  police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), continue: lire('continue', false),
   surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
   ongletSaints: 'synaxaire', verset: null, filtreVideos: 'Toutes', mois: [2026, 10], jourChoisi: null, filtreJur: null,
@@ -555,8 +555,10 @@ PAGES.chapitres = { onglet: 'bible', haut: 'retour', image: true, rendre(id) {
       <div class="lire-info"><p class="eb">${esc(L.groupe.t)}</p><h1>${esc(L.nom)}</h1><p class="it lire-n">${L.n} ${unite}</p>
         <span class="lire-barre"><i style="width:${jean ? (100 / L.n).toFixed(1) : 0}%"></i></span><span class="lire-prog">${jean ? `1 ${L.n > 1 ? 'chapitre lu' : 'lu'} sur ${L.n}` : 'Pas encore commencé'}</span></div>
     </div>
+    ${L.n > 1 ? `<div class="lire-btns"><button class="lb-1" data-act="lire-continu" data-livre="${L.id}">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}Lire en continu</button><button class="lb-2" data-act="voir-chapitres">${L.nom === 'Psautier' ? 'Choisir un psaume' : 'Choisir un chapitre'}</button></div>
+    <p class="lire-cont-n">En continu, les ${unite} s’enchaînent sans s’arrêter, ${jean ? 'à partir de là où vous en êtes' : 'du premier au dernier'}.</p>` : ''}
   </section>
-  <div class="sec-tete pad" style="margin-top:6px"><h2 class="h2">${L.nom === 'Psautier' ? 'Psaumes' : 'Chapitres'}</h2>${jean ? '<button class="lien-or" data-go="bible">Reprendre au ch. 1</button>' : ''}</div>
+  <div class="sec-tete pad chap-liste" style="margin-top:6px"><h2 class="h2">${L.nom === 'Psautier' ? 'Psaumes' : 'Chapitres'}</h2>${jean ? '<button class="lien-or" data-go="bible">Reprendre au ch. 1</button>' : ''}</div>
   <div class="chap-grille2 pad">${Array.from({ length: L.n }, (_, i) => `<button data-act="ouvrir-chap" data-livre="${L.id}" data-chap="${i + 1}" class="${jean && i === 0 ? 'en-cours' : ''}">${i + 1}${jean && i === 0 ? '<i></i>' : ''}</button>`).join('')}</div>
   <div class="chap-legende pad"><span><i class="lu"></i>Lu</span><span><i class="cours"></i>En cours</span><span><i class="alire"></i>À lire</span></div>
   <p class="chap-note pad">Dans ce prototype, seul le chapitre 1 de saint Jean contient le texte.</p>`;
@@ -852,8 +854,10 @@ PAGES.videos = { onglet: 'aujourdhui', haut: 'fermer', sombre: true, rendre() {
 } };
 
 /* Bible */
+const LANGUES2 = { grc: 'Grec', la: 'Latin', cu: 'Slavon' };
 PAGES.bible = { onglet: 'bible', rendre() {
   const B = D.JEAN1, sel = etat.verset, para = etat.bibAff === 'para';
+  const L2 = B[etat.langue2] || B.la, nomL2 = LANGUES2[etat.langue2] || 'Latin';
   const anim = etat.selAnim; etat.selAnim = false; /* animation d'ouverture seulement quand on vient de choisir un verset */
   const nc = sel == null ? 0 : nbCom(sel);
   const barre = sel == null
@@ -872,19 +876,21 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const SECTIONS = { 0: 'La Parole faite chair', 5: '', 8: '', 13: '' };
   const vs = B.fr.map((t, k) => {
     const cle = 'Jean 1, ' + (k + 1), c = etat.surl[cle];
-    const texte = etat.latinSeul ? B.la[k] : t;
-    const v = `<span class="verset${sel === k ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.notes[cle] ? `<span class="v-note">${I.notePlein}</span>` : ''}${nbCom(k) ? icCom(k) : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la">${esc(B.la[k])}</span>` : ''}</span>`;
+    const texte = etat.latinSeul ? L2[k] : t;
+    const v = `<span class="verset${sel === k ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.notes[cle] ? `<span class="v-note">${I.notePlein}</span>` : ''}${nbCom(k) ? icCom(k) : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la" lang="${etat.langue2}">${esc(L2[k])}</span>` : ''}</span>`;
     if (!para) return v;
     const debut = k in SECTIONS, fin = k + 1 === B.fr.length || (k + 1) in SECTIONS;
     return (debut ? (k ? '<p class="bp">' : `<h3 class="bp-titre">${SECTIONS[0]}</h3><p class="bp">`) : '') + v + (fin ? '</p>' : ' ');
   }).join('');
   const aNote = sel != null && etat.notes['Jean 1, ' + (sel + 1)];
   return `<div class="bib-barre${sel == null ? '' : ' fixe'}${anim ? ' anim' : ''}">${barre}</div>
-  <div class="pad versets bib-texte${para ? ' bib-para' : ''}" style="font-size:${etat.police}px">${vs}</div>
-  <div class="pad bib-fin bib-fin0"><p class="eb">Fin du chapitre 1</p><div class="bib-fin-b"><button data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 17)}Chapitres de Jean</button><button data-go="livres">${sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.3-3.6.9z"/>', 17)}Tous les livres</button></div></div>
+  ${etat.continue && sel == null ? `<div class="pad bib-cont"><span class="bib-cont-p">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 12)}Lecture continue · Jean</span><button data-act="continu-off" aria-label="Arrêter la lecture continue">Arrêter</button></div>` : ''}
+  <div class="pad versets bib-texte${para ? ' bib-para' : ''}${etat.continue ? ' bib-continu' : ''}" style="font-size:${etat.police}px">${vs}</div>
+  ${etat.continue ? `<div class="pad bib-suite" style="font-size:${etat.police}px"><p class="bib-suite-t">Chapitre 2</p><p class="bib-suite-tx"><sup>1</sup>Le troisième jour, il y eut des noces à Cana en Galilée. La mère de Jésus était là, et Jésus fut aussi invité aux noces avec ses disciples.</p><i></i><i></i><i style="width:62%"></i><p class="bib-suite-n">Démo : la suite du livre s’affichera ici, chapitre après chapitre.</p></div>` : ''}
+  <div class="pad bib-fin bib-fin0${etat.continue ? ' cache' : ''}"><p class="eb">Fin du chapitre 1</p><div class="bib-fin-b"><button data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 17)}Chapitres de Jean</button><button data-go="livres">${sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.3-3.6.9z"/>', 17)}Tous les livres</button></div></div>
   ${sel == null ? `<button data-fixe class="bib-fl" style="left:16px;opacity:.55" data-act="bientot" aria-label="Chapitre précédent">${I.gauche}</button><button data-fixe class="bib-fl" style="right:16px" data-act="chap-suivant" aria-label="Chapitre suivant">${I.droite}</button>`
   : `<div data-fixe class="bib-sel${anim ? ' anim' : ''}">
-      <div class="bib-sel-latin"><p class="bib-sur" style="margin:0 0 6px">Latin</p><p><sup>${sel + 1}</sup>${esc(B.la[sel])}</p></div>
+      <div class="bib-sel-latin"><p class="bib-sur" style="margin:0 0 6px">${nomL2}</p><p lang="${etat.langue2}"><sup>${sel + 1}</sup>${esc(L2[sel])}</p></div>
       <div class="bib-sel-outils">
         ${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" data-act="surl-${c}" aria-label="Surligner en ${c}" aria-pressed="${etat.surl['Jean 1, ' + (sel + 1)] === c}" style="background:${{ jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' }[c]}"></button>`).join('')}
         <span class="bib-sel-sep"></span>
@@ -1177,7 +1183,9 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <div class="rg-g">
       ${menu('livre', 'Affichage', 'bibaff', [['versets', 'Verset par verset'], ['para', 'En paragraphe']], etat.bibAff)}
       ${menu('lecture', 'Taille du texte', 'bibtaille', [['16', 'Petite'], ['18', 'Normale'], ['21', 'Grande'], ['24', 'Très grande']].concat([16, 18, 21, 24].includes(etat.police) ? [] : [[String(etat.police), 'Personnalisée']]), String(etat.police))}
-      ${menu('livre', 'Langue du texte', 'bibbil', [['fr', 'Français'], ['bil', 'Français et latin'], ['la', 'Latin seul']], etat.latinSeul ? 'la' : etat.bilingue ? 'bil' : 'fr')}
+      ${menu('lecture', 'Lecture continue', 'bibcont', [['non', 'Désactivée'], ['oui', 'Activée']], etat.continue ? 'oui' : 'non')}
+      ${menu('livre', 'Langue d’origine', 'langue2', [['grc', 'Grec'], ['la', 'Latin'], ['cu', 'Slavon']], etat.langue2)}
+      ${menu('livre', 'Langue du texte', 'bibbil', [['fr', 'Français'], ['bil', 'Français et langue d’origine'], ['la', 'Langue d’origine seule']], etat.latinSeul ? 'la' : etat.bilingue ? 'bil' : 'fr')}
     </div>
     <p class="rg-note">En paragraphe, une petite bulle suit les versets commentés par les Pères : touchez-la pour lire les commentaires.</p>
 
@@ -1689,13 +1697,16 @@ function feuilleAffichage() {
     <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">Au commencement était la Parole, et la Parole était avec Dieu.</p>
     <p class="eb gris" style="margin:26px 4px 12px">Langue du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:14px;display:flex;align-items:center;gap:14px"><span style="width:50px;height:50px;border-radius:14px;background:var(--carte);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;color:var(--titre)">Fr</span><span><b style="color:var(--titre);font-size:18px">Français</b><span style="display:block;color:var(--doux);font-size:14px">Seule traduction disponible pour l’instant</span></span></div>
+    <p class="eb gris" style="margin:26px 4px 12px">Langue d’origine</p>
+    <div class="seg" style="margin:0;border:0">${Object.entries(LANGUES2).map(([l, n]) => `<button data-l2="${l}" aria-pressed="${etat.langue2 === l}" style="color:var(--doux)">${n}</button>`).join('')}</div>
     <p class="eb gris" style="margin:26px 4px 12px">Affichage</p>
     <div class="seg" style="margin:0;border:0"><button data-bil="0" aria-pressed="${!etat.bilingue}" style="color:var(--doux)">Une langue</button><button data-bil="1" aria-pressed="${etat.bilingue}" style="color:var(--doux)">Bilingue</button></div>
     <p class="eb gris" style="margin:26px 4px 12px">Lecture</p>
-    <div class="param-carte" style="margin:0;background:var(--gris);border:0">${ligne('continue', 'Lecture continue', 'Enchaîner tout le livre sans s’arrêter')}${ligne('latinSeul', 'Langue secondaire uniquement', 'Lire le latin seul ; le français au toucher d’un verset')}</div>`,
+    <div class="param-carte" style="margin:0;background:var(--gris);border:0">${ligne('continue', 'Lecture continue', 'Enchaîner tout le livre sans s’arrêter')}${ligne('latinSeul', 'Langue secondaire uniquement', 'Lire le grec, le latin ou le slavon seul ; le français au toucher d’un verset')}</div>`,
     f => {
       const r = $('#taille', f), ap = $('#apercu', f);
       r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte').forEach(v => v.style.fontSize = r.value + 'px'); $$('.lc-texte').forEach(v => v.style.fontSize = (+r.value + 2) + 'px'); };
+      $$('[data-l2]', f).forEach(b => b.onclick = () => { etat.langue2 = b.dataset.l2; ecrire('langue2', etat.langue2); $$('[data-l2]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); });
       $$('[data-bil]', f).forEach(b => b.onclick = () => { etat.bilingue = b.dataset.bil === '1'; ecrire('bilingue', etat.bilingue); $$('[data-bil]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); });
       $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
     });
@@ -1856,6 +1867,10 @@ function action(a, el) {
   if (a === 'paroles') { fermerRadioPop(); return feuilleParoles(); }
   if (a === 'chapitres') return feuilleChapitres();
   if (a === 'filtre-livres') { filtreLivres = el.dataset.f; return rendre(); }
+  if (a === 'lire-continu') { etat.continue = true; ecrire('continue', true); if (el.dataset.livre === 'jean') { aller('bible'); dire('Lecture continue de saint Jean'); } else dire(`${livreDe(el.dataset.livre).nom} : disponible dans l’app iPhone`); return; }
+  if (a === 'continu-off') { etat.continue = false; ecrire('continue', false); rendre(); return; }
+  if (a === 'voir-chapitres') { const t = $('#defile .chap-liste'); if (t) defile.scrollTo({ top: defile.scrollTop + t.getBoundingClientRect().top - defile.getBoundingClientRect().top - 90, behavior: 'smooth' }); return; }
+  if (a.startsWith('bibcont-')) { etat.continue = a.endsWith('oui'); ecrire('continue', etat.continue); return; }
   if (a === 'ouvrir-chap') return el.dataset.livre === 'jean' && el.dataset.chap === '1' ? aller('bible') : dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`);
   if (a === 'appeler') return dire('Appel : disponible dans l’app iPhone');
   if (a === 'ecrire') return dire('E-mail : disponible dans l’app iPhone');
@@ -1891,6 +1906,7 @@ function action(a, el) {
   /* Paramètres */
   if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); return; }
   if (a.startsWith('bibtaille-')) { const n = +a.slice(10); if (n >= 14 && n <= 26) { etat.police = n; ecrire('police', n); } return; }
+  if (a.startsWith('langue2-')) { const l = a.slice(8); if (LANGUES2[l]) { etat.langue2 = l; ecrire('langue2', l); } return; }
   if (a.startsWith('bibbil-')) { const m = a.slice(7); etat.bilingue = m === 'bil' || m === 'la'; etat.latinSeul = m === 'la'; ecrire('bilingue', etat.bilingue); ecrire('latinSeul', etat.latinSeul); return; }
   if (a.startsWith('bibaff-')) { etat.bibAff = a.slice(7) === 'para' ? 'para' : 'versets'; ecrire('bibAff', etat.bibAff); return; }
   if (a.startsWith('usage-')) { etat.usage = a.slice(6); ecrire('usage', etat.usage); $('#bulle')?.remove(); return rendre(); }
