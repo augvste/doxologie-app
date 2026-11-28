@@ -2524,3 +2524,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* petites icônes des livres : on cadre le visage (haut de l’icône) */
 .fl-ab img{object-position:50% 22%}
 .ch-couv img{object-position:50% 25%}
+/* diapo lecture : vignette et titre remontés dans le héros */
+.bloc-bible .hb-haut{margin-bottom:0;transform:translateY(-84px)}
