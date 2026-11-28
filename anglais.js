@@ -151,6 +151,12 @@ window.EN = { t: {
   'Merci': 'Thank you',
   'Ce projet existe grâce à la générosité et au dévouement de beaucoup.': 'This project exists thanks to the generosity and dedication of many.',
   'Gloire à Dieu pour toutes choses.': 'Glory to God for all things.',
+  'Faites glisser un bloc pour le déplacer, retirez ceux dont vous n’avez pas besoin, ajoutez-en d’autres.': 'Drag a block to move it, remove the ones you do not need, add others.',
+  'Paco & Séraphin': 'Paco & Séraphin',
+  'Décrivez votre idée': 'Describe your idea',
+  '(obligatoire, pour échanger sur votre idée)': '(required, so we can discuss your idea)',
+  'Ce que vous aimeriez voir dans l’app…': 'What you would like to see in the app…',
+  'obligatoire pour une idée': 'required for an idea',
   'Annuler': 'Cancel', 'Écritures': 'Scriptures', 'Pages': 'Pages', 'Raccourcis': 'Shortcuts', 'À découvrir': 'Discover', 'Rechercher dans Doxologie': 'Search Doxologie',
   'Saints, prières, Écritures…': 'Saints, prayers, Scriptures…',
 

@@ -11,10 +11,10 @@
 }
 :root[data-dx="sombre"],.app.sombre-force{
   --fond:#141414; --carte:#1d1d1f; --carte2:#202022; --gris:#252527; --trait:rgba(255,255,255,.1);
-  --texte:#ece8df; --titre:#f5f1ea; --doux:#9b978f; --pale:#77746e;
+  --texte:#fff; --titre:#fff; --doux:#9b978f; --pale:#77746e;
   --or:#e8877d; --or-vif:#d4ac3c; --or-pale:#3a3220; --rouge:#e0484e; --rouge-fonce:#c94b4b;
   --nav:rgba(34,34,36,.7); --nav-trait:rgba(255,255,255,.12); --ombre:0 12px 30px -12px rgba(0,0,0,.7);
-  --verre:rgba(40,40,42,.6); --verre-t:#f5f1ea;
+  --verre:rgba(40,40,42,.6); --verre-t:#fff;
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -250,8 +250,8 @@ a{color:inherit;text-decoration:none}
 .tuile .lib svg{color:var(--or)}
 
 /* vidéos (page sombre) */
-.page-videos{background:#141414;color:#f5f1ea;min-height:100%}
-.puce-v{height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:#f5f1ea;font-size:16px;font-weight:500;flex:none}
+.page-videos{background:#141414;color:#fff;min-height:100%}
+.puce-v{height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px;font-weight:500;flex:none}
 .puce-v[aria-pressed="true"]{background:#f8f3e8;color:#141414;border-color:#f8f3e8}
 
 /* calendrier */
@@ -465,7 +465,7 @@ a{color:inherit;text-decoration:none}
 /* deuxième mode sombre : « profond » (noir pur, idéal pour les écrans OLED et la lecture de nuit) */
 :root[data-profond]{
   --fond:#000; --carte:#0e0e0f; --carte2:#121213; --gris:#18181a; --trait:rgba(255,255,255,.09);
-  --texte:#e6e2d9; --titre:#f2eee6; --doux:#8f8b84; --pale:#66635e;
+  --texte:#fff; --titre:#fff; --doux:#8f8b84; --pale:#66635e;
   --nav:rgba(16,16,17,.74); --nav-trait:rgba(255,255,255,.1); --ombre:0 12px 30px -12px rgba(0,0,0,.9);
   --verre:rgba(22,22,24,.62);
 }
@@ -1211,7 +1211,7 @@ html:root[data-profond] body{background:#000}
 .vh-points i.on{width:30px;background:rgba(255,255,255,.22)}
 .vh-points i.on::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;transform-origin:left;transform:scaleX(0);animation:trait-remplir 10s linear forwards}
 /* bouton pour remonter */
-.vid-remonter{position:absolute;right:16px;bottom:104px;z-index:25;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#f5f1ea;background:rgba(40,40,40,.62);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 24px -12px #000;opacity:0;transform:translateY(8px) scale(.92);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+.vid-remonter{position:absolute;right:16px;bottom:104px;z-index:25;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(40,40,40,.62);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 24px -12px #000;opacity:0;transform:translateY(8px) scale(.92);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
 .vid-remonter.vu{opacity:1;transform:none;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.vh-imgs a.on img{animation:none}}
 /* croix de fermeture : même taille visuelle que le logo, même marge que lui */
@@ -1332,7 +1332,7 @@ html:root[data-profond] body{background:#000}
 
 
 /* Héros de l'accueil, thème sombre : boutons blancs (« Lire la vie », « Reprendre ») en verre façon iOS 26 (« liquid glass ») */
-:root[data-dx="sombre"] .heros2 .cta,:root[data-dx="sombre"] .heros2 .cta.cta-vie,:root[data-dx="sombre"] .heros2 .cta-duo .cta-2{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.06) 55%,rgba(255,255,255,.13));-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.25),0 12px 28px -14px rgba(0,0,0,.7);color:#f5f1ea}
+:root[data-dx="sombre"] .heros2 .cta,:root[data-dx="sombre"] .heros2 .cta.cta-vie,:root[data-dx="sombre"] .heros2 .cta-duo .cta-2{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.06) 55%,rgba(255,255,255,.13));-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,0,0,.25),0 12px 28px -14px rgba(0,0,0,.7);color:#fff}
 :root[data-dx="sombre"] .cta-vie i{background:rgba(255,255,255,.9);color:#141414;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(0,0,0,.3)}
 /* Même verre en thème clair : verre blanc, contour discret, rond de la flèche foncé */
 :root:not([data-dx="sombre"]) .heros2 .cta,:root:not([data-dx="sombre"]) .heros2 .cta.cta-vie,:root:not([data-dx="sombre"]) .heros2 .cta-duo .cta-2{background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 55%,rgba(255,255,255,.6));-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1.5px 1px #fff,inset 0 -1px 2px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.08),0 12px 28px -14px rgba(0,0,0,.35);color:#141414}
@@ -1361,7 +1361,7 @@ html:root[data-profond] body{background:#000}
 .rg-profil .rg-t{font-family:var(--serif);font-size:21px;font-weight:600}
 .rg-profil .rg-t small{font-family:var(--sans)}
 .rg-note{margin:8px 32px 0}
-:root[data-dx="sombre"] .inter[aria-checked="true"]{background:#f5f1ea}
+:root[data-dx="sombre"] .inter[aria-checked="true"]{background:#fff}
 :root[data-dx="sombre"] .inter[aria-checked="true"]::after{background:#141414}
 .rg-fin{margin:38px 20px 0;display:flex;flex-direction:column;align-items:center;text-align:center}
 .rg-logo{width:38px;height:38px;border-radius:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
@@ -1374,7 +1374,7 @@ html:root[data-profond] body{background:#000}
 
 /* Carte : onglet choisi (Paroisses / Saints / Reliques) en gris, texte lisible */
 .seg-carte button[aria-pressed="true"]{background:#ebebee!important;color:#141414!important;box-shadow:none}
-:root[data-dx="sombre"] .seg-carte button[aria-pressed="true"]{background:#3a3a3d!important;color:#f5f1ea!important}
+:root[data-dx="sombre"] .seg-carte button[aria-pressed="true"]{background:#3a3a3d!important;color:#fff!important}
 
 /* pastille qui glisse sous l'onglet choisi (Carte) */
 .seg-carte{position:relative;isolation:isolate}
@@ -1421,7 +1421,7 @@ html:root[data-profond] body{background:#000}
 
 /* Carte : bulle « i » flottante (fond et légende) */
 .carte-ctrl.on{background:#1c2541;color:#fff}
-:root[data-dx="sombre"] .carte-ctrl.on{background:#f5f1ea;color:#141414}
+:root[data-dx="sombre"] .carte-ctrl.on{background:#fff;color:#141414}
 .ci-pop{position:absolute;right:76px;bottom:128px;z-index:24;width:250px;padding:16px 16px 14px;border-radius:24px;background:color-mix(in srgb,var(--carte) 90%,transparent);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 18px 40px -16px rgba(0,0,0,.4),0 0 0 1px var(--trait);transform-origin:100% 100%;animation:ci-ouvre .32s cubic-bezier(.2,1.3,.4,1) both}
 .ci-pop.sort{animation:ci-ferme .18s ease-in both}
 @keyframes ci-ouvre{from{opacity:0;transform:scale(.6) translate(10px,10px)}to{opacity:1;transform:none}}
@@ -1432,7 +1432,7 @@ html:root[data-profond] body{background:#000}
 .ci-seg{display:flex;padding:3px;border-radius:14px;background:var(--gris)}
 .ci-seg button{flex:1;height:36px;border-radius:11px;font-size:15px;font-weight:600;color:var(--doux);transition:background .25s,color .25s}
 .ci-seg button[aria-pressed="true"]{background:#1c2541;color:#fff}
-:root[data-dx="sombre"] .ci-seg button[aria-pressed="true"]{background:#f5f1ea;color:#141414}
+:root[data-dx="sombre"] .ci-seg button[aria-pressed="true"]{background:#fff;color:#141414}
 .ci-pop .ci-liste{border-radius:0;background:none;box-shadow:none}
 .ci-pop .ci-liste p{padding:6px 2px;font-size:15.5px;border:0!important}
 .ci-pop .ci-pt{width:14px;height:14px;font-size:8px;box-shadow:none}
@@ -1735,11 +1735,11 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .cal-barre{height:6px;margin-top:8px;border-radius:3px;background:var(--gris);overflow:hidden}
 .cal-barre i{display:block;height:100%;border-radius:inherit;background:var(--rouge-fonce)}
 .cal-car .cal-reste{font-size:12.5px;margin-top:2px}
-:root[data-dx="sombre"] .cal-j.auj b,:root[data-dx="profond"] .cal-j.auj b{background:#f5f1ea;color:#141414!important}
+:root[data-dx="sombre"] .cal-j.auj b,:root[data-dx="profond"] .cal-j.auj b{background:#fff;color:#141414!important}
 
 /* Héros de l'accueil : bouton « Lire la vie » net, une seule capsule pleine (texte + flèche) */
 :root .heros2 .cta.cta-vie,:root[data-dx="sombre"] .heros2 .cta.cta-vie,:root:not([data-dx="sombre"]) .heros2 .cta.cta-vie{width:auto;height:50px;padding:0 22px 0 26px;gap:10px;border:0;border-radius:999px;background:#141414;color:#fff;font-size:16px;font-weight:600;letter-spacing:.005em;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.55)}
-:root[data-dx="sombre"] .heros2 .cta.cta-vie,:root[data-dx="profond"] .heros2 .cta.cta-vie{background:#f5f1ea;color:#141414;box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
+:root[data-dx="sombre"] .heros2 .cta.cta-vie,:root[data-dx="profond"] .heros2 .cta.cta-vie{background:#fff;color:#141414;box-shadow:0 10px 24px -12px rgba(0,0,0,.8)}
 .heros2 .cta.cta-vie span{margin:0}
 .heros2 .cta.cta-vie svg{width:18px;height:18px;opacity:1;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
 .heros2 .cta.cta-vie:hover svg{transform:translateX(3px)}
@@ -1861,7 +1861,7 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .pa-intro{margin-top:4px}
 .pa-h{margin:18px 4px 7px;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}
 .pa-g{border-radius:16px;background:var(--carte2);border:1px solid var(--trait);overflow:hidden}
-.pa-l{display:flex;align-items:center;gap:6px;width:100%;min-height:52px;padding:6px 8px 6px 16px;text-align:left;color:var(--titre)}
+.pa-l{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 6px 6px 10px;background:var(--carte2);text-align:left;color:var(--titre)}
 .pa-l+.pa-l{border-top:1px solid var(--trait)}
 .pa-n{flex:1;min-width:0;font-size:16px;font-weight:500}
 .pa-b{width:36px;height:36px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--titre);background:var(--carte)}
@@ -1888,3 +1888,34 @@ img[src*="logo-couleur"]{border-radius:0!important}
 .mc-merci b{font-weight:600;color:var(--titre)}
 .mc-gloire{margin:34px 20px 10px;text-align:center;font-family:var(--ital);font-style:italic;font-size:27px;color:#8f7330}
 :root[data-dx="sombre"] .mc-gloire,:root[data-dx="profond"] .mc-gloire{color:var(--or-vif)}
+
+/* Comprendre la fête : police droite, gris en clair */
+.fete-exp p{font-family:var(--sans);font-size:15px;line-height:1.55;color:var(--doux)}
+:root[data-dx="sombre"] .fete-exp p,:root[data-dx="profond"] .fete-exp p{color:#fff}
+/* Personnaliser l'accueil : poignée, bloc soulevé pendant qu'on le glisse */
+.pa-g{overflow:visible;isolation:isolate}
+.pa-l:first-child{border-radius:16px 16px 0 0}.pa-l:last-child{border-radius:0 0 16px 16px}.pa-l:only-child{border-radius:16px}
+.pa-b{width:30px;height:30px}
+.pa-moins,.pa-plus{background:none}
+.pa-moins svg,.pa-plus svg{width:22px;height:22px;padding:4px;border-radius:50%;color:#fff;box-sizing:border-box}
+.pa-moins svg{background:#e5484d}.pa-plus svg{background:#30a46c}
+.pa-grip{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--pale);touch-action:none;cursor:grab}
+.pa-l.pa-tire{z-index:5;border-radius:14px;background:var(--carte);box-shadow:0 18px 40px -12px rgba(0,0,0,.35),0 0 0 1px var(--trait);transition:box-shadow .2s,border-radius .2s}
+.pa-l.pa-tire .pa-grip{color:var(--titre);cursor:grabbing}
+.pa-l.pa-tire+.pa-l{border-top-color:transparent}
+/* Remerciements : titre droit, noir */
+.mc-h1{margin:0 0 14px}
+/* Titres : jamais de doré (seconde ligne et surtitre en couleur du texte) */
+:is(.titre2,.gl-titre,.mc-titre) .l2:not(.tuto-carte *):not(.feuille-compte *){color:var(--titre)!important}
+.gl-sur,.pr-sur,.mc-sur{color:var(--doux)!important}
+
+/* Signaler : e-mail obligatoire pour une idée */
+.sig-etoile{color:#e5484d;font-weight:700}
+.sig-champ.sig-requis{box-shadow:0 0 0 1.5px #e5484d}
+
+.b-mail{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.b-mail[hidden]{display:none}
+.b-mail-l{font-size:13px;font-weight:600;color:var(--titre)}
+.b-mail-l em{font-style:normal;font-weight:400;color:var(--doux)}
+.b-mail input{height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--trait);background:var(--carte2);color:var(--titre);font:inherit;font-size:15px}
+.fete-exp.acc p{font-family:var(--sans);font-size:14.5px;line-height:1.5}

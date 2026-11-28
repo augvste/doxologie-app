@@ -770,8 +770,8 @@ function vidRangees() {
   const ordre = V.rows.filter(r => r.t !== 'Catéchèses'); const cat = V.rows.find(r => r.t === 'Catéchèses');
   if (cat) ordre.splice(ordre.findIndex(r => r.t === 'Conférences') + 1, 0, cat);
   const rows = ordre.filter(r => etat.filtreVideos === 'Toutes' || r.t === etat.filtreVideos);
-  return rows.map(r => `<section style="margin-top:30px"><div class="sec-tete"><div><h2 style="margin:0;font-size:25px;font-weight:700;letter-spacing:-.02em">${esc(r.t)}</h2><div style="color:#9b978f;font-size:15px;margin-top:4px">${r.ranked ? 'Sur toute la chaîne' : r.v.length + ' vidéos'}</div></div>${r.ranked ? '' : `<button class="lien-souligne" style="color:#f5f1ea" data-act="bientot"><span>Voir la playlist</span>${I.fleche}</button>`}</div>
-      <div class="carrousel">${r.v.map(x => `<a class="carte-video" style="width:280px" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener"><span class="vign"><img src="v/thumbs/${x.id}.jpg" alt="" loading="lazy"><span class="duree">${esc(x.d || '')}</span></span><h4 style="font-family:var(--sans);font-weight:700;font-size:16.5px;color:#f5f1ea">${esc(x.t)}</h4><span class="meta" style="color:#9b978f">${esc((x.a || '') + (x.v ? ' · ' + x.v : ''))}</span></a>`).join('')}</div></section>`).join('');
+  return rows.map(r => `<section style="margin-top:30px"><div class="sec-tete"><div><h2 style="margin:0;font-size:25px;font-weight:700;letter-spacing:-.02em">${esc(r.t)}</h2><div style="color:#9b978f;font-size:15px;margin-top:4px">${r.ranked ? 'Sur toute la chaîne' : r.v.length + ' vidéos'}</div></div>${r.ranked ? '' : `<button class="lien-souligne" style="color:#fff" data-act="bientot"><span>Voir la playlist</span>${I.fleche}</button>`}</div>
+      <div class="carrousel">${r.v.map(x => `<a class="carte-video" style="width:280px" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener"><span class="vign"><img src="v/thumbs/${x.id}.jpg" alt="" loading="lazy"><span class="duree">${esc(x.d || '')}</span></span><h4 style="font-family:var(--sans);font-weight:700;font-size:16.5px;color:#fff">${esc(x.t)}</h4><span class="meta" style="color:#9b978f">${esc((x.a || '') + (x.v ? ' · ' + x.v : ''))}</span></a>`).join('')}</div></section>`).join('');
 }
 PAGES.videos = { onglet: 'aujourdhui', haut: 'fermer', sombre: true, rendre() {
   const h = V.hero.slice(0, 4), i = Math.min(etat.videoHero || 0, h.length - 1); /* 4 diapos seulement */
@@ -849,24 +849,64 @@ function blocsAccueil(B) { return ordreAcc().map(k => B[k] ? B[k]() : '').join('
 function listePerso() {
   const o = ordreAcc(), nom = k => BLOCS_ACC.find(b => b[0] === k)[1];
   const fl = d => sv(d, 16);
-  const vis = o.map((k, i) => `<div class="pa-l" data-k="${k}"><span class="pa-n">${nom(k)}</span>
-      <button class="pa-b" data-act="acc-haut-${k}" aria-label="Monter" ${i === 0 ? 'disabled' : ''}>${fl('<path d="M12 18V6M6.5 11.5L12 6l5.5 5.5"/>')}</button>
-      <button class="pa-b" data-act="acc-bas-${k}" aria-label="Descendre" ${i === o.length - 1 ? 'disabled' : ''}>${fl('<path d="M12 6v12M6.5 12.5L12 18l5.5-5.5"/>')}</button>
-      <button class="pa-b pa-moins" data-act="acc-retirer-${k}" aria-label="Retirer">${fl('<path d="M6 12h12"/>')}</button></div>`).join('');
+  const vis = o.map(k => `<div class="pa-l" data-k="${k}">
+      <button class="pa-b pa-moins" data-act="acc-retirer-${k}" aria-label="Retirer">${fl('<path d="M6 12h12"/>')}</button>
+      <span class="pa-n">${nom(k)}</span>
+      <span class="pa-grip" aria-label="Glisser pour déplacer">${fl('<path d="M5 8h14M5 12h14M5 16h14"/>')}</span></div>`).join('');
   const caches = BLOCS_ACC.filter(b => !o.includes(b[0]));
-  return `<p class="pa-h">Sur l’accueil</p><div class="pa-g">${vis || '<p class="pa-vide">Aucun bloc : ajoutez-en ci-dessous.</p>'}</div>
-    ${caches.length ? `<p class="pa-h">À ajouter</p><div class="pa-g">${caches.map(([k, n]) => `<button class="pa-l pa-ajout" data-act="acc-ajout-${k}"><span class="pa-n">${n}</span><span class="pa-b pa-plus">${fl('<path d="M12 6v12M6 12h12"/>')}</span></button>`).join('')}</div>` : ''}`;
+  return `<p class="pa-h">Sur l’accueil</p><div class="pa-g pa-vis">${vis || '<p class="pa-vide">Aucun bloc : ajoutez-en ci-dessous.</p>'}</div>
+    ${caches.length ? `<p class="pa-h">À ajouter</p><div class="pa-g">${caches.map(([k, n]) => `<button class="pa-l pa-ajout" data-k="${k}" data-act="acc-ajout-${k}"><span class="pa-b pa-plus">${fl('<path d="M12 6v12M6 12h12"/>')}</span><span class="pa-n">${n}</span></button>`).join('')}</div>` : ''}`;
 }
+/* la liste change en douceur : chaque bloc glisse de son ancienne place à la nouvelle */
+function flipPerso(change) {
+  const l = $('#fe .pa-liste'); if (!l) return change();
+  const avant = {}; l.querySelectorAll('[data-k]').forEach(x => { avant[x.dataset.k] = x.getBoundingClientRect().top; });
+  change();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  l.querySelectorAll('[data-k]').forEach(x => {
+    const a = avant[x.dataset.k], d = a == null ? null : a - x.getBoundingClientRect().top;
+    if (d == null) x.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,1.3,.4,1)' });
+    else if (Math.abs(d) > 1) x.animate([{ transform: `translateY(${d}px) scale(1.02)`, zIndex: 2 }, { transform: 'none', zIndex: 2 }], { duration: Math.min(560, 300 + Math.abs(d) * .4), easing: 'cubic-bezier(.2,.9,.25,1.08)' });
+  });
+}
+/* glisser un bloc avec le doigt (par sa poignée) */
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('#fe .pa-grip'); if (!h) return;
+  e.preventDefault();
+  const row = h.closest('.pa-l'), rows = [...row.parentElement.querySelectorAll('.pa-l[data-k]')], i0 = rows.indexOf(row);
+  const pas = row.getBoundingClientRect().height, y0 = e.clientY; let cible = i0;
+  try { navigator.vibrate?.(8); } catch (_) {}
+  row.classList.add('pa-tire'); rows.forEach(r => { if (r !== row) r.style.transition = 'transform .24s cubic-bezier(.2,.8,.3,1)'; });
+  const bouge = ev => {
+    const dy = Math.max(-i0 * pas - 8, Math.min((rows.length - 1 - i0) * pas + 8, ev.clientY - y0));
+    row.style.transform = `translateY(${dy}px) scale(1.035)`;
+    const n = Math.max(0, Math.min(rows.length - 1, i0 + Math.round(dy / pas)));
+    if (n !== cible) { cible = n; try { navigator.vibrate?.(4); } catch (_) {} }
+    rows.forEach((r, k) => { if (r === row) return; const t = k > i0 && k <= cible ? -pas : k < i0 && k >= cible ? pas : 0; r.style.transform = t ? `translateY(${t}px)` : ''; });
+  };
+  const fin = () => {
+    removeEventListener('pointermove', bouge); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin);
+    row.style.transition = 'transform .22s cubic-bezier(.2,.9,.3,1.1)'; row.style.transform = `translateY(${(cible - i0) * pas}px)`;
+    setTimeout(() => {
+      if (cible !== i0) { const o = ordreAcc(), [k] = o.splice(i0, 1); o.splice(cible, 0, k); ecrire('accueil', o); $('#fe .pa-liste').innerHTML = listePerso(); fondPerso(); }
+      else { rows.forEach(r => { r.style.transition = ''; r.style.transform = ''; }); row.classList.remove('pa-tire'); }
+    }, 220);
+  };
+  addEventListener('pointermove', bouge); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+}, true);
+function fondPerso() { const y = defile.scrollTop; rendre(); defile.scrollTop = y; }
 function feuillePerso() {
-  feuille(teteFeuille('Accueil', 'Personnaliser', 'l’accueil') + `<p class="feuille-txt pa-intro">Changez l’ordre des blocs, retirez ceux dont vous n’avez pas besoin, ajoutez-en d’autres.</p>
+  feuille(teteFeuille('Accueil', 'Personnaliser', 'l’accueil') + `<p class="feuille-txt pa-intro">Faites glisser un bloc pour le déplacer, retirez ceux dont vous n’avez pas besoin, ajoutez-en d’autres.</p>
     <div class="pa-liste">${listePerso()}</div>
     <button class="pa-raz" data-act="acc-raz">Rétablir l’accueil d’origine</button>
     <button class="sig-envoyer" data-ferme>Terminé</button>`);
 }
 function majPerso(o) {
-  if (o) ecrire('accueil', o); else { try { localStorage.removeItem('dx2-accueil'); } catch (e) {} }
-  const l = $('#fe .pa-liste'); if (l) l.innerHTML = listePerso();
-  const y = defile.scrollTop; rendre(); defile.scrollTop = y;
+  flipPerso(() => {
+    if (o) ecrire('accueil', o); else { try { localStorage.removeItem('dx2-accueil'); } catch (e) {} }
+    const l = $('#fe .pa-liste'); if (l) l.innerHTML = listePerso();
+  });
+  fondPerso();
 }
 /* explication courte de chaque fête (paragraphe déroulant) */
 const FETES_TXT = {
@@ -988,18 +1028,17 @@ PAGES.merci = { haut: 'retour', rendre() {
   const ch = `<span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span>`;
   const src = [['Synaxaire du hiéromoine Macaire de Simonos-Pétra', 'Vies des saints'], ['Père Denis Guillaume', 'Ménées, Pentecostaire, Triode'], ['Protodiacre Alexandre Kedroff', 'Tropaires et kondakia des grandes fêtes'], ['Les Petits Bollandistes', 'Vies des saints d’Occident'], ['Orthodox Church in America (OCA)', 'Vies des saints'], ['OrthoCal.info · theotex.org', 'Calendrier et lectures']];
   return `<div class="rg mc">
-    <p class="gl-sur mc-sur">Doxologie</p>
-    <h2 class="titre2 mc-titre"><span class="l1">Nos</span><span class="l2">remerciements</span></h2>
+    <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Remerciements</h1>
     <p class="mc-intro">Ce projet existe grâce à la générosité et au dévouement de beaucoup.</p>
     <p class="rg-h">Développement</p>
-    <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Paco Arantes</span></div></div>
+    <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Paco &amp; Séraphin</span></div></div>
     <p class="rg-h">Sources liturgiques</p>
     <div class="rg-g">${src.map(([t, s]) => `<div class="rg-l mc-l"><span class="rg-t">${t}<small>${s}</small></span></div>`).join('')}</div>
     <p class="rg-h">Merci</p>
     <div class="rg-g mc-merci">
-      <p>À <b>David, Séraphin, Gabriel, Adrien, Daniel, Syméon, Sophrony, Mathieu, Christella, Vladimir et Marie</b>, pour leur soutien et leurs suggestions tout au long de ce travail.</p>
       <p>À <b>nos chers pères</b>, pour leurs bénédictions, sans lesquelles rien n’aurait été entrepris.</p>
       <p>À <b>nos donateurs</b> : ce projet n’aurait pas vu le jour sans leur générosité. C’est grâce à eux que l’application est, et demeurera, gratuite pour tous.</p>
+      <p>À <b>David, Séraphin, Gabriel, Adrien, Daniel, Syméon, Sophrony, Mathieu, Christella, Vladimir et Marie</b>, pour leur soutien et leurs suggestions tout au long de ce travail.</p>
     </div>
     <p class="mc-gloire">Gloire à Dieu pour toutes choses.</p>
   </div>`;
@@ -1451,11 +1490,20 @@ function bulleSignaler(el) {
   petitPopup(`<button class="pp-x" data-ferme aria-label="Fermer">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 15)}</button><p class="b-titre">Signaler <span>· aidez-nous à améliorer l’app</span></p>
     <div class="b-choix">${types.map(([id, l], i) => `<button class="${i ? '' : 'on'}" data-type="${id}">${l}</button>`).join('')}</div>
     <textarea class="b-texte" rows="3" placeholder="Que s’est-il passé ?" aria-label="Description"></textarea>
+    <label class="b-mail" hidden><span class="b-mail-l">Votre e-mail <b class="sig-etoile">*</b> <em>obligatoire pour une idée</em></span><input type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr" aria-label="Votre e-mail (obligatoire)" required></label>
     <div class="b-bas"><label class="b-photo">${sv('<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8"/>', 16)}<span>Capture</span><input type="file" accept="image/*" hidden></label><button class="b-envoyer" disabled>Envoyer</button></div>`,
   (b, fermer) => {
     const choix = $$('.b-choix button', b), t = $('.b-texte', b), ok = $('.b-envoyer', b), ph = $('.b-photo', b);
-    choix.forEach(x => x.onclick = () => choix.forEach(y => y.classList.toggle('on', y === x)));
-    t.oninput = () => { ok.disabled = t.value.trim().length < 3; };
+    const mz = $('.b-mail', b), mi = $('input', mz);
+    /* pour une idée, l'e-mail est obligatoire */
+    const idee = () => $('.b-choix .on', b)?.dataset.type === 'idee';
+    const verif = () => { ok.disabled = t.value.trim().length < 3 || (idee() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mi.value.trim())); };
+    choix.forEach(x => x.onclick = () => {
+      choix.forEach(y => y.classList.toggle('on', y === x));
+      const montrer = idee(); if (mz.hidden === montrer) { mz.hidden = !montrer; if (montrer) mz.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' }); }
+      t.placeholder = montrer ? 'Votre idée pour l’app…' : 'Que s’est-il passé ?'; verif();
+    });
+    t.oninput = verif; mi.oninput = verif;
     $('input', ph).onchange = e => { const n = e.target.files.length; if (n) { ph.classList.add('fait'); $('span', ph).textContent = n > 1 ? n + ' captures' : '1 capture'; } };
     ok.onclick = () => { b.innerHTML = `<p class="b-merci">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16)}Merci, c’est transmis à l’équipe.</p>`; setTimeout(fermer, 1800); };
     setTimeout(() => t.focus(), 50);
@@ -1561,16 +1609,16 @@ function feuilleSignaler() {
     <div class="sig-choix" role="radiogroup">${types.map(([id, l], i) => `<button role="radio" aria-checked="${!i}" class="${i ? '' : 'on'}" data-type="${id}">${l}</button>`).join('')}</div>
     <p class="sig-lib">Où ?</p>
     <label class="sig-champ"><select id="sig-ecran" aria-label="Écran concerné">${ecrans.map(e => `<option${e === ici ? ' selected' : ''}>${e}</option>`).join('')}</select>${sv('<path d="M6 9l6 6 6-6"/>', 18)}</label>
-    <p class="sig-lib">Décrivez le problème</p>
+    <p class="sig-lib" id="sig-desc-lib">Décrivez le problème</p>
     <textarea id="sig-txt" rows="5" class="sig-texte" placeholder="Ce qui s’est passé, ce que vous attendiez…" aria-label="Description du problème"></textarea>
     <p class="sig-lib">Captures d’écran <span>(facultatif, 3 au maximum)</span></p>
     <div class="sig-photos" id="sig-photos"><label class="sig-ajout" aria-label="Ajouter une capture d’écran"><input type="file" id="sig-fichier" accept="image/*" multiple hidden>${sv('<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8"/>', 22)}<span>Ajouter</span></label></div>
-    <p class="sig-lib">Votre e-mail <span>(facultatif, pour vous répondre)</span></p>
+    <p class="sig-lib" id="sig-mail-lib">Votre e-mail <span>(facultatif, pour vous répondre)</span></p>
     <label class="sig-champ"><input id="sig-mail" type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.fr" aria-label="Votre e-mail"></label>
     <label class="sig-case"><input type="checkbox" id="sig-infos" checked><span>Joindre les infos de l’appareil <em>(modèle, version de l’app)</em></span></label>
     <button class="sig-envoyer" id="sig-ok" disabled>Envoyer</button>`, f => {
     const choix = $$('.sig-choix button', f);
-    choix.forEach(b => b.onclick = () => choix.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }));
+    choix.forEach(b => b.onclick = () => { choix.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); majType(); });
     const photos = [], zone = $('#sig-photos', f), ajout = $('.sig-ajout', f);
     const dessiner = () => {
       $$('.sig-vignette', zone).forEach(x => x.remove());
@@ -1578,8 +1626,17 @@ function feuilleSignaler() {
       ajout.hidden = photos.length >= 3;
     };
     $('#sig-fichier', f).onchange = e => { [...e.target.files].filter(x => x.type.startsWith('image/')).slice(0, 3 - photos.length).forEach(x => photos.push(URL.createObjectURL(x))); e.target.value = ''; dessiner(); };
-    const t = $('#sig-txt', f), ok = $('#sig-ok', f);
-    t.oninput = () => { ok.disabled = t.value.trim().length < 3; };
+    const t = $('#sig-txt', f), ok = $('#sig-ok', f), mail = $('#sig-mail', f);
+    /* pour une idée, l'e-mail est obligatoire (pour pouvoir en reparler) */
+    const idee = () => $('.sig-choix .on', f)?.dataset.type === 'idee';
+    const verif = () => { const mOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim()); ok.disabled = t.value.trim().length < 3 || (idee() && !mOk); mail.closest('.sig-champ').classList.toggle('sig-requis', idee() && !mOk && mail.value.trim().length > 0); };
+    const majType = () => {
+      $('#sig-mail-lib', f).innerHTML = idee() ? 'Votre e-mail <b class="sig-etoile">*</b> <span>(obligatoire, pour échanger sur votre idée)</span>' : 'Votre e-mail <span>(facultatif, pour vous répondre)</span>';
+      $('#sig-desc-lib', f).textContent = idee() ? 'Décrivez votre idée' : 'Décrivez le problème';
+      t.placeholder = idee() ? 'Ce que vous aimeriez voir dans l’app…' : 'Ce qui s’est passé, ce que vous attendiez…';
+      mail.required = idee(); verif();
+    };
+    t.oninput = verif; mail.oninput = verif;
     ok.onclick = () => {
       f.innerHTML = `<div class="poignee"></div><div class="sig-merci"><span class="rond">${sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 30)}</span><h2>Merci !</h2><p>Votre signalement a bien été transmis à l’équipe Doxologie. Nous le regardons au plus vite.</p><button class="sig-envoyer" data-ferme>Fermer</button></div>`;
     };
