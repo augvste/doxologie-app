@@ -699,7 +699,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
   <div class="accueil-jour pad">
     <p class="it salut">${salut}</p>
     <p class="salut-date">${(d => d[0].toUpperCase() + d.slice(1))(dateLongue(etat.jour))}</p>
-    <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune">${(() => { const c = caremeDu(etat.jour); return c ? `<span class="point point-careme"></span>${esc(c[0])}` : `<span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}`; })()}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(nomParoisse(etat.paroisse)) : 'Votre paroisse'}</span></button>${puceFete()}${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
+    <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune">${(() => { const c = caremeDu(etat.jour); return c ? `<span class="point point-careme"></span>${esc(c[0])}` : `<span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}`; })()}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(nomParoisse(etat.paroisse)) : 'Votre église'}</span></button>${puceFete()}${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
   </div>
   ${blocsAccueil({
     cal: () => `
@@ -1361,7 +1361,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
 
     <p class="rg-h">Général</p>
     <div class="rg-g">
-      ${lien('data-go="liste-paroisses"', 'eglise', 'Ma paroisse', 'À choisir')}
+      ${lien('data-go="liste-paroisses"', 'eglise', 'Mon église', 'À choisir')}
       ${menu('langue', 'Langue', 'langue', [['fr', 'Français'], ['en', 'English']], etat.langue === 'en' ? 'en' : 'fr')}
     </div>
 
@@ -2331,7 +2331,7 @@ function action(a, el) {
   if (a === 'ouvrir-chap') return el.dataset.livre === 'jean' && el.dataset.chap === '1' ? aller('bible') : dire(`${livreDe(el.dataset.livre).nom} ${el.dataset.chap} : disponible dans l’app iPhone`);
   if (a === 'appeler') return dire('Appel : disponible dans l’app iPhone');
   if (a === 'ecrire') return dire('E-mail : disponible dans l’app iPhone');
-  if (a === 'choisir-paroisse') { const n = el.dataset.nom; etat.paroisse = etat.paroisse === n ? null : n; ecrire('paroisse', etat.paroisse); dire(etat.paroisse ? 'Paroisse choisie' : 'Paroisse retirée'); return rendre(); }
+  if (a === 'choisir-paroisse') { const n = el.dataset.nom; etat.paroisse = etat.paroisse === n ? null : n; ecrire('paroisse', etat.paroisse); dire(etat.paroisse ? 'Église choisie' : 'Église retirée'); return rendre(); }
   if (a === 'comprendre') return bulle(el, `<p class="b-titre">Les lectures du jour</p>
     <p class="b-ligne">${sv('<path d="M4 5.5c2.7-1.2 5.3-1.2 8 .6v12.5c-2.7-1.8-5.3-1.8-8-.6zM20 5.5c-2.7-1.2-5.3-1.2-8 .6v12.5c2.7-1.8 5.3-1.8 8-.6z"/>', 14)}<b>L’Apôtre :</b> un passage des Épîtres ou des Actes</p>
     <p class="b-ligne">${sv('<path d="M12 4v16M6 9h12"/>', 14)}<b>L’Évangile :</b> un passage des quatre Évangiles</p>
@@ -2400,7 +2400,7 @@ function action(a, el) {
   if (a === 'juridiction') return feuille(teteFeuille('Filtrer les paroisses', 'Juridiction', '') + `<button class="param-ligne" data-jur="" style="border-radius:16px"><b>Toutes les juridictions</b>${!etat.filtreJur ? '✓' : ''}</button>` + D.JURIDICTIONS.map(([n, c]) => `<button class="param-ligne" data-jur="${esc(n)}"><span style="display:flex;align-items:center;gap:12px"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i><b>${esc(n)}</b></span>${etat.filtreJur === n ? '✓' : ''}</button>`).join(''), f => $$('[data-jur]', f).forEach(b => b.onclick = () => { etat.filtreJur = b.dataset.jur || null; fermerFeuille(); rendre(); }));
   if (a === 'fiche-fermer') { epingleRelacher(); return ficheEpingle(''); }
   if (a.startsWith('epingle-par-')) { const p = D.PAROISSES[+a.slice(12)]; return ficheEpingle(`<img src="${p.image}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><span style="flex:1;min-width:0"><b style="display:block;color:var(--titre);line-height:1.25">${esc(p.nom)}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(p.juridiction)}</span></span>`); }
-  if (a.startsWith('epingle-anon-')) return ficheEpingle(`<span style="flex:1"><b style="display:block;color:var(--titre)">Paroisse orthodoxe</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(decodeURIComponent(a.slice(13)))} · position illustrative</span></span>`);
+  if (a.startsWith('epingle-anon-')) return ficheEpingle(`<span style="flex:1"><b style="display:block;color:var(--titre)">Église orthodoxe</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(decodeURIComponent(a.slice(13)))} · position illustrative</span></span>`);
   if (a.startsWith('epingle-saint-')) { const s = POS_SAINTS[+a.slice(14)]; return ficheEpingle(`<span style="flex:1"><b style="display:block;color:var(--titre)">${esc(s[2])}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">Lieu lié à la vie du saint</span></span>`); }
   if (a.startsWith('epingle-rel-')) { const r = D.RELIQUES[+a.slice(12)]; return ficheEpingle(r ? `<img src="${r.image}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><span style="flex:1;min-width:0"><b style="display:block;color:var(--titre)">${esc(r.objet)}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(r.lieu)}</span></span>` : `<span style="flex:1"><b style="color:var(--titre)">Reliques</b><span style="display:block;color:var(--doux);font-size:13.5px">Lieu de vénération</span></span>`); }
   dire('Bientôt dans l’app');
