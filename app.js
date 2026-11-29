@@ -1291,6 +1291,7 @@ const CREDITS_IMAGES = [
   ['Vies des saints des Gaules', 'Thomas Nicolai / AAA (CC BY-SA 3.0), Thesupermat (CC BY-SA 3.0), Giogo, GO69, Wolfgang Sauber, Père Igor (CC BY-SA 4.0), via Wikimedia Commons'],
   ['Hymnographie : deux saints copistes', 'Enluminure du Ménologe de Basile II (vers l’an 1000), domaine public'],
   ['Nos vidéos', 'Miniatures de la chaîne YouTube Doxologie'],
+  ['Saint David le Psalmiste', 'Icône peinte à la main, BlessedMart (Byzantine Art & Gifts)'],
   ['Icônes et images des saints, fêtes, prières et lieux', 'Sources à compléter']
 ];
 /* Crédits des images (page à part, depuis les Réglages) */

@@ -4,6 +4,18 @@
 window.DX = (function () {
 
 const SAINTS = {
+  david: {
+    nomHeros: 'Saint David le Psalmiste', nom: 'Saint David, Roi et Prophète', type: 'Prophète', fete: '26 décembre', image: 'v/david.jpg', medaillon: 'v/m-david.jpg',
+    extrait: 'Berger de Bethléem devenu roi d’Israël, il chanta Dieu sur sa harpe : la tradition lui attribue les Psaumes, prière de toute l’Église.',
+    lettrine: 'D',
+    vie: [
+      'ernier des huit fils de Jessé, de Bethléem, David gardait les troupeaux de son père quand le prophète Samuel vint, sur l’ordre de Dieu, choisir parmi eux le futur roi d’Israël. Le Seigneur ne regardant pas l’apparence mais le cœur, c’est le plus jeune que Samuel oignit d’huile sainte, et l’Esprit de Dieu reposa sur lui.',
+      'Appelé à la cour du roi Saül, il apaisait par sa harpe l’esprit tourmenté du roi. Encore adolescent, il affronta le géant philistin Goliath sans armure, avec sa fronde et sa confiance en Dieu, et le vainquit. Jalousé ensuite par Saül, il dut fuir pendant des années, mais refusa par deux fois de porter la main sur l’oint du Seigneur.',
+      'Devenu roi, il fit de Jérusalem sa capitale et y transporta l’Arche d’alliance en dansant devant elle de tout son cœur. Il tomba pourtant gravement, en prenant Bethsabée et en faisant périr son mari ; repris par le prophète Nathan, il se repentit en larmes. Le psaume 50 (« Aie pitié de moi, ô Dieu ») est resté la prière du repentir de toute l’Église.',
+      'Les Psaumes, dont la tradition lui attribue la plus grande part, sont chantés chaque jour aux offices et lus en entier chaque semaine. Dieu lui promit que de sa descendance naîtrait un roi dont le règne n’aurait pas de fin : c’est pourquoi le Christ est appelé « Fils de David ». L’Église le fête avec les saints ancêtres du Christ, et le dimanche après la Nativité avec saint Joseph et saint Jacques, frère du Seigneur.'
+    ],
+    resume: true, voirAussi: ['pacome', 'georges']
+  },
   pacome: {
     nomHeros: 'Saint Pacôme le Grand', nom: 'Saint Pacôme le Grand', type: 'Moine', fete: '15 mai', image: 'v/pacome.jpg?5', medaillon: 'v/m-pacome.jpg?4',
     extrait: 'Ancien soldat égyptien converti par la charité des chrétiens, il fonda au bord du Nil la première vie monastique en communauté.',
@@ -71,14 +83,14 @@ const GAULOIS = [
 
 const JOURS = {
   '2026-11-26': {
-    heros: ['pacome', 'alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['david', 'pacome', 'alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['nicon', 'georges', 'innocent', 'stylianos'],
     synaxaire: [['alypios', 'nicon'], ['georges', 'innocent', 'stylianos', 'gedeon', 'jacquesSyrie', 'athanase']],
     gaulois: GAULOIS,
     apotre: '1tim3', evangile: 'luc16a', hymnes: 'h26'
   },
   '2026-11-27': {
-    heros: ['pacome', 'alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['david', 'pacome', 'alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['vsevolod', 'diodore'],
     synaxaire: [['jacquesPersan'], ['vsevolod', 'diodore']],
     gaulois: [],
