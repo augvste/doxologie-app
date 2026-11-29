@@ -201,7 +201,7 @@ function barreHaut(cfg) {
   else if (cfg.haut !== 'retour') {
     d = etat.menu
       ? `<button class="ib verre" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
-      : `${route.nom === 'bible' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
+      : `${route.nom === 'bible' || route.nom === 'aujourdhui' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
   }
   const nomRevient = haut.classList.contains('menu-ouvert') && !etat.menu; /* menu refermé : le nom « Doxologie » revient en fondu */
   haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '') + (nomRevient ? ' nom-revient' : '');
@@ -2840,6 +2840,39 @@ if (!lire('tuto', false)) {
   ['pointercancel', 'pointerleave'].forEach(n => defile.addEventListener(n, lacher));
   defile.addEventListener('scroll', lacher, { passive: true });
 })();
+
+/* ---------- accueil : tirer la page vers le bas depuis le haut et tenir 2 s ouvre la recherche ----------
+   pendant qu'on tire, la loupe descend au milieu en haut et l'arrière-plan se floute ;
+   une fois tirée assez loin, un anneau (blanc en sombre, noir en clair) fait le tour de la loupe en 2 s, puis la recherche s'ouvre */
+(() => {
+  const SEUIL = 80, DUREE = 2000;
+  const el = document.createElement('div'); el.id = 'tire-rech'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="tr-voile"></div><div class="tr-rond"><svg viewBox="0 0 64 64"><circle class="tr-fond" cx="32" cy="32" r="29"/><circle class="tr-arc" cx="32" cy="32" r="29" pathLength="1" stroke-dasharray="0 1"/></svg><span class="tr-loupe">${I.loupe}</span></div>`;
+  app.appendChild(el);
+  const arc = el.querySelector('.tr-arc');
+  let y0 = null, t0 = 0, raf = 0, p = 0;
+  const poser = (tire, k) => { el.style.setProperty('--tire', tire.toFixed(3)); arc.setAttribute('stroke-dasharray', `${k.toFixed(4)} 1`); };
+  const fin = () => { y0 = null; t0 = 0; cancelAnimationFrame(raf); raf = 0; el.classList.remove('on', 'pret'); poser(0, 0); };
+  const tourne = () => {
+    if (!t0) return;
+    const k = Math.min(1, (performance.now() - t0) / DUREE); poser(p, k);
+    if (k >= 1) { try { navigator.vibrate && navigator.vibrate(10); } catch (e) {} fin(); etat.menu = false; feuilleRecherche(); return; }
+    raf = requestAnimationFrame(tourne);
+  };
+  defile.addEventListener('touchstart', e => {
+    if (route.nom !== 'aujourdhui' || defile.scrollTop > 0 || e.touches.length > 1 || document.querySelector('.feuille, #tuto')) return;
+    y0 = e.touches[0].clientY;
+  }, { passive: true });
+  defile.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || defile.scrollTop > 2) { if (dy < -10) fin(); else { el.classList.remove('on'); poser(0, 0); t0 = 0; } return; }
+    p = Math.min(1, dy / SEUIL); el.classList.add('on');
+    if (p >= 1) { el.classList.add('pret'); if (!t0) { t0 = performance.now(); raf = requestAnimationFrame(tourne); } }
+    else { el.classList.remove('pret'); t0 = 0; cancelAnimationFrame(raf); poser(p, 0); }
+    if (!t0) poser(p, 0);
+  }, { passive: true });
+  defile.addEventListener('touchend', fin, { passive: true });
+  defile.addEventListener('touchcancel', fin, { passive: true });
 })();
-
-
+})();
