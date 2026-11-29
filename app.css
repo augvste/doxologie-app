@@ -2856,3 +2856,11 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* page de vie d'un saint : le nom en police « Troy », comme dans le héros de l'accueil */
 .vi-tete .vi-nom{font-family:"troy",var(--ital);font-style:normal;font-weight:400;letter-spacing:0;font-size:34px;line-height:1.08}
+/* carte sur iPhone : la carte remplit tout l'écran jusque derrière l'heure, et le menu (Paroisses / Saints / Reliques, filtres) reste juste sous la barre du haut */
+@media (max-width:620px){.app:has(.carte-fond) .defile{padding-top:0!important}}
+/* carte : la fiche d'une paroisse (ou d'un saint, d'une relique) se pose toujours au-dessus du menu du bas, même sur iPhone où il est plus haut */
+.ep-fiche{bottom:calc(var(--bas) + 78px)!important}
+.carte-ctrl{transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.page:has(.ep-fiche:not(.sort)) .carte-ctrl{transform:translateY(-74px)}
+/* listes Paroisses / Saints / Reliques : la flèche retour reste toujours visible, même en descendant */
+.haut-cache #haut[data-page="liste"] > .retour{opacity:1;transform:none;pointer-events:auto}
