@@ -200,7 +200,7 @@ function barreHaut(cfg) {
   if (cfg.haut === 'fermer') d = `<button class="ib verre fermer-haut" data-act="retour" aria-label="Fermer">${I.croix}</button>`;
   else if (cfg.haut !== 'retour') {
     d = etat.menu
-      ? `<button class="ib verre" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
+      ? `<button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
       : `${route.nom === 'bible' || route.nom === 'aujourdhui' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
   }
   const nomRevient = haut.classList.contains('menu-ouvert') && !etat.menu; /* menu refermé : le nom « Doxologie » revient en fondu */
