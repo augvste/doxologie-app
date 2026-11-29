@@ -2767,3 +2767,10 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 #haut > *{transition:opacity .28s ease,transform .36s cubic-bezier(.22,.8,.24,1)}
 .haut-cache #haut > *{opacity:0;transform:translateY(-14px);pointer-events:none}
 @media (prefers-reduced-motion:reduce){#haut > *{transition:opacity .2s}.haut-cache #haut > *{transform:none}}
+/* icône du compte (en haut à droite) : même bouton rond que la loupe, sans second cercle à l'intérieur.
+   Sans photo : silhouette pleine ; avec l'icône du saint patron : elle remplit le bouton, fin liseré clair ; initiale en serif. */
+.ib.ib-profil .ib-av,.ib.ib-profil-menu .ib-av{width:34px;height:34px}
+.ib-av-vide,.haut.sur-image .ib-av-vide,.haut.sur-image.voile .ib-av-vide{background:none;box-shadow:none;color:inherit;opacity:.92}
+.ib-av-vide svg{width:26px;height:26px}
+.ib-av:not(.ib-av-vide){box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 3px 10px -2px rgba(0,0,0,.35)}
+.ib-av-l{font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:0}

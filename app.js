@@ -185,7 +185,7 @@ function photoProfil() {
   const c = etat.compte, im = c && c.patron && imageSaint(c.patron);
   if (im) return `<span class="ib-av"><img src="${im}" alt=""></span>`;
   if (c && c.prenom) return `<span class="ib-av ib-av-l">${esc(c.prenom[0].toUpperCase())}</span>`;
-  return `<span class="ib-av ib-av-vide">${sv('<circle cx="12" cy="9" r="3.6"/><path d="M5.2 19.5c1.2-3.4 3.8-5.2 6.8-5.2s5.6 1.8 6.8 5.2"/>', 18)}</span>`;
+  return `<span class="ib-av ib-av-vide"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9" fill="currentColor"/><path d="M4.6 19.4c.9-3.6 3.9-6 7.4-6s6.5 2.4 7.4 6c.15.6-.3 1.1-.9 1.1H5.5c-.6 0-1.05-.5-.9-1.1z" fill="currentColor"/></svg></span>`;
 }
 function barreHaut(cfg) {
   const logo = `<button class="logo" data-go="aujourdhui" aria-label="Doxologie, accueil"><img src="v/logo-couleur.svg" alt=""><span>Doxologie</span></button>`;
