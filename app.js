@@ -197,7 +197,8 @@ function barreHaut(cfg) {
       ? `<button class="ib verre" data-act="recherche" aria-label="Rechercher">${I.loupe}</button><button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
       : `${route.nom === 'bible' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
   }
-  haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '');
+  const nomRevient = haut.classList.contains('menu-ouvert') && !etat.menu; /* menu refermé : le nom « Doxologie » revient en fondu */
+  haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '') + (nomRevient ? ' nom-revient' : '');
   /* barre inchangée : on ne la redessine pas (sinon les icônes rejouent leur apparition, effet de flash) */
   const html = g + `<div class="icones">${d}</div>`; if (haut._html !== html) { haut.innerHTML = html; haut._html = html; }
 }

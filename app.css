@@ -2840,3 +2840,11 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* menu du compte déplié : le nom « Doxologie » s'efface pour laisser la place aux icônes (le logo reste) */
 .haut .logo span{transition:opacity .25s ease,transform .3s ease}
 .haut.menu-ouvert .logo span{opacity:0;transform:translateX(-6px);pointer-events:none}
+/* nom « Doxologie » (menu du compte) et noms du héros : simple fondu, sans déplacement */
+.haut .logo span{transition:opacity .35s ease}
+.haut.menu-ouvert .logo span{transform:none}
+@keyframes hs-doux{from{opacity:0}to{opacity:1}}
+.haut.menu-ouvert .logo span{animation:nom-sort .35s ease both}
+.haut.nom-revient .logo span{animation:nom-entre .45s ease both}
+@keyframes nom-sort{from{opacity:1}to{opacity:0}}
+@keyframes nom-entre{from{opacity:0}to{opacity:1}}
