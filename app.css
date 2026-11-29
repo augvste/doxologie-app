@@ -2788,7 +2788,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .accueil-jour .salut{font-family:var(--sans);font-style:normal;font-weight:700;font-size:30px;line-height:1.12;letter-spacing:-.025em}
 .heros2-texte h1{font-family:var(--sans);font-weight:700;letter-spacing:-.025em}
 /* texte et bouton du héros : plus bas, plus près des points */
-.heros2 .heros2-texte{bottom:72px}
+.heros2 .heros2-texte{bottom:54px}
 /* la croix de fermeture (Vidéos, Paramètres) reste toujours en haut à droite, même en descendant */
 .haut-cache #haut > .icones:has(.fermer-haut){opacity:1;transform:none;pointer-events:auto}
 /* app sur l'écran d'accueil : léger fondu noir tout en haut, derrière l'heure et la batterie, sur toutes les pages et dans tous les thèmes
