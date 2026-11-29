@@ -1548,9 +1548,24 @@ function epingleRelacher() {
 function ficheEpingle(html) { const f = $('#fiche-epingle'); if (f && !html && f.firstElementChild) { const c = f.firstElementChild; c.classList.add('sort'); setTimeout(() => { if (c.parentNode === f && c.classList.contains('sort')) f.innerHTML = ''; }, 240); return; } if (f) f.innerHTML = html ? `<div style="position:absolute;left:12px;right:12px;bottom:96px;z-index:22;border-radius:22px;background:var(--carte);box-shadow:var(--ombre);padding:14px 16px;display:flex;gap:12px;align-items:center" class="ep-fiche">${html}<button class="fermer" data-act="fiche-fermer" aria-label="Fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</button></div>` : ''; }
 
 /* ---------- fenêtres ---------- */
+/* un bloc qui change de hauteur (texte déplié ou replié) : il passe de l'ancienne hauteur à la nouvelle en douceur */
+function deplierDoux(el, h0) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h1 = el.getBoundingClientRect().height; if (Math.abs(h1 - h0) < 2) return;
+  const ov = el.style.overflow; el.style.overflow = 'hidden';
+  el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 320, easing: 'cubic-bezier(.22,.8,.24,1)' }).onfinish = () => { el.style.overflow = ov; };
+}
+/* fermeture d'une petite fenêtre : le voile s'efface et la fenêtre redescend légèrement */
+function fermerModal(m) {
+  if (!m || m.classList.contains('sort')) return; m.classList.add('sort');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return m.remove();
+  const f = m.querySelector('.modal');
+  if (f) f.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(14px) scale(.97)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' });
+  m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => m.remove();
+}
 function modal(html) {
   const m = document.createElement('div'); m.className = 'voile-modal'; m.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
-  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-ferme]')) m.remove(); });
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-ferme]')) fermerModal(m); });
   app.appendChild(m);
 }
 function feuille(html, apres) {
@@ -1887,6 +1902,8 @@ function majSauv(anime = true) {
   const ong = [['versets', 'Versets', versets.length], ['notes', 'Notes', lesNotes.length]];
   if (!zo.firstChild) zo.innerHTML = `<div class="seg" style="margin:0 0 14px;border:0">${ong.map(([k, t, n]) => `<button data-act="sauv-onglet-${k}" aria-pressed="${onglet === k}">${t} <em>${n}</em></button>`).join('')}</div>`;
   else $$('button', zo).forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'sauv-onglet-' + onglet));
+  const majListe = !!zo.firstChild; /* onglet ou filtre changé (pas la première ouverture) : la liste arrive en fondu */
+  if (majListe && !matchMedia('(prefers-reduced-motion: reduce)').matches) queueMicrotask(() => { zl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); if (!zf.hidden) zf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); });
   zf.hidden = onglet !== 'versets';
   zf.innerHTML = `<button class="sv-f" data-act="sauv-toutes" aria-pressed="${f === 'toutes'}">Toutes <i>${compte('toutes')}</i></button>${Object.keys(C).map(c => `<button class="sv-f sv-c" data-act="sauv-${c}" aria-pressed="${f === c}" aria-label="${c}"><span style="background:${C[c]}"></span><i>${compte(c)}</i></button>`).join('')}`;
   zl.innerHTML = vis.length ? `<div class="sv-g">${vis.map(x => {
@@ -2095,7 +2112,7 @@ function feuilleCommentaires(k) {
     </article>`).join('')}`,
     f => {
       f.classList.add('feuille-cp');
-      $$('.cp-suite', f).forEach(b => b.onclick = () => { const p = b.closest('.cp-carte').querySelector('.cp-tx'), o = p.classList.toggle('ouvert'); b.textContent = o ? 'Réduire' : 'Lire la suite'; });
+      $$('.cp-suite', f).forEach(b => b.onclick = () => { const p = b.closest('.cp-carte').querySelector('.cp-tx'), h0 = p.getBoundingClientRect().height, o = p.classList.toggle('ouvert'); deplierDoux(p, h0); b.textContent = o ? 'Réduire' : 'Lire la suite'; });
       /* « Lire la suite » seulement si le texte est coupé */
       requestAnimationFrame(() => $$('.cp-tx', f).forEach(p => { if (p.scrollHeight <= p.clientHeight + 2) { const b = p.parentElement.querySelector('.cp-suite'); if (b) b.style.visibility = 'hidden'; } }));
     });
@@ -2407,7 +2424,7 @@ document.addEventListener('input', e => {
   $$('#cartes-liste [data-cherche]').forEach(c => { const ok = !v || c.dataset.cherche.toLowerCase().includes(v); c.style.display = ok ? '' : 'none'; if (ok) n++; });
   const cpt = $('#compte-liste'); if (cpt && v) cpt.textContent = n + ' résultat' + (n > 1 ? 's' : '') + ' dans la démo';
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') { fermerFeuille(); $$('.voile-modal').forEach(m => m.remove()); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { fermerFeuille(); $$('.voile-modal').forEach(fermerModal); } });
 
 /* glisser le héros des vidéos */
 let gx = null;
