@@ -161,6 +161,12 @@ function retour() {
   const prec = etat.pile.pop();
   if (prec) { history.back(); } else location.hash = 'aujourdhui';
 }
+/* ouverture « façon iOS » : on retient le bloc touché (carte, saint, vidéo…) pour faire sortir la nouvelle page de celui-ci */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b || !defile.contains(b) || b.matches('.lien-souligne, .puce, .seg *')) return;
+  const r = b.getBoundingClientRect(); if (r.width < 100 || r.height < 56) return;
+  etat.zoom = { r, t: Date.now(), rayon: parseFloat(getComputedStyle(b).borderTopLeftRadius) || 18 };
+}, true);
 /* position de défilement de chaque page : au retour, on revient là où on était */
 const positions = {};
 defile.addEventListener('scroll', () => { if (!etat.restaure) positions[location.hash || '#aujourdhui'] = defile.scrollTop; flouFond(); }, { passive: true });
@@ -2521,8 +2527,9 @@ function rendre(nouvellePage) {
     /* l'ancienne page s'efface en fondu pendant que la nouvelle arrive */
     const ancienne = defile.firstElementChild, s = document.createElement('div');
     s.className = 'page-sortie'; ancienne.style.animation = 'none'; ancienne.style.transform = `translateY(${-y}px)`;
-    s.appendChild(ancienne); defile.after(s);
-    s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
+    const zoomOk = etat.zoom && Date.now() - etat.zoom.t < 900;
+    s.appendChild(ancienne); if (zoomOk) defile.before(s); else defile.after(s); /* zoom : l'ancienne page reste dessous, la nouvelle s'ouvre par-dessus */
+    s.animate([{ opacity: 1 }, { opacity: zoomOk ? .35 : 0, offset: zoomOk ? .7 : 1 }, { opacity: 0 }], { duration: zoomOk ? 520 : 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
   }
   /* nouvelle page : tout est remplacé. Même page redessinée (nouvelles données, réglage, jour…) :
      on garde les blocs identiques et seuls ceux qui ont changé sont remplacés, en fondu */
@@ -2533,7 +2540,9 @@ function rendre(nouvellePage) {
   fixes.forEach(x => x.remove()); fondsNv.forEach(x => x.remove());
   const copie = nv.cloneNode(true);
   if (!(!nouvellePage && !P.plein && blocsEnFondu(copie))) {
-    if (fondu) nv.classList.add('entre');
+    const zoom = fondu && etat.zoom && Date.now() - etat.zoom.t < 900 ? etat.zoom : null; etat.zoom = null;
+    if (fondu && !zoom) nv.classList.add('entre');
+    nv._zoom = zoom;
     defile.innerHTML = ''; defile.appendChild(nv); RENDU.pr = copie; RENDU.map = new WeakMap(); lierRendu(copie, nv);
   }
   const sc = $('#surcouche'); sc.innerHTML = '';
@@ -2558,6 +2567,17 @@ function rendre(nouvellePage) {
     requestAnimationFrame(() => { defile.scrollTop = cible; setTimeout(() => { if (defile.scrollTop < cible - 2) defile.scrollTop = cible; etat.restaure = false; }, 120); });
   } else defile.scrollTop = nouvellePage ? 0 : y;
   if (nouvellePage) etat.avance = false;
+  /* la nouvelle page sort du bloc touché et s'agrandit jusqu'à remplir l'écran (comme les apps iOS) */
+  const pz = defile.firstElementChild; if (pz && pz._zoom) { const z = pz._zoom; pz._zoom = null;
+    const b = pz.getBoundingClientRect(), d = defile.getBoundingClientRect();
+    const k = pz.offsetWidth / (b.width || 1); /* écran réduit (aperçu) : mesures ramenées à la taille réelle */
+    const T = Math.max(0, z.r.top - b.top) * k, L = Math.max(0, z.r.left - b.left) * k, R = Math.max(0, b.right - z.r.right) * k, B = Math.max(0, b.bottom - z.r.bottom) * k;
+    const Bfin = Math.max(0, b.bottom - d.bottom) * k; /* au repos : seul l'écran visible compte */
+    const fondAvant = pz.style.background; if (!getComputedStyle(pz).backgroundImage.includes('gradient') && getComputedStyle(pz).backgroundColor === 'rgba(0, 0, 0, 0)') pz.style.background = 'var(--fond)'; /* opaque pendant le zoom */
+    const fin = () => { pz.style.clipPath = ''; pz.style.background = fondAvant; };
+    const an = pz.animate([{ clipPath: `inset(${T}px ${R}px ${B}px ${L}px round ${z.rayon}px)` }, { clipPath: `inset(0px 0px ${Bfin}px 0px round 0px)` }],
+      { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' }); an.onfinish = fin; an.oncancel = fin;
+  }
   majVoile();
   if (window.dxEcran) window.dxEcran(route.nom, route.p);
   glisserSegCarte();
