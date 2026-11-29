@@ -5,7 +5,7 @@ window.DX = (function () {
 
 const SAINTS = {
   pacome: {
-    nomHeros: 'Saint Pacôme le Grand', nom: 'Saint Pacôme le Grand', type: 'Moine', fete: '15 mai', image: 'v/pacome.jpg?3', medaillon: 'v/m-pacome.jpg',
+    nomHeros: 'Saint Pacôme le Grand', nom: 'Saint Pacôme le Grand', type: 'Moine', fete: '15 mai', image: 'v/pacome.jpg?4', medaillon: 'v/m-pacome.jpg?4',
     extrait: 'Ancien soldat égyptien converti par la charité des chrétiens, il fonda au bord du Nil la première vie monastique en communauté.',
     lettrine: 'N',
     vie: [
