@@ -672,6 +672,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
   ${herosAccueil(j)}
   <div class="accueil-jour pad">
     <p class="it salut">${salut}</p>
+    <p class="salut-date">${(d => d[0].toUpperCase() + d.slice(1))(dateLongue(etat.jour))}</p>
     <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune">${(() => { const c = caremeDu(etat.jour); return c ? `<span class="point point-careme"></span>${esc(c[0])}` : `<span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}`; })()}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(etat.paroisse) : 'Votre paroisse'}</span></button>${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
   </div>
   ${blocsAccueil({
