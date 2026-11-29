@@ -2782,3 +2782,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .heros2-imgs::after,:root[data-dx="profond"] .heros2-imgs::after{background:linear-gradient(transparent 22%,rgba(0,0,0,.14) 34%,rgba(0,0,0,.36) 48%,rgba(0,0,0,.52) 62%,rgba(0,0,0,.62) 78%,rgba(0,0,0,.7))}
 .heros2>.heros2-diapo{clip-path:inset(0 0 -320px 0)}
 
+/* salut de l’accueil : serif droit classique (plus d’italique calligraphique) */
+.accueil-jour .salut{font-family:var(--serif);font-style:normal;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em}
