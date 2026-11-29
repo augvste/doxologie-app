@@ -272,9 +272,26 @@ function titreCarte(nom) {
   const m = nom.match(/^(Vénérable Père|Saint et Grand-Martyr|Saint Hiéromartyr|Hiéromartyr|Bienheureux|Bienheureuse|Sainte|Saint)\s+(.+)$/);
   return m ? `<span class="pre">${esc(m[1])}</span><span class="n">${esc(m[2])}</span>` : `<span class="n">${esc(nom)}</span>`;
 }
+/* nom de la paroisse sans « Cathédrale », « Église »… : « Cathédrale de la Sainte-Trinité » → « Sainte-Trinité » */
+const nomParoisse = n => { const c = String(n).replace(/^(Cathédrale|Église|Eglise|Paroisse|Chapelle|Communauté)\s+((orthodoxe|russe|grecque|roumaine|serbe|géorgienne|bulgare)\s+)*(de la |de l’|de l'|du |des |de )?/i, '').trim(); return c ? c[0].toUpperCase() + c.slice(1) : n; };
+/* jour de fête de l'utilisateur : celle de son saint patron */
+const FETES_PATRONS = { 'Séraphim de Sarov': '2 janvier', 'Nicolas de Myre': '6 décembre', 'Marie': '15 août', 'Jean le Théologien': '26 septembre', 'Irénée de Lyon': '23 août', 'Catherine': '25 novembre', 'Anne': '25 juillet', 'Pierre': '29 juin', 'Paul': '29 juin', 'Hélène': '21 mai', 'Nectaire d’Égine': '9 novembre', 'Sophie': '17 septembre', 'Jean de Changhaï': '2 juillet', 'Xénia de Pétersbourg': '24 janvier', 'Germain d’Auxerre': '31 juillet', 'Paisios l’Athonite': '12 juillet', 'Basile le Grand': '1er janvier', 'Jean Chrysostome': '13 novembre', 'Cyrille d’Alexandrie': '18 janvier', 'Augustin d’Hippone': '15 juin' };
+const MOIS_ABR = { 'janv.': 'janvier', 'févr.': 'février', 'oct.': 'octobre', 'nov.': 'novembre', 'déc.': 'décembre', 'sept.': 'septembre', 'juil.': 'juillet', 'avr.': 'avril' };
+function feteUtilisateur() {
+  const p = etat.compte && etat.compte.patron; if (!p) return null;
+  const sansSaint = n => nomCourt(n).replace(/^(Saint|Sainte|Ste?)\s+/, '');
+  const id = Object.keys(D.SAINTS).find(k => sansSaint(D.SAINTS[k].nom) === p);
+  const g = D.SAINTS_GAULOIS.find(s => s.nom.replace(/^(Saint|Sainte)\s+/, '').replace(/ de (Paris|Reims)$/, '') === p);
+  let f = (id && D.SAINTS[id].fete) || (g && g.fete) || FETES_PATRONS[p] || '';
+  f = f.replace(/\b(janv\.|févr\.|avr\.|juil\.|sept\.|oct\.|nov\.|déc\.)/, m => MOIS_ABR[m]);
+  return { patron: p, fete: f, id };
+}
+const puceFete = () => { const f = feteUtilisateur(), ic = sv('<path d="M12 3.2l2.5 5.4 5.8.6-4.3 4 1.2 5.8L12 16.1 6.8 19l1.2-5.8-4.3-4 5.8-.6z"/>', 13);
+  if (!f) return `<button class="puce puce-fete" data-act="compte">${ic}<span class="puce-txt">Votre fête</span></button>`;
+  return `<button class="puce puce-fete" ${f.id ? `data-go="saint-${f.id}"` : `data-act="ma-fete"`} aria-label="Votre fête : ${esc(f.fete || 'à préciser')}, saint ${esc(f.patron)}">${ic}<span class="puce-txt">${f.fete ? 'Fête · ' + esc(f.fete) : 'Votre fête'}</span></button>`; };
 function titreSaint(nom) {
   const m = nom.match(/^(Vénérable Père|Saint et Grand-Martyr|Sainte|Saint)\s+(.+)$/);
-  return m ? `${esc(m[1])}<em>${esc(m[2])}</em>` : `<em>${esc(nom)}</em>`;
+  return m ? `<span class="h-saint">${esc(m[1])}</span><em>${esc(m[2])}</em>` : `<em>${esc(nom)}</em>`;
 }
 /* saints mis en avant dans le héros (3 au plus, avec image) ; « Fêtés ce jour » montre les autres */
 /* saints du héros : ceux mis en avant (heros) d'abord, puis le saint du jour et les autres fêtés */
@@ -680,7 +697,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
   <div class="accueil-jour pad">
     <p class="it salut">${salut}</p>
     <p class="salut-date">${(d => d[0].toUpperCase() + d.slice(1))(dateLongue(etat.jour))}</p>
-    <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune">${(() => { const c = caremeDu(etat.jour); return c ? `<span class="point point-careme"></span>${esc(c[0])}` : `<span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}`; })()}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(etat.paroisse) : 'Votre paroisse'}</span></button>${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
+    <div class="jour-infos"><button class="puce" data-act="ton">Ton ${j.ton}</button><button class="puce" data-act="jeune">${(() => { const c = caremeDu(etat.jour); return c ? `<span class="point point-careme"></span>${esc(c[0])}` : `<span class="point ${j.jeuneNiveau === 'strict' ? 'jeune-strict' : 'jeune-permis'}"></span>${j.jeune}`; })()}</button><button class="puce" data-go="liste-paroisses"><span class="ico-paroisse" aria-hidden="true"></span><span class="puce-txt">${etat.paroisse ? esc(nomParoisse(etat.paroisse)) : 'Votre paroisse'}</span></button>${puceFete()}${autre ? `<button class="puce sombre" data-act="jour-auj">${I.retourner}Aujourd’hui</button>` : ''}</div>
   </div>
   ${blocsAccueil({
     cal: () => `
@@ -2364,6 +2381,7 @@ function action(a, el) {
   if (a.startsWith('cal-')) { etat.calendrier = a.slice(4); ecrire('calendrier', etat.calendrier); return rendre(); }
   if (a.startsWith('theme-')) { window.dxTheme(a.slice(6)); return rendre(); }
   if (a.startsWith('langue-')) { etat.langue = a.slice(7); ecrire('langue', etat.langue); appliquerLangue(); return rendre(); }
+  if (a === 'ma-fete') { const f = feteUtilisateur(); return dire(f && f.fete ? `Votre fête : ${f.fete} (saint ${f.patron})` : 'Choisissez votre saint patron dans votre compte'); }
   if (a === 'compte') return etat.compte ? feuilleMonCompte() : feuilleCompte();
   if (a === 'tuto') return lancerTuto();
   if (a === 'raz') { etat.surl = {}; etat.notes = {}; ecrire('surl', {}); ecrire('notes', {}); return dire('Progression remise à zéro'); }
