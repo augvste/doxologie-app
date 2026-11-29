@@ -19,6 +19,8 @@ const etat = {
   police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), langue1: lire('langue1', 'fr'), fondBible: lire('fondBible', 'auto'), continue: lire('continue', false),
   surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
+  /* heures des notifications, au choix ; celles du matin et du soir règlent aussi la carte « À cette heure » (prière du matin / du soir) */
+  heures: Object.assign({ matin: '06:00', soir: '18:00', fetes: '08:00' }, lire('heures', {})),
   ongletSaints: 'synaxaire', verset: null, filtreVideos: 'Toutes', mois: [2026, 10], jourChoisi: null, filtreJur: null,
   carte: null, filtreSauv: 'toutes', paroisse: lire('paroisse', null)
 };
@@ -81,7 +83,10 @@ const isoDe = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2
 const dateLongue = (iso) => { const d = dateDe(iso); return JSEM[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]; };
 const dateCourte = (iso) => { const d = dateDe(iso); return d.getDate() + ' ' + MOIS[d.getMonth()]; };
 const jourDonnees = () => D.JOURS[etat.jour] || D.JOURS[AUJ];
-const soir = () => { const h = new Date().getHours(); return h >= 17 || h < 4; };
+/* prière du soir à partir de l'heure choisie pour la notification du soir, jusqu'à l'heure choisie pour celle du matin */
+const enMinutes = t => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const soir = () => { const d = new Date(), n = d.getHours() * 60 + d.getMinutes(), m = enMinutes(etat.heures.matin), s = enMinutes(etat.heures.soir);
+  return m < s ? (n >= s || n < m) : (n >= s && n < m); };
 const calLib = () => etat.calendrier === 'julien' ? 'Calendrier julien' : 'Calendrier révisé';
 const lettrine = (l) => ['C', 'I'].includes(l) ? `<img class="lettrine orne" src="v/lettrine-orne-${l}.png" alt="${l}">` : ['N', 'C', 'T', 'L', 'J'].includes(l) ? `<img class="lettrine" src="v/lettrine-${l}.svg" alt="${l}">` : `<span class="lettrine-txt">${l}</span>`;
 const SILHOUETTE = '<svg viewBox="0 0 64 80" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="32" cy="30" r="13" fill="currentColor"/><path d="M8 80c0-15 10.7-25 24-25s24 10 24 25z" fill="currentColor"/></svg>';
@@ -1152,6 +1157,13 @@ const FETES_TXT = {
   '2026-09-08': 'Naissance de la Vierge Marie, fille de Joachim et Anne, restés longtemps sans enfant. C’est la première grande fête de l’année liturgique, qui commence le 1ᵉʳ septembre : l’aube du salut.',
   '2026-09-14': 'L’Église rappelle la découverte de la Croix du Christ à Jérusalem par sainte Hélène, au IVᵉ siècle, et son élévation devant le peuple. La Croix, instrument de mort, devient signe de victoire. C’est un jour de jeûne.',
 };
+/* heure d'une notification choisie (roue de l'iPhone) : enregistrée, et la carte « À cette heure » suit */
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.heure; if (!k || !e.target.value) return;
+  etat.heures[k] = e.target.value; ecrire('heures', etat.heures);
+  const l = e.target.nextElementSibling; if (l) l.textContent = e.target.value.replace(/^0/, '').replace(':', ' h ');
+  if (k === 'matin' || k === 'soir') dire(soir() ? 'Prière du soir affichée en ce moment' : 'Prière du matin affichée en ce moment');
+});
 document.addEventListener('change', e => {
   const s = e.target.closest('select[data-menu]'); if (!s) return;
   if (s.dataset.menu === 'semaine') { etat.semaine = s.value === 'dimanche' ? 'dimanche' : 'lundi'; ecrire('semaine', etat.semaine); return; }
@@ -1350,7 +1362,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
   };
   const menu = (i, t, act, opts, val) => `<label class="rg-l rg-sel">${ic(ICO[i])}<span class="rg-t">${t}</span><span class="rg-v"><select data-menu="${act}" aria-label="${t}">${opts.map(([v, l]) => `<option value="${v}"${val === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>`;
   const choix = (act, opts, val) => `<div class="rg-seg">${opts.map(([v, l]) => `<button data-act="${act}-${v}" aria-pressed="${val === v}">${l}</button>`).join('')}</div>`;
-  const inter = (k, i, t, s) => `<div class="rg-l">${ic(ICO[i])}<span class="rg-t">${t}${s ? `<small>${s}</small>` : ''}</span><button class="inter" role="switch" aria-checked="${n[k]}" data-act="notif-${k}" aria-label="${t}"></button></div>`;
+  const inter = (k, i, t, s) => `<div class="rg-l">${ic(ICO[i])}<span class="rg-t">${t}${s ? `<small>${s}</small>` : ''}</span>${etat.heures[k] ? `<label class="rg-heure${n[k] ? '' : ' eteint'}" data-heure-de="${k}"><input type="time" value="${etat.heures[k]}" data-heure="${k}" aria-label="Heure : ${t}"><span>${etat.heures[k].replace(/^0/, '').replace(':', ' h ')}</span></label>` : ''}<button class="inter" role="switch" aria-checked="${n[k]}" data-act="notif-${k}" aria-label="${t}"></button></div>`;
   const lien = (attr, i, t, v = '') => `<button class="rg-l" ${attr}>${ic(ICO[i])}<span class="rg-t">${t}</span>${v ? `<span class="rg-v">${v}</span>` : ''}${ch}</button>`;
   const bloc = (i, t, contenu) => `<div class="rg-l rg-col"><span class="rg-lt">${ic(ICO[i])}<span class="rg-t">${t}</span></span>${contenu}</div>`;
   /* réseaux de Doxologie (pied de page) */
@@ -1386,7 +1398,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
 
     <p class="rg-h">Notifications</p>
     <div class="rg-g">
-      ${inter('matin', 'soleil', 'Le matin', 'Saint et lectures du jour')}${inter('soir', 'lune', 'Le soir', 'Prière du soir')}${inter('fetes', 'poisson', 'Jeûnes et fêtes', '')}${inter('annonces', 'video', 'Nouvelles vidéos', '')}
+      ${inter('matin', 'soleil', 'Le matin', 'Prière du matin, saint et lectures')}${inter('soir', 'lune', 'Le soir', 'Prière du soir')}${inter('fetes', 'poisson', 'Jeûnes et fêtes', '')}${inter('annonces', 'video', 'Nouvelles vidéos', '')}
     </div>
 
     <p class="rg-h">Général</p>
@@ -2405,7 +2417,7 @@ function action(a, el) {
   if (a === 'note') return feuilleNote();
   if (a === 'copier-verset') { const k = etat.verset; const t = `« ${D.JEAN1.fr[k]} » (Jean 1, ${k + 1})`; navigator.clipboard?.writeText(t).then(() => dire('Verset copié'), () => dire('Copie impossible ici')); return; }
   /* Paramètres */
-  if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); return; }
+  if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); $(`[data-heure-de="${k}"]`)?.classList.toggle('eteint', !etat.notifs[k]); return; }
   if (a.startsWith('bibtaille-')) { const n = +a.slice(10); if (n >= 14 && n <= 26) { etat.police = n; ecrire('police', n); } return; }
   if (a.startsWith('langue2-')) { const l = a.slice(8); if (LANGUES2[l]) { etat.langue2 = l; ecrire('langue2', l); } return; }
   if (a.startsWith('bibbil-')) { const m = a.slice(7); etat.bilingue = m === 'bil' || m === 'la'; etat.latinSeul = m === 'la'; ecrire('bilingue', etat.bilingue); ecrire('latinSeul', etat.latinSeul); return; }

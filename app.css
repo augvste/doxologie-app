@@ -2948,4 +2948,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 #tire-rech .tr-loupe svg{position:static;width:26px;height:26px;transform:none}
 #tire-rech.pret .tr-rond{transform:scale(1.06);transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
 @media (prefers-reduced-motion:reduce){#tire-rech .tr-rond{transform:none}}
+/* Réglages → Notifications : heure au choix (pastille qui ouvre la roue de l'iPhone) */
+.rg-heure{position:relative;flex:none;display:inline-flex;align-items:center;height:34px;padding:0 12px;margin-right:10px;border-radius:999px;background:var(--gris);color:var(--titre);font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;transition:opacity .2s}
+.rg-heure input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rg-heure.eteint{opacity:.4}
 
