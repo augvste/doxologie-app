@@ -4,6 +4,20 @@
 window.DX = (function () {
 
 const SAINTS = {
+  alexisUgine: {
+    nom: 'Saint Alexis d’Ugine', type: 'Prêtre', fete: '22 août', image: 'v/alexis-ugine.jpg', medaillon: 'v/m-alexis-ugine.jpg',
+    extrait: 'Prêtre russe émigré, il servit la petite paroisse d’Ugine en Savoie ; son corps fut retrouvé intact vingt-deux ans après sa mort.',
+    lettrine: 'N',
+    vie: [
+      'é en 1861, dans la région de Smolensk, le père Alexis Medvedkov étudia d’abord au séminaire de cette région puis à Saint-Pétersbourg. À l’issue de ses études, ne parvenant pas à se décider sur sa vocation sacerdotale, il alla demander conseil à saint Jean de Cronstadt [20 déc.] qui lui donna sa bénédiction. Cet entretien le marqua tellement que la personnalité de saint Jean resta son modèle pour tout le reste de sa vie et de son ministère pastoral.',
+      'Ordonné prêtre en 1895, il fut assigné dans petite paroisse de Vroudy, dans la région de Saint-Pétersbourg. Pendant vingt-quatre ans, il se consacra avec zèle à l’édification spirituelle de ses ouailles, particulièrement des enfants. Distingué pour son activité pastorale, il devint une des premières victimes du communisme et fut arrêté par les bolcheviques en 1918. Confessant le Christ sous la torture, il fut condamné à mort, mais échappa de peu au peloton d’exécution, grâce à sa fille aînée qui se livra comme otage pour le sauver. Il parvint à émigrer, avec sa famille, en Estonie, qui venait tout juste de recevoir son indépendance. Réduit à une grande pauvreté, il travailla pendant quelques mois comme mineur, puis comme gardien de nuit. Il fut ensuite attaché comme prêtre à la cathédrale de la Théophanie à Iykhvi, et se dépensa beaucoup pour organiser la petite paroisse de Kohtla-Iarve et éduquer les jeunes.',
+      'Après la mort de son épouse, le Père Alexis vint s’établir en France, avec ses deux filles et son petit-fils (1930). Le métropolite Euloge (Guéorguievsky) (1868 1946), qui dirigeait à l’époque les paroisses russes en Europe occidentale, le reçut à la cathédrale russe de Paris, puis lui confia la petite paroisse Saint-Nicolas d’Ugine en Haute-Savoie, près de Grenoble, pour subvenir aux besoins spirituels des ouvriers russes qui travaillaient à l’usine métallurgique. En plus d’une situation économique précaire, la paroisse s’avéra être une communauté difficile, divisée entre plusieurs tendances. Certains paroissiens ne ménageaient pas leurs critiques à l’égard du Père Alexis pour ses offices liturgiques, qu’ils jugeaient trop longs, ou pour sa façon très modeste de s’habiller. Ils portèrent plainte contre lui auprès du métropolite qui le convoqua à Paris, mais le prélat se rendit bien vite compte que le vieux prêtre, humble et débordant de bonté, était victime de calomnies, et il remplaça le conseil paroissial.',
+      'Écrasé par les difficultés de la paroisse et dans sa famille, mais remerciant Dieu pour tout, sans rien demander, le Père Alexis se vouait à la prière et distribuait le peu d’argent dont il disposait à ceux qui étaient encore plus que lui dans le besoin. Il célébrait quotidiennement la Divine Liturgie, et se tenait ensuite à la disposition de ses paroissiens, se rendant volontiers chez eux pour célébrer des offices privés. En plus de ses sermons, pleins de sève patristique, il aimait rassembler les enfants et leur parler des merveilles de Dieu.',
+      'Au bout de quatre ans, il fut atteint d’un cancer des intestins et, son état de santé se dégradant rapidement, il fut transféré à l’hôpital d’Annecy. Ses enfants spirituels venaient l’assister, et il leur demanda de convoquer les paroissiens qui s’étaient opposés à lui, pour leur demander pardon et se réconcilier avec eux avant sa mort. Il s’endormit dans le Seigneur, le 22 août 1934. Sur le conseil du médecin, qui craignait que son corps ne se décompose rapidement, il fut enterré sans retard, en présence de toute la population russe d’Ugine.',
+      'Vingt-deux ans plus tard, le 22 août 1956, à l’occasion de travaux dans le cimetière, on procéda à l’exhumation, et les ouvriers restèrent stupéfaits de trouver son corps intact, ainsi que les vêtements liturgiques dans lesquels il était enveloppé, comme s’il reposait là depuis quelques jours, alors que le cercueil avait été réduit en poussière. La translation de la sainte relique au cimetière russe de Sainte-Geneviève-des-Bois, près de Paris, le 4 octobre 1957, en présence de fidèles de toutes les juridictions de l’émigration, fut un véritable triomphe de l’Orthodoxie. Elles furent ensuite déposées dans la crypte de l’église, et depuis elles ont accompli de nombreux miracles pour les fidèles qui venaient solliciter l’intercession de saint Alexis.'
+    ],
+    source: 'Synaxaire', sansTome: true, voirAussi: ['alypios', 'nicon']
+  },
   alypios: {
     nom: 'Vénérable Père Alypios le Stylite', type: 'Moine', fete: '26 novembre', image: 'v/alypios.jpg?2', medaillon: 'v/m-alypios.jpg?2',
     extrait: 'Notre saint Père Alypios vit le jour dans la ville d’Andrinople en Paphlagonie, vers l’an 515…',
@@ -45,14 +59,14 @@ const GAULOIS = [
 
 const JOURS = {
   '2026-11-26': {
-    une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['nicon', 'georges', 'innocent', 'stylianos'],
     synaxaire: [['alypios', 'nicon'], ['georges', 'innocent', 'stylianos', 'gedeon', 'jacquesSyrie', 'athanase']],
     gaulois: GAULOIS,
     apotre: '1tim3', evangile: 'luc16a', hymnes: 'h26'
   },
   '2026-11-27': {
-    une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['vsevolod', 'diodore'],
     synaxaire: [['jacquesPersan'], ['vsevolod', 'diodore']],
     gaulois: [],

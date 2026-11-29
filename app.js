@@ -128,7 +128,7 @@ function appliquerLangue() { document.documentElement.lang = etat.langue === 'en
 /* ---------- thème ---------- */
 const media = matchMedia('(prefers-color-scheme: dark)');
 function appliquerTheme() {
-  let t = etat.theme === 'auto' ? (media.matches ? 'sombre' : 'clair') : etat.theme;
+  let t = etat.theme === 'auto' ? (media.matches ? 'profond' : 'clair') : etat.theme; /* sombre par défaut : le noir */
   /* dans la Bible, le fond de lecture choisi passe avant le thème de l'app */
   const fb = route && route.nom === 'bible' ? etat.fondBible : 'auto';
   if (fb === 'blanc' || fb === 'creme') t = 'clair'; else if (fb === 'sombre') t = 'sombre'; else if (fb === 'noir') t = 'profond';
@@ -277,7 +277,8 @@ function titreSaint(nom) {
   return m ? `${esc(m[1])}<em>${esc(m[2])}</em>` : `<em>${esc(nom)}</em>`;
 }
 /* saints mis en avant dans le héros (3 au plus, avec image) ; « Fêtés ce jour » montre les autres */
-const idsHeros = j => [j.une, ...(j.fetes || [])].filter((id, i, t) => D.SAINTS[id] && D.SAINTS[id].image && t.indexOf(id) === i).slice(0, 3);
+/* saints du héros : ceux mis en avant (heros) d'abord, puis le saint du jour et les autres fêtés */
+const idsHeros = j => [...(j.heros || []), j.une, ...(j.fetes || [])].filter((id, i, t) => D.SAINTS[id] && D.SAINTS[id].image && t.indexOf(id) === i).slice(0, 3 + (j.heros || []).length);
 function herosAccueil(j) {
   const ids = idsHeros(j);
   const date = dateLongue(etat.jour); const dateC = date[0].toUpperCase() + date.slice(1);
@@ -752,7 +753,7 @@ PAGES.saint = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre(id) {
   const mots = (s.vie || []).join(' ').split(/\s+/).length, minutes = Math.max(1, Math.round(mots / 200));
   const vie = s.vie ? `
     <div class="lecture pad vi-texte" style="font-size:${etat.police + 2}px">${lettrine(s.lettrine)}<p>${esc(s.vie[0])}</p>${s.vie.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div>
-    <div class="vi-fin"><span class="lc-croix">✣</span>${s.source ? `<p class="vi-src">Extrait du <b>Synaxaire</b> du hiéromoine Macaire de Simonos Pétra</p><p class="vi-tome">Tome 2 · Novembre – Décembre</p>` : ''}</div>`
+    <div class="vi-fin"><span class="lc-croix">✣</span>${s.source ? `<p class="vi-src">Extrait du <b>Synaxaire</b> du hiéromoine Macaire de Simonos Pétra</p>${s.sansTome ? '' : '<p class="vi-tome">Tome 2 · Novembre – Décembre</p>'}` : ''}</div>`
     : `<div class="vi-vide pad"><span class="lc-croix">✣</span><p>La vie de ce saint sera bientôt disponible dans l’app.</p></div>`;
   const voir = (s.voirAussi || []).map(k => [k, D.SAINTS[k]]).filter(x => x[1]);
   return `<div class="vi-progres" data-fixe aria-hidden="true"><i></i></div>
