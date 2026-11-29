@@ -2868,3 +2868,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .fiche-mini .fm-date{color:var(--doux)}
 .fiche-mini .fm-lire{color:#000}
 :root[data-dx="sombre"] .fiche-mini .fm-lire,:root[data-dx="profond"] .fiche-mini .fm-lire{color:#fff}
+/* l'animation d'apparition ne « fige » plus le texte après coup : au défilement, le texte et le bouton « Lire la vie » s'évaporent avec le titre */
+.heros2 .pile-blocs>.bloc.on .h-saint,.heros2 .pile-blocs>.bloc.on h1 em,.heros2 .pile-blocs>.bloc.on .corps{animation-fill-mode:backwards}
