@@ -2864,3 +2864,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .page:has(.ep-fiche:not(.sort)) .carte-ctrl{transform:translateY(-74px)}
 /* listes Paroisses / Saints / Reliques : la flèche retour reste toujours visible, même en descendant */
 .haut-cache #haut[data-page="liste"] > .retour{opacity:1;transform:none;pointer-events:auto}
+/* liste des saints (carte) : plus de rouge ; date en gris, « Lire la vie » en noir (clair) / blanc (sombre) */
+.fiche-mini .fm-date{color:var(--doux)}
+.fiche-mini .fm-lire{color:#000}
+:root[data-dx="sombre"] .fiche-mini .fm-lire,:root[data-dx="profond"] .fiche-mini .fm-lire{color:#fff}
