@@ -2791,3 +2791,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2 .heros2-texte{bottom:72px}
 /* la croix de fermeture (Vidéos, Paramètres) reste toujours en haut à droite, même en descendant */
 .haut-cache #haut > .icones:has(.fermer-haut){opacity:1;transform:none;pointer-events:auto}
+/* app sur l'écran d'accueil : léger fondu noir tout en haut, derrière l'heure et la batterie, sur toutes les pages et dans tous les thèmes
+   (remplace le voile précédent, qui n'apparaissait que sur les pages claires sans image) */
+@media (display-mode:standalone){
+  :root .app::before,:root:not([data-dx="sombre"]) .app::before,:root:not([data-dx="sombre"]) .app:has(.haut.sur-image:not(.voile))::before{content:"";display:block;opacity:1;position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 26px);z-index:150;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.28) 40%,rgba(0,0,0,.1) 72%,rgba(0,0,0,0))}
+}
