@@ -2796,3 +2796,17 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 @media (display-mode:standalone){
   :root .app::before,:root:not([data-dx="sombre"]) .app::before,:root:not([data-dx="sombre"]) .app:has(.haut.sur-image:not(.voile))::before{content:"";display:block;opacity:1;position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 26px);z-index:150;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.28) 40%,rgba(0,0,0,.1) 72%,rgba(0,0,0,0))}
 }
+/* page Vidéos sur iPhone : la lueur du héros part du tout haut de l'écran (plus de bande noire derrière l'heure) */
+@media (max-width:620px){
+  .app:has(.page-videos) .defile{padding-top:0!important}
+  .app .page-videos[style*="padding-top"]{padding-top:calc(102px + env(safe-area-inset-top,0px))!important}
+  .page-videos .vh-fonds{top:calc(-102px - env(safe-area-inset-top,0px))}
+}
+/* croix de fermeture plus grosses */
+.haut .ib.fermer-haut{width:44px;height:44px;margin-right:-3px}
+.haut .ib.fermer-haut svg{width:22px;height:22px}
+.fermer{width:44px;height:44px}
+.fermer svg{width:20px;height:20px}
+.bib-ref .fermer{width:38px;height:38px}
+.pp-x{width:34px;height:34px}.pp-x svg{width:18px;height:18px}
+.rm-fermer{width:36px;height:36px}.rm-fermer svg{width:19px;height:19px}
