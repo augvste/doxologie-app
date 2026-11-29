@@ -2763,3 +2763,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* la nouvelle image passe par-dessus ; l'ancienne reste visible dessous et ne s'efface qu'une fois couverte (pas d'éclair blanc) */
 .heros2-imgs > img.on:not(.heros2-ancien){z-index:1}
 .heros2-imgs > img:not(.heros2-ancien):not(.on){transition:opacity .01s linear 1s}
+/* barre du haut : logo, nom et boutons s'effacent en descendant, reviennent en remontant */
+#haut > *{transition:opacity .28s ease,transform .36s cubic-bezier(.22,.8,.24,1)}
+.haut-cache #haut > *{opacity:0;transform:translateY(-14px);pointer-events:none}
+@media (prefers-reduced-motion:reduce){#haut > *{transition:opacity .2s}.haut-cache #haut > *{transform:none}}

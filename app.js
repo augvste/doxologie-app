@@ -211,6 +211,10 @@ defile.addEventListener('scroll', () => {
   if (!bible || y < 90 || racine.classList.contains('bib-cherche-on')) racine.classList.remove('bib-cache');
   else if (d > 6) racine.classList.add('bib-cache');
   else if (d < -6) racine.classList.remove('bib-cache');
+  /* toutes les pages : en descendant, le logo, le nom et les boutons du haut s'effacent ; ils reviennent dès qu'on remonte */
+  if (bible || y < 90 || haut.classList.contains('menu-ouvert') || PAGES[route.nom]?.plein) racine.classList.remove('haut-cache');
+  else if (d > 6) racine.classList.add('haut-cache');
+  else if (d < -6) racine.classList.remove('haut-cache');
   if (Math.abs(d) > 6 || y < 90) bibY = y;
 }, { passive: true });
 /* Héros de l'accueil : même animation au défilement que sur le site (l'image descend plus lentement et se rapproche,
@@ -2472,7 +2476,7 @@ function blocsEnFondu(neuf) {
   return true;
 }
 function rendre(nouvellePage) {
-  if (nouvellePage) { document.documentElement.classList.remove('bib-cache', 'bib-cherche-on'); $('#bc-voile')?.remove(); }
+  if (nouvellePage) { document.documentElement.classList.remove('bib-cache', 'bib-cherche-on', 'haut-cache'); $('#bc-voile')?.remove(); }
   if (etat.fondBible !== 'auto' || document.documentElement.hasAttribute('data-creme')) appliquerTheme();
   const P = PAGES[route.nom];
   const y = defile.scrollTop;
