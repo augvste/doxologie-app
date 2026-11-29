@@ -2831,11 +2831,11 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2 .bloc:not(.bloc-bible) h1 em.nom-long{font-size:52px;line-height:1}
 .heros2 .bloc:not(.bloc-bible) h1 em.nom-tres-long{font-size:44px;line-height:1.02}
 /* héros : fondu du texte très doux (sortie lente, entrée longue, mouvement à peine perceptible) */
-.heros2 .pile-blocs>.bloc{transition:opacity .8s cubic-bezier(.4,0,.2,1),visibility 0s .8s}
-.heros2 .pile-blocs>.bloc.on{transition:opacity .01s linear .6s,visibility 0s}
-.heros2 .pile-blocs>.bloc.on .h-saint{animation:hs-doux 1.5s cubic-bezier(.25,.1,.25,1) .55s both}
-.heros2 .pile-blocs>.bloc.on h1 em{animation:hs-doux 1.6s cubic-bezier(.25,.1,.25,1) 1.05s both}
-.heros2 .pile-blocs>.bloc.on .corps{animation:hs-doux 1.6s cubic-bezier(.25,.1,.25,1) 1.55s both}
+.heros2 .pile-blocs>.bloc{transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s .45s}
+.heros2 .pile-blocs>.bloc.on{transition:opacity .01s linear .4s,visibility 0s}
+.heros2 .pile-blocs>.bloc.on .h-saint{animation:hs-doux .7s cubic-bezier(.25,.1,.25,1) .4s both}
+.heros2 .pile-blocs>.bloc.on h1 em{animation:hs-doux 1.6s cubic-bezier(.25,.1,.25,1) .9s both}
+.heros2 .pile-blocs>.bloc.on .corps{animation:hs-doux 1.6s cubic-bezier(.25,.1,.25,1) 1.4s both}
 @keyframes hs-doux{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.heros2 .pile-blocs>.bloc.on .h-saint,.heros2 .pile-blocs>.bloc.on h1 em,.heros2 .pile-blocs>.bloc.on .corps{animation-name:hs-fade}}
 /* menu du compte déplié : le nom « Doxologie » s'efface pour laisser la place aux icônes (le logo reste) */
