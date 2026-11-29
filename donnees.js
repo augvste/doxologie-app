@@ -5,7 +5,7 @@ window.DX = (function () {
 
 const SAINTS = {
   alexisUgine: {
-    nom: 'Saint Alexis d’Ugine', type: 'Prêtre', fete: '22 août', image: 'v/alexis-ugine-2.jpg', medaillon: 'v/m-alexis-ugine-2.jpg',
+    nomHeros: 'Saint Alexis d’Ugine', nom: 'Saint Alexis d’Ugine', type: 'Prêtre', fete: '22 août', image: 'v/alexis-ugine-2.jpg', medaillon: 'v/m-alexis-ugine-2.jpg',
     extrait: 'Prêtre russe émigré, il servit la petite paroisse d’Ugine en Savoie ; son corps fut retrouvé intact vingt-deux ans après sa mort.',
     lettrine: 'N',
     vie: [
@@ -19,7 +19,7 @@ const SAINTS = {
     source: 'Synaxaire', sansTome: true, voirAussi: ['alypios', 'nicon']
   },
   alypios: {
-    nom: 'Vénérable Père Alypios le Stylite', type: 'Moine', fete: '26 novembre', image: 'v/alypios.jpg?2', medaillon: 'v/m-alypios.jpg?2',
+    nomHeros: 'Saint Alypios le Stylite', nom: 'Vénérable Père Alypios le Stylite', type: 'Moine', fete: '26 novembre', image: 'v/alypios.jpg?2', medaillon: 'v/m-alypios.jpg?2',
     extrait: 'Notre saint Père Alypios vit le jour dans la ville d’Andrinople en Paphlagonie, vers l’an 515…',
     lettrine: 'N',
     vie: [
@@ -28,22 +28,22 @@ const SAINTS = {
     ],
     source: 'Synaxaire', voirAussi: ['nicon', 'gedeon', 'georges']
   },
-  nicon: { nom: 'Vénérable Père Nicon le « Métanoïte »', type: 'Moine', fete: '26 novembre', image: 'v/nicon-mosaique.jpg', medaillon: 'v/m-nicon2.jpg', auteur: 'Père Macaire', extrait: 'Moine byzantin du Xᵉ siècle, il parcourut la Crète et la Grèce en prêchant « Repentez-vous ! », d’où son surnom.' },
-  georges: { nom: 'Saint Georges le Mégalomartyr', type: 'Martyr', fete: '26 novembre', image: 'v/georges-icone.jpg', medaillon: 'v/m-georges2.jpg', extrait: 'Soldat chrétien martyrisé vers 303, il est représenté en cavalier terrassant le dragon : la victoire de la foi sur le mal.' },
-  innocent: { nom: 'Saint Innocent, Premier Évêque D’irkoutsk', type: 'Hiérarque', fete: '26 novembre', image: 'v/innocent-icone.jpg', medaillon: 'v/m-innocent2.jpg' },
-  stylianos: { nom: 'Saint Stylianos de Paphlagonie', type: 'Moine', fete: '26 novembre', image: 'v/stylianos-icone.jpg', medaillon: 'v/m-stylianos2.jpg' },
+  nicon: { nomHeros: 'Saint Nicon le Métanoïte', nom: 'Vénérable Père Nicon le « Métanoïte »', type: 'Moine', fete: '26 novembre', image: 'v/nicon-mosaique.jpg', medaillon: 'v/m-nicon2.jpg', auteur: 'Père Macaire', extrait: 'Moine byzantin du Xᵉ siècle, il parcourut la Crète et la Grèce en prêchant « Repentez-vous ! », d’où son surnom.' },
+  georges: { nomHeros: 'Saint Georges', nom: 'Saint Georges le Mégalomartyr', type: 'Martyr', fete: '26 novembre', image: 'v/georges-icone.jpg', medaillon: 'v/m-georges2.jpg', extrait: 'Soldat chrétien martyrisé vers 303, il est représenté en cavalier terrassant le dragon : la victoire de la foi sur le mal.' },
+  innocent: { nomHeros: 'Saint Innocent d’Irkoutsk', nom: 'Saint Innocent, Premier Évêque D’irkoutsk', type: 'Hiérarque', fete: '26 novembre', image: 'v/innocent-icone.jpg', medaillon: 'v/m-innocent2.jpg' },
+  stylianos: { nomHeros: 'Saint Stylianos de Paphlagonie', nom: 'Saint Stylianos de Paphlagonie', type: 'Moine', fete: '26 novembre', image: 'v/stylianos-icone.jpg', medaillon: 'v/m-stylianos2.jpg' },
   gedeon: { nom: 'Saint Gédéon le Juste', type: 'Juste', fete: '26 novembre', medaillon: 'v/m-gedeon.jpg' },
   jacquesSyrie: { nom: 'Saint Jacques le Solitaire de Syrie', type: 'Moine', fete: '26 novembre' },
   athanase: { nom: 'Saint Athanase et Saint Théodose de Tcherepovets, Disciples de Saint Serge de Radonège', type: 'Moines', fete: '26 novembre' },
   jacquesPersan: {
-    nom: 'Saint et Grand-Martyr Jacques le Persan', type: 'Martyr', fete: '27 novembre', image: 'v/jacques-persan.jpg', medaillon: 'v/m-jacques-persan.jpg',
+    nomHeros: 'Saint Jacques le Persan', nom: 'Saint et Grand-Martyr Jacques le Persan', type: 'Martyr', fete: '27 novembre', image: 'v/jacques-persan.jpg', medaillon: 'v/m-jacques-persan.jpg',
     extrait: 'Noble perse de la cour du roi Yazdgard Iᵉʳ, il renia d’abord le Christ pour garder la faveur du roi…',
     lettrine: 'N',
     vie: ['oble perse de la cour du roi Yazdgard Iᵉʳ, Jacques renia d’abord le Christ pour garder la faveur du roi. Une lettre de sa mère et de son épouse, qui pleuraient son reniement, le fit rentrer en lui-même : il confessa de nouveau sa foi devant le roi. Condamné, il fut démembré membre après membre, et à chaque coupure il rendait grâce à Dieu. Il acheva son martyre en 421.'],
     resume: true, voirAussi: ['vsevolod', 'diodore']
   },
-  vsevolod: { nom: 'Saint Vsévolod (Gabriel) de Pskov', type: 'Prince', fete: '27 novembre', image: 'v/c-vsevolod.jpg', extrait: 'Prince de Novgorod chassé par la population en 1136, il se retira à Pskov, dont il devint le prince puis le saint patron. Il mourut en 1138.' },
-  diodore: { nom: 'Saint Diodore, Higoumène de la Colline Saint-Georges', type: 'Moine', fete: '27 novembre', image: 'v/c-diodore.jpg', extrait: 'Moine russe (1580-1633), il fonda et bâtit l’ermitage de la Colline Saint-Georges, près d’Olonets.' }
+  vsevolod: { nomHeros: 'Saint Vsévolod de Pskov', nom: 'Saint Vsévolod (Gabriel) de Pskov', type: 'Prince', fete: '27 novembre', image: 'v/c-vsevolod.jpg', extrait: 'Prince de Novgorod chassé par la population en 1136, il se retira à Pskov, dont il devint le prince puis le saint patron. Il mourut en 1138.' },
+  diodore: { nomHeros: 'Saint Diodore', nom: 'Saint Diodore, Higoumène de la Colline Saint-Georges', type: 'Moine', fete: '27 novembre', image: 'v/c-diodore.jpg', extrait: 'Moine russe (1580-1633), il fonda et bâtit l’ermitage de la Colline Saint-Georges, près d’Olonets.' }
 };
 
 const GAULOIS = [

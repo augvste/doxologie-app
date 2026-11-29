@@ -291,7 +291,8 @@ const puceFete = () => { const f = feteUtilisateur(), ic = sv('<path d="M12 3.2l
   return `<button class="puce puce-fete" ${f.id ? `data-go="saint-${f.id}"` : `data-act="ma-fete"`} aria-label="Votre fête : ${esc(f.fete || 'à préciser')}, saint ${esc(f.patron)}">${ic}<span class="puce-txt">${f.fete ? 'Fête · ' + esc(f.fete) : 'Votre fête'}</span></button>`; };
 function titreSaint(nom) {
   const m = nom.match(/^(Vénérable Père|Saint et Grand-Martyr|Sainte|Saint)\s+(.+)$/);
-  return m ? `<span class="h-saint">${esc(m[1])}</span><em>${esc(m[2])}</em>` : `<em>${esc(nom)}</em>`;
+  const lg = t => t.length > 20 ? ' class="nom-tres-long"' : t.length > 15 ? ' class="nom-long"' : ''; /* noms complets (ville, titre) : un peu plus petits s'ils sont longs */
+  return m ? `<span class="h-saint">${esc(m[1])}</span><em${lg(m[2])}>${esc(m[2])}</em>` : `<em${lg(nom)}>${esc(nom)}</em>`;
 }
 /* saints mis en avant dans le héros (3 au plus, avec image) ; « Fêtés ce jour » montre les autres */
 /* saints du héros : ceux mis en avant (heros) d'abord, puis le saint du jour et les autres fêtés */
@@ -303,7 +304,7 @@ function herosAccueil(j) {
   const v = lire('lecture', 0);
   /* une diapo par saint, puis « Reprendre la lecture » ; on passe de l'une à l'autre en fondu */
   const diapos = [...ids.map(id => { const s = D.SAINTS[id]; return {
-    img: s.image, titre: titreSaint(nomCourt(s.nom)),
+    img: s.image, titre: titreSaint(s.nomHeros || nomCourt(s.nom)),
     corps: `<p class="resume">${esc(s.extrait || `${s.type} · fêté le ${s.fete}`)}</p><button class="cta cta-vie" data-go="saint-${id}"><span>Lire la vie</span>${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 18)}</button><p class="lus">${sv('<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>', 14)}${nbLecteurs(id).toLocaleString('fr-FR')} personnes ont lu sa vie</p>` }; })
 ];
   const on = i => i ? '' : ' on';
