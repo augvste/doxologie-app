@@ -2875,4 +2875,4 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* blocs « Saintes Écritures du jour » et « Hymnographie du jour » : titres dans la police des catégories (Radio, Nos vidéos…) */
 .gc-duo .grande-carte .t,.gc-duo .grande-carte.gc-hymno .t{font-family:var(--sans);font-style:normal;font-weight:700;letter-spacing:-.02em;font-size:18px;line-height:1.12}
 /* bloc Hymnographie : image un peu dézoomée et descendue (le haut du bloc reste couleur crème, fondu doux) */
-.gc-duo .grande-carte.gc-hymno img{top:14%;height:86%;object-position:23% 0;-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+.gc-duo .grande-carte.gc-hymno img{top:14%;height:86%;object-position:23% 0;-webkit-mask-image:none;mask-image:none}
