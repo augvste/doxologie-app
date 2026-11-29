@@ -2899,3 +2899,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* carte : ombre des boutons (catégories, filtres, loupe) plus douce, et la rangée lui laisse la place (plus de rectangle coupé) */
 .carte-barre .seg-carte,.carte-barre .filtre,.carte-barre .carrousel>button{box-shadow:0 6px 16px -6px rgba(0,0,0,.55)}
 .carte-barre .carrousel{padding-bottom:18px;margin-bottom:-12px}
+/* Calendrier, mode sombre : en haut de page, la coupole est plus sombre (le noir domine davantage) */
+:root[data-dx="sombre"] #fond-page .cal-fond:not(.fond-flou),:root[data-dx="profond"] #fond-page .cal-fond:not(.fond-flou){opacity:calc(.2 * var(--net,1))}
