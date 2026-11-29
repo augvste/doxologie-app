@@ -370,7 +370,7 @@ function teinteHeros(h, k) {
 function herosMontrer(h, k) {
   const ns = +h.dataset.saints, pts = h.querySelectorAll('.heros2-points i');
   herosEtape = k; herosDebut = Date.now(); h.classList.remove('heros-retour');
-  const choisir = (sel, idx) => { const c = h.querySelector(sel); [...c.children].forEach((x, i) => x.classList.toggle('on', i === idx)); };
+  const choisir = (sel, idx) => { const c = h.querySelector(sel); [...c.children].filter(x => !x.classList.contains('dx-charge') && !x.classList.contains('heros2-ancien')).forEach((x, i) => x.classList.toggle('on', i === idx)); }; /* seulement les vraies diapos (pas le logo de chargement) */
   choisir('.heros2-imgs', k); choisir('.pile-blocs', k); teinteHeros(h, k);
   /* la date reste fixe : posée sur l'emplacement réservé du saint affiché (même hauteur pour tous) */
   const df = h.querySelector('.date-fixe'), pl = h.querySelectorAll('.pile-blocs .bloc')[k].querySelector('.place');
@@ -2488,7 +2488,7 @@ function chargementImages(racine) {
 function chargementHeros(racine) {
   const im = $('.heros2-imgs', racine); if (!im || im.querySelector(':scope > .dx-charge')) return;
   const img = im.querySelector('img.on') || im.querySelector('img'); if (!img || img.complete) return;
-  im.insertAdjacentHTML('afterbegin', logoCharge(54));
+  im.insertAdjacentHTML('beforeend', logoCharge(54));
   const fin = () => { const c = im.querySelector(':scope > .dx-charge'); if (c) { c.classList.add('fini'); setTimeout(() => c.remove(), 400); } };
   img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true });
 }

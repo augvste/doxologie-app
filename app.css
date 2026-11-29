@@ -2918,3 +2918,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
    parfois un fondu blanc ou noir en haut au premier affichage), puis il apparaît en douceur */
 .flou-haut{transition:opacity .6s ease}
 .app:has(#lancement) .flou-haut,.app:has(#lancement)::before{opacity:0!important}
+/* mode sombre : bouton « Aujourd'hui » (retour au jour même) aux couleurs inversées : fond sombre, texte et icône blancs */
+:root[data-dx="sombre"] .puce.sombre,:root[data-dx="profond"] .puce.sombre{background:var(--fond);color:var(--titre);border-color:color-mix(in srgb,var(--titre) 30%,transparent)}
