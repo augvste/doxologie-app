@@ -2536,7 +2536,10 @@ function rendre(nouvellePage) {
     s.className = 'page-sortie'; ancienne.style.animation = 'none'; ancienne.style.transform = `translateY(${-y}px)`;
     const zoomOk = etat.zoom && Date.now() - etat.zoom.t < 900;
     s.appendChild(ancienne); if (zoomOk) defile.before(s); else defile.after(s); /* zoom : l'ancienne page reste dessous, la nouvelle s'ouvre par-dessus */
-    s.animate([{ opacity: 1 }, { opacity: zoomOk ? .35 : 0, offset: zoomOk ? .7 : 1 }, { opacity: 0 }], { duration: zoomOk ? 520 : 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
+    if (zoomOk) { /* profondeur : la page quittée recule un peu et s'assombrit sous la nouvelle */
+      s.style.transformOrigin = '50% 45%';
+      s.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.93)', filter: 'brightness(.62)' }], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => s.remove();
+    } else s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
   }
   /* nouvelle page : tout est remplacé. Même page redessinée (nouvelles données, réglage, jour…) :
      on garde les blocs identiques et seuls ceux qui ont changé sont remplacés, en fondu */
@@ -2585,8 +2588,18 @@ function rendre(nouvellePage) {
     const Bfin = Math.max(0, b.bottom - d.bottom) * k; /* au repos : seul l'écran visible compte */
     const fondAvant = pz.style.background; if (!getComputedStyle(pz).backgroundImage.includes('gradient') && getComputedStyle(pz).backgroundColor === 'rgba(0, 0, 0, 0)') pz.style.background = 'var(--fond)'; /* opaque pendant le zoom */
     const fin = () => { pz.style.clipPath = ''; pz.style.background = fondAvant; };
-    const an = pz.animate([{ clipPath: `inset(${T}px ${R}px ${B}px ${L}px round ${z.rayon}px)` }, { clipPath: `inset(0px 0px ${Bfin}px 0px round 0px)` }],
-      { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' }); an.onfinish = fin; an.oncancel = fin;
+    const ry = Math.max(z.rayon, 22), N = 16, DUREE = 560, im = [], om = [];
+    const pr = defile.parentElement.getBoundingClientRect(); /* ombre : même forme que la page, posée juste dessous */
+    const o0 = { l: (z.r.left - pr.left) * k, t: (z.r.top - pr.top) * k, w: z.r.width * k, h: z.r.height * k }, o1 = { l: (d.left - pr.left) * k, t: (d.top - pr.top) * k, w: d.width * k, h: d.height * k };
+    const ombre = document.createElement('div'); ombre.className = 'zoom-ombre'; defile.before(ombre);
+    for (let i = 0; i <= N; i++) { const t = i / N, e = 1 - Math.pow(1 - t, 4); /* ralentit en arrivant, comme iOS */
+      const r = t < .86 ? ry + 14 * e : (ry + 14) * (1 - (t - .86) / .14); /* coins arrondis presque jusqu'au bout */
+      const m = v => v * (1 - e);
+      im.push({ clipPath: `inset(${m(T)}px ${m(R)}px ${Bfin + (B - Bfin) * (1 - e)}px ${m(L)}px round ${r}px)` });
+      om.push({ left: o0.l + (o1.l - o0.l) * e + 'px', top: o0.t + (o1.t - o0.t) * e + 'px', width: o0.w + (o1.w - o0.w) * e + 'px', height: o0.h + (o1.h - o0.h) * e + 'px', borderRadius: r + 'px', opacity: t < .8 ? 1 : (1 - t) / .2 });
+    }
+    const an = pz.animate(im, { duration: DUREE, easing: 'linear' }); an.onfinish = fin; an.oncancel = fin;
+    ombre.animate(om, { duration: DUREE, easing: 'linear', fill: 'forwards' }).onfinish = () => ombre.remove();
   }
   majVoile();
   if (window.dxEcran) window.dxEcran(route.nom, route.p);
