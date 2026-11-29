@@ -2922,3 +2922,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .puce.sombre,:root[data-dx="profond"] .puce.sombre{background:var(--fond);color:var(--titre);border-color:color-mix(in srgb,var(--titre) 30%,transparent)}
 /* écran de lancement : le héros attend (apparitions du texte et trait de progression figés au début) jusqu'au départ du logo */
 .app:has(#lancement:not(.part)) .heros2 *,.app:has(#lancement:not(.part)) .heros2 *::before,.app:has(#lancement:not(.part)) .heros2 *::after{animation-play-state:paused!important}
+/* ouverture de l'app : le fond du premier saint apparaît en fondu, après le départ du logo */
+.heros2-imgs{transition:opacity 1.4s cubic-bezier(.4,0,.2,1) .45s}
+.app:has(#lancement:not(.part)) .heros2-imgs{opacity:0;transition:none}
