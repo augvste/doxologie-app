@@ -2854,3 +2854,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2 .bloc:not(.bloc-bible) h1 em.nom-long{font-size:31px}
 .heros2 .bloc:not(.bloc-bible) h1 em.nom-tres-long{font-size:30px}
 
+/* page de vie d'un saint : le nom en police « Troy », comme dans le héros de l'accueil */
+.vi-tete .vi-nom{font-family:"troy",var(--ital);font-style:normal;font-weight:400;letter-spacing:0;font-size:34px;line-height:1.08}
