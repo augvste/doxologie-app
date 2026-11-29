@@ -109,14 +109,14 @@ window.EN = { t: {
   'Avant le repos': 'Before sleep', 'Au lever': 'On waking', 'Revenir aux prières': 'Back to prayers', 'Prière': 'Prayer', 'Prière du soir': 'Evening prayer',
 
   /* carte et listes */
-  'Paroisses': 'Parishes', 'Saints': 'Saints', 'Reliques': 'Relics', 'Juridiction': 'Jurisdiction', 'Liste': 'List', 'Ma position': 'My location', 'Fonds de carte': 'Map layers',
+  'Paroisses': 'Parishes', 'Églises': 'Churches', 'Saints': 'Saints', 'Reliques': 'Relics', 'Juridiction': 'Jurisdiction', 'Liste': 'List', 'Ma position': 'My location', 'Fonds de carte': 'Map layers',
   'Autour de vous': 'Around you', 'orthodoxes': 'Orthodox', 'Slavon': 'Slavonic', 'Ancien calendrier': 'Old calendar', 'Nouveau calendrier': 'New calendar',
-  'Choisir': 'Choose', 'Appeler': 'Call', 'E-mail': 'Email', 'Itinéraire': 'Directions', 'Rechercher une ville, une paroisse': 'Search a town, a parish', 'Autour de moi': 'Around me',
+  'Choisir': 'Choose', 'Appeler': 'Call', 'E-mail': 'Email', 'Itinéraire': 'Directions', 'Rechercher une ville, une paroisse': 'Search a town, a parish', 'Rechercher une ville, une église': 'Search a town, a church', 'Une église, une ville…': 'A church, a town…', 'Autour de moi': 'Around me',
   'En France': 'In France', 'gaulois': 'of Gaul', 'Siècle': 'Century', 'Catégorie': 'Category', 'Les plus connus': 'Best known', 'Rechercher un saint, une ville': 'Search a saint, a town',
   'à vénérer': 'to venerate', 'Nature': 'Type', 'Région': 'Region', 'Un saint, une relique, une ville': 'A saint, a relic, a town', 'Filtrer les paroisses': 'Filter parishes',
   'Toutes les juridictions': 'All jurisdictions', 'Paroisse orthodoxe': 'Orthodox parish', 'Paroisse choisie': 'Parish chosen', 'Paroisse retirée': 'Parish removed',
   'Fleuves affichés': 'Rivers shown', 'Fleuves masqués': 'Rivers hidden', 'Méditerranée': 'Mediterranean', 'Golfe de Gascogne': 'Bay of Biscay',
-  'Vous êtes ici (position de démonstration)': 'You are here (demo location)', 'Paroisses et reliques': 'Parishes and relics',
+  'Vous êtes ici (position de démonstration)': 'You are here (demo location)', 'Paroisses et reliques': 'Parishes and relics', 'Églises et reliques': 'Churches and relics',
 
   /* recherche */
   'Paroisse, saint, relique, ville…': 'Parish, saint, relic, town…', 'Rechercher sur la carte': 'Search the map', 'Aucun résultat': 'No results',
@@ -181,6 +181,7 @@ window.EN = { t: {
   'Il ouvre le menu : notifications et réglages de votre compte, de votre saint patron et de l’app.': 'It opens the menu: notifications and settings for your account, your patron saint and the app.',
   'Trois cartes en une': 'Three maps in one',
   'Paroisses, lieux de la vie des saints et reliques à vénérer : choisissez la catégorie en haut.': 'Parishes, places from the lives of the saints and relics to venerate: choose the category at the top.',
+  'Églises, lieux de la vie des saints et reliques à vénérer : choisissez la catégorie en haut.': 'Churches, places from the lives of the saints and relics to venerate: choose the category at the top.',
   'Affiner': 'Refine',
   'Cherchez un lieu, ou filtrez par juridiction, langue des offices et calendrier.': 'Search for a place, or filter by jurisdiction, language of services and calendar.',
   'Les boutons': 'The buttons',
@@ -357,6 +358,7 @@ r: [
   [/^(\d+) vidéos$/, '$1 videos'], [/(\d+),(\d) k vues/, '$1.$2K views'], [/(\d+) k vues/, '$1K views'], [/(\d+) vues/, '$1 views'], [/^Avec /, 'With '],
   [/^Diapo (\d+)$/, 'Slide $1'], [/^Vidéo (\d+)$/, 'Video $1'],
   [/^(\d+) paroisses en France · les cathédrales d’abord$/, '$1 parishes in France · cathedrals first'],
+  [/^(\d+) églises en France · les cathédrales d’abord$/, '$1 churches in France · cathedrals first'],
   [/^(\d+) saints · les plus connus d’abord$/, '$1 saints · best known first'], [/^(\d+) reliques · les plus vénérées d’abord$/, '$1 relics · most venerated first'],
   /* catégorie et siècle dans la liste des saints de France (« Confesseur / Moine · 4e s. ») */
   [/^(.+) · (\d+)e s\.$/, (m, c, n) => c.replace(/Confesseur/g, 'Confessor').replace(/Moine/g, 'Monk').replace(/Martyr\(e\)/g, 'Martyr').replace(/Royal\(e\)/g, 'Royal').replace(/Évêque/g, 'Bishop').replace(/Vierge/g, 'Virgin').replace(/Ermite/g, 'Hermit') + ' · ' + n + (n === '1' ? 'st' : n === '2' ? 'nd' : n === '3' ? 'rd' : 'th') + ' c.'],

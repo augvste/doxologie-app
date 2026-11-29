@@ -743,7 +743,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
   </section>`,
     carte: () => `
   <section class="sec">
-    <div class="grandes-cartes"><button class="grande-carte gc-carte-acc" data-go="carte"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Près de vous</span><span class="t">Paroisses et reliques</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></div>
+    <div class="grandes-cartes"><button class="grande-carte gc-carte-acc" data-go="carte"><img src="v/gaules-carte.jpg" alt=""><span class="in"><span class="sur">Près de vous</span><span class="t">Églises et reliques</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button></div>
   </section>`,
     gaules: () => `
   <section class="sec">
@@ -1056,7 +1056,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
 /* icônes des fêtes (à compléter) */
 const FETES_IMG = { '2026-11-21': 'v/fetes/entree-temple.jpg', '2026-12-25': 'v/fetes/nativite.jpg', '2027-01-06': 'v/fetes/theophanie.jpg', '2027-02-02': 'v/fetes/rencontre.jpg', '2026-09-08': 'v/fetes/nativite-mdd.jpg', '2026-09-14': 'v/fetes/exaltation.jpg' };
 /* Accueil personnalisable : ordre et choix des blocs (gardés sur l'appareil) */
-const BLOCS_ACC = [['cal', 'Prochaine fête'], ['fetes', 'Fêtés ce jour'], ['priere', 'Prière de l’heure'], ['radio', 'Radio'], ['lectures', 'Lectures du jour'], ['videos', 'Nos vidéos'], ['carte', 'Paroisses et reliques'], ['saints', 'Vies des saints'], ['gaules', 'Saints des Gaules']];
+const BLOCS_ACC = [['cal', 'Prochaine fête'], ['fetes', 'Fêtés ce jour'], ['priere', 'Prière de l’heure'], ['radio', 'Radio'], ['lectures', 'Lectures du jour'], ['videos', 'Nos vidéos'], ['carte', 'Églises et reliques'], ['saints', 'Vies des saints'], ['gaules', 'Saints des Gaules']];
 const ACC_DEFAUT = ['cal', 'fetes', 'priere', 'lectures', 'radio', 'gaules', 'videos'];
 /* blocs toujours présents sur l'accueil : on peut les déplacer, pas les retirer */
 const ACC_FIXES = ['fetes', 'lectures'];
@@ -1384,11 +1384,11 @@ PAGES.parametres = { haut: 'fermer', rendre() {
 } };
 
 /* Listes de la carte */
-const MODES = { paroisses: ['Paroisses', 319], saints: ['Saints', 2067], reliques: ['Reliques', 243] };
+const MODES = { paroisses: ['Églises', 319], saints: ['Saints', 2067], reliques: ['Reliques', 243] };
 const segCarte = (mode, sombreActif) => `<div class="seg seg-carte" style="border:0;${sombreActif ? 'background:var(--carte);box-shadow:var(--ombre)' : ''}">${Object.entries(MODES).map(([k, [l, n]]) => `<button data-act="mode-${k}" aria-pressed="${k === mode}" style="${k === mode ? '' : 'color:var(--doux)'}">${l} <em>${n.toLocaleString('fr-FR')}</em></button>`).join('')}</div>`;
 PAGES.liste = { onglet: 'carte', haut: 'retour', rendre(mode) {
   mode = MODES[mode] ? mode : 'paroisses';
-  const t = { paroisses: ['Autour de vous', 'Paroisses', 'orthodoxes', 'Rechercher une ville, une paroisse', ['Juridiction', 'Langue', 'Calendrier'], '319 paroisses en France · les cathédrales d’abord'],
+  const t = { paroisses: ['Autour de vous', 'Églises', 'orthodoxes', 'Rechercher une ville, une église', ['Juridiction', 'Langue', 'Calendrier'], '319 églises en France · les cathédrales d’abord'],
     saints: ['En France', 'Saints', 'gaulois', 'Rechercher un saint, une ville', ['Siècle', 'Catégorie', 'Les plus connus'], '2067 saints · les plus connus d’abord'],
     reliques: ['En France', 'Reliques', 'à vénérer', 'Un saint, une relique, une ville', ['Nature', 'Région'], '243 reliques · les plus vénérées d’abord'] }[mode];
   let cartes = '';
@@ -1496,13 +1496,13 @@ function carteIndex() {
   const par = D.PAROISSES.map((p, i) => ({ t: 'par', i, nom: p.nom, sous: p.adresse.split(' · ').pop().toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase()), cle: p.nom + ' ' + p.adresse + ' ' + p.juridiction, pos: p.pos }));
   const sai = POS_SAINTS.map(([la, lo, n], i) => ({ t: 'saint', i, nom: n, sous: 'Lieu lié à la vie du saint', cle: n, pos: [la, lo] }));
   const rel = D.RELIQUES.map((r, i) => POS_RELIQUES[i] ? { t: 'rel', i, nom: r.objet, sous: r.nom + ' · ' + r.lieu.split(' · ').pop(), cle: r.objet + ' ' + r.nom + ' ' + r.lieu + ' ' + r.region, pos: POS_RELIQUES[i] } : null).filter(Boolean);
-  return [['par', 'Paroisses', par], ['saint', 'Saints', sai], ['rel', 'Reliques', rel]];
+  return [['par', 'Églises', par], ['saint', 'Saints', sai], ['rel', 'Reliques', rel]];
 }
 const CC_MODE = { par: 'paroisses', saint: 'saints', rel: 'reliques' }, CC_COUL = { par: '#8e1b1b', saint: '#b8902a', rel: '#7a1f2b' };
 function carteChercheOuvrir() {
   const rang = $('#surcouche .carrousel') || $('.carrousel'); if (!rang || $('.cc')) return;
   rang.style.display = 'none';
-  rang.insertAdjacentHTML('afterend', `<div class="cc"><label class="cc-champ">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="cc-q" type="search" placeholder="${{ paroisses: 'Une paroisse, une ville…', saints: 'Un saint, une ville…', reliques: 'Une relique, un saint, une ville…' }[MODES[route.p] ? route.p : 'paroisses']}" autocomplete="off" enterkeyhint="search" aria-label="Rechercher sur la carte"><button class="cc-x" data-act="carte-cherche-fermer" aria-label="Fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 15)}</button></label><div class="cc-res" id="cc-res"></div></div>`);
+  rang.insertAdjacentHTML('afterend', `<div class="cc"><label class="cc-champ">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="cc-q" type="search" placeholder="${{ paroisses: 'Une église, une ville…', saints: 'Un saint, une ville…', reliques: 'Une relique, un saint, une ville…' }[MODES[route.p] ? route.p : 'paroisses']}" autocomplete="off" enterkeyhint="search" aria-label="Rechercher sur la carte"><button class="cc-x" data-act="carte-cherche-fermer" aria-label="Fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 15)}</button></label><div class="cc-res" id="cc-res"></div></div>`);
   const q = $('#cc-q'); q.focus(); q.addEventListener('input', carteChercheMaj);
 }
 function carteChercheFermer(vite) {
@@ -1695,7 +1695,7 @@ function feuilleCompte(etape = 'accueil', brouillon = {}) {
     ['<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', 'Chants', 'Vos hymnes préférées de la radio'],
     [`<span class="lc-ico cp-ico" style="--ico:url(${icoMenu('bible', false)})"></span>`, 'Versets', 'Surlignés et annotés'],
     ['<path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M9 9.5h6M9 12h4"/>', 'Commentaires patristiques', 'Les Pères sur l’Écriture'],
-    ['<span class="ico-paroisse cp-ico"></span>', 'Paroisses', 'Près de chez vous ou en voyage'],
+    ['<span class="ico-paroisse cp-ico"></span>', 'Églises', 'Près de chez vous ou en voyage'],
     ['<path d="M12 3l2.2 5.4 5.8.4-4.5 3.7 1.4 5.6L12 15l-4.9 3.1 1.4-5.6L4 8.8l5.8-.4z"/>', 'Reliques', 'Les lieux où les vénérer']
   ];
   const etapes = { email: 1, patron: 2 };
@@ -2231,13 +2231,13 @@ function feuilleRecherche() {
   D.PAROISSES.forEach(p => index.push([p.nom, p.adresse, 'liste-paroisses', 'lieux', `<span class="rch-vig rch-ico"><span class="ico-paroisse"></span></span>`]));
   D.RELIQUES.forEach(r => index.push([r.objet, `${r.nom} · ${r.lieu}`, 'liste-reliques', 'lieux', r.image ? `<span class="rch-vig"><img src="${r.image}" alt=""></span>` : `<span class="rch-vig rch-ico">✣</span>`]));
   [['Calendrier', 'Jeûnes et fêtes', 'calendrier', I.cal], ['Nos vidéos', 'Conférences, entrevues, catéchèses', 'videos', I.yt], ['Hymnographie du jour', 'Tropaires et kondakia', 'hymnographie', I.coeur], ['Réglages', 'Calendrier, usage, apparence', 'parametres', I.globe]].forEach(([t, s, g, ic]) => index.push([t, s, g, 'pages', `<span class="rch-vig rch-ico">${ic}</span>`]));
-  const CATS = [['tout', 'Tout'], ['saints', 'Saints'], ['prieres', 'Prières'], ['ecritures', 'Écritures'], ['lieux', 'Paroisses et reliques'], ['pages', 'Pages']];
+  const CATS = [['tout', 'Tout'], ['saints', 'Saints'], ['prieres', 'Prières'], ['ecritures', 'Écritures'], ['lieux', 'Églises et reliques'], ['pages', 'Pages']];
   const titreCat = Object.fromEntries(CATS);
   const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   /* surligne le mot cherché, sans tenir compte des accents ni des majuscules */
   const surligne = (t, v) => { if (!v) return esc(t); const n = norm(t), at = n.indexOf(v); return at < 0 || n.length !== t.length ? esc(t) : esc(t.slice(0, at)) + '<mark>' + esc(t.slice(at, at + v.length)) + '</mark>' + esc(t.slice(at + v.length)); };
   const j = jourDonnees();
-  const raccourcis = [['Saint du jour', 'saint-' + j.une], ['Lectures du jour', 'lecture-apotre'], [soir() ? 'Prières du soir' : 'Prières du matin', soir() ? 'priere-soir' : 'priere-matin'], ['Calendrier', 'calendrier'], ['Paroisses', 'liste-paroisses']];
+  const raccourcis = [['Saint du jour', 'saint-' + j.une], ['Lectures du jour', 'lecture-apotre'], [soir() ? 'Prières du soir' : 'Prières du matin', soir() ? 'priere-soir' : 'priere-matin'], ['Calendrier', 'calendrier'], ['Églises', 'liste-paroisses']];
   let cat = 'tout';
   feuille(`<div class="rch-haut"><label class="rch-champ">${I.loupe}<input id="q-tout" type="search" placeholder="Saints, prières, Écritures…" aria-label="Rechercher dans Doxologie" autocomplete="off"><button class="rch-eff" type="button" aria-label="Effacer" hidden>${sv('<path d="M8 8l8 8M16 8l-8 8"/>', 14)}</button></label><button class="rch-annuler" data-ferme>Annuler</button></div>
     <div class="rch-cats">${CATS.map(([c, l]) => `<button data-cat="${c}" aria-pressed="${c === 'tout'}">${l}</button>`).join('')}</div>
@@ -2601,10 +2601,10 @@ const TUTO = [
   { g: 'Accueil', s: '.sec-priere', t: 'À cette heure', p: 'La prière qui convient au moment : le matin, le soir, avant et après le repas.' },
   { g: 'Accueil', s: '.sec-radio-t', t: 'La radio', p: 'Chants liturgiques en direct ou à la demande, avec les paroles et leur traduction.' },
   { g: 'Accueil', s: '[data-act="perso-accueil"]', t: 'Votre accueil', p: 'Changez l’ordre des blocs, retirez-en ou ajoutez-en d’autres, à votre goût.' },
-  { g: 'Accueil', s: '#haut [data-act="recherche"]', t: 'Rechercher', p: 'Un saint, une prière, un verset, une paroisse : tout se trouve ici.' },
+  { g: 'Accueil', s: '#haut [data-act="recherche"]', t: 'Rechercher', p: 'Un saint, une prière, un verset, une église : tout se trouve ici.' },
   { g: 'Accueil', s: '#haut .ib-profil', t: 'Votre profil', p: 'Il ouvre le menu : notifications et réglages de votre compte, de votre saint patron et de l’app.' },
   /* — Carte — */
-  { g: 'Carte', page: 'carte', s: '.seg-carte', t: 'Trois cartes en une', p: 'Paroisses, lieux de la vie des saints et reliques à vénérer : choisissez la catégorie en haut.' },
+  { g: 'Carte', page: 'carte', s: '.seg-carte', t: 'Trois cartes en une', p: 'Églises, lieux de la vie des saints et reliques à vénérer : choisissez la catégorie en haut.' },
   { g: 'Carte', page: 'carte', s: '.carte-barre .carrousel', t: 'Affiner', p: 'Cherchez un lieu, ou filtrez par juridiction, langue des offices et calendrier.' },
   { g: 'Carte', page: 'carte', s: ['.carte-ctrl[data-go="liste-paroisses"]', '.carte-ctrl[data-act="ma-position"]', '.carte-ctrl[data-act="calques"]'], t: 'Les boutons', p: 'La liste des lieux, votre position sur la carte, et le choix du fond de carte.' },
   /* — Bible — */
