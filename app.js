@@ -201,7 +201,8 @@ function barreHaut(cfg) {
   /* barre inchangée : on ne la redessine pas (sinon les icônes rejouent leur apparition, effet de flash) */
   const html = g + `<div class="icones">${d}</div>`; if (haut._html !== html) { haut.innerHTML = html; haut._html = html; }
 }
-function majVoile() { haut.classList.toggle('voile', defile.scrollTop > 30); haut.style.setProperty('--voile-haut', Math.min(1, defile.scrollTop / 90).toFixed(3)); const h = $('#enhaut'); if (h) h.hidden = defile.scrollTop < 900; }
+function majVoile() { const hx = document.querySelector('.heros2'); /* accueil : le dégradé du haut reste tant que l'image du saint passe sous la barre */
+  haut.classList.toggle('voile', defile.scrollTop > (hx ? hx.offsetHeight - 150 : 30)); haut.style.setProperty('--voile-haut', Math.min(1, defile.scrollTop / 90).toFixed(3)); const h = $('#enhaut'); if (h) h.hidden = defile.scrollTop < 900; }
 defile.addEventListener('scroll', majVoile, { passive: true });
 let bibY = 0;
 defile.addEventListener('scroll', () => {

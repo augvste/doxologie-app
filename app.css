@@ -2736,3 +2736,10 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2 .date-fixe,.heros2 .bloc .date.place{display:none!important}
 .accueil-jour .salut{margin-bottom:6px}
 .accueil-jour .salut-date{margin:0 0 16px;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--doux)}
+/* dégradé sombre du haut fixé à la barre (il ne part plus avec l'image au défilement) */
+.heros2-diapo::after{display:none}
+.haut.sur-image:not(.voile)::before{display:block!important;opacity:1;inset:0 0 -46px;background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.12) 55%,transparent);z-index:-1}
+/* au défilement l'image descend (parallaxe) : on laisse dépasser la fin du fondu au lieu de la couper net */
+.heros2>.heros2-diapo{overflow:visible;clip-path:inset(0 0 -240px 0)}
+.heros2{overflow-x:clip}
+.haut.sur-image.voile .ib-av-vide{background:color-mix(in srgb,var(--titre) 12%,transparent);color:var(--titre)}
