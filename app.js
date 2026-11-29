@@ -2436,6 +2436,34 @@ function chargementTardif(racine) {
     img.addEventListener('load', fin); img.addEventListener('error', fin);
   });
 }
+/* ---------- mise à jour d'une page par blocs, en fondu ----------
+   RENDU.pr garde une copie intacte du dernier rendu (avant que les scripts ne la modifient) ;
+   RENDU.map relie chaque élément de cette copie à l'élément réellement affiché. */
+const RENDU = { pr: null, map: new WeakMap() };
+function lierRendu(pr, vivant) { RENDU.map.set(pr, vivant); const a = pr.children, b = vivant.children; for (let i = 0; i < a.length; i++) if (b[i]) lierRendu(a[i], b[i]); }
+function blocsEnFondu(neuf) {
+  const ancien = RENDU.pr; if (!ancien || !RENDU.map.get(ancien)?.isConnected) return false;
+  const map = new WeakMap(), remplaces = [];
+  const reporter = (o, n) => { const v = RENDU.map.get(o); if (v) map.set(n, v); const a = o.children, b = n.children; for (let i = 0; i < a.length; i++) reporter(a[i], b[i]); };
+  const memeCoque = (o, n) => o.tagName === n.tagName && o.cloneNode(false).isEqualNode(n.cloneNode(false)) && o.childNodes.length === n.childNodes.length
+    && [...o.childNodes].every((c, i) => c.nodeType === n.childNodes[i].nodeType && (c.nodeType !== 3 || c.nodeValue === n.childNodes[i].nodeValue));
+  const comparer = (o, n) => {
+    if (o.isEqualNode(n)) { reporter(o, n); return true; }
+    const v = RENDU.map.get(o); if (!v || !v.isConnected) return false;
+    if (memeCoque(o, n)) { map.set(n, v); const a = o.children, b = n.children; for (let i = 0; i < a.length; i++) if (!comparer(a[i], b[i])) return false; return true; }
+    remplaces.push([v, n]); return true;
+  };
+  if (!comparer(ancien, neuf)) return false;
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  remplaces.forEach(([v, n]) => {
+    const el = n.cloneNode(true); v.replaceWith(el);
+    const lier = (a, b) => { map.set(a, b); for (let i = 0; i < a.children.length; i++) if (b.children[i]) lier(a.children[i], b.children[i]); };
+    lier(n, el);
+    if (!reduit) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' });
+  });
+  RENDU.pr = neuf; RENDU.map = map;
+  return true;
+}
 function rendre(nouvellePage) {
   if (nouvellePage) { document.documentElement.classList.remove('bib-cache', 'bib-cherche-on'); $('#bc-voile')?.remove(); }
   if (etat.fondBible !== 'auto' || document.documentElement.hasAttribute('data-creme')) appliquerTheme();
@@ -2455,13 +2483,24 @@ function rendre(nouvellePage) {
     s.appendChild(ancienne); defile.after(s);
     s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
   }
-  defile.innerHTML = `<div class="page${fondu ? ' entre' : ''}${P.sombre ? ' page-videos' : ''}"${P.plein ? ' style="height:100%"' : ''}>${P.rendre(route.p)}</div>`;
+  /* nouvelle page : tout est remplacé. Même page redessinée (nouvelles données, réglage, jour…) :
+     on garde les blocs identiques et seuls ceux qui ont changé sont remplacés, en fondu */
+  const nv = document.createElement('div');
+  nv.className = `page${P.sombre ? ' page-videos' : ''}`; if (P.plein) nv.style.height = '100%';
+  nv.innerHTML = P.rendre(route.p);
+  const fixes = $$('[data-fixe]', nv), fondsNv = $$('[data-fond]', nv);
+  fixes.forEach(x => x.remove()); fondsNv.forEach(x => x.remove());
+  const copie = nv.cloneNode(true);
+  if (!(!nouvellePage && !P.plein && blocsEnFondu(copie))) {
+    if (fondu) nv.classList.add('entre');
+    defile.innerHTML = ''; defile.appendChild(nv); RENDU.pr = copie; RENDU.map = new WeakMap(); lierRendu(copie, nv);
+  }
   const sc = $('#surcouche'); sc.innerHTML = '';
-  $$('[data-fixe]', defile).forEach(x => sc.appendChild(x));
+  fixes.forEach(x => sc.appendChild(x));
   /* fonds de page qui restent immobiles pendant le défilement (derrière les blocs) */
   let fp = $('#fond-page'); if (!fp) { fp = document.createElement('div'); fp.id = 'fond-page'; defile.before(fp); }
   /* même fond qu'avant (ex. : changement de jour dans le calendrier) : on garde l'ancien, sans le recharger ni le refaire apparaître */
-  const nvFonds = $$('[data-fond]', defile), cle = x => x.getAttribute('src') + '|' + x.className;
+  const nvFonds = fondsNv, cle = x => x.getAttribute('src') + '|' + x.className;
   if (!nouvellePage && nvFonds.length && nvFonds.map(cle).join() === $$('[data-fond]', fp).map(cle).join()) nvFonds.forEach(x => x.remove());
   else {
     fp.innerHTML = ''; nvFonds.forEach(x => fp.appendChild(x));
