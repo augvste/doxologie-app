@@ -2784,3 +2784,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* salut de l’accueil : serif droit classique (plus d’italique calligraphique) */
 .accueil-jour .salut{font-family:var(--serif);font-style:normal;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em}
+/* « Bonsoir … » et « Saint » du héros : même police que les titres de catégories (Radio, Nos vidéos…) */
+.accueil-jour .salut{font-family:var(--sans);font-style:normal;font-weight:700;font-size:30px;line-height:1.12;letter-spacing:-.025em}
+.heros2-texte h1{font-family:var(--sans);font-weight:700;letter-spacing:-.025em}
