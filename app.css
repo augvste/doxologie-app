@@ -1,4 +1,5 @@
 /* Doxologie · app web (reprise de l'app iPhone) */
+@font-face{font-family:"arhaic";src:url(polices/arhaic.ttf) format("truetype");font-display:swap}
 @font-face{font-family:"dominican";src:url(img/e606ec451e9546b28ef3d3bb57e5646e.ttf) format("truetype");font-display:swap}
 :root{
   --fond:#ffffff; --carte:#ffffff; --carte2:#f5f5f5; --gris:#f2f2f2; --trait:rgba(20,20,20,.1);
@@ -2820,3 +2821,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 @keyframes hs-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.heros2 .pile-blocs>.bloc.on .h-saint,.heros2 .pile-blocs>.bloc.on h1 em,.heros2 .pile-blocs>.bloc.on .corps{animation-name:hs-fade}}
 @keyframes hs-fade{from{opacity:0}to{opacity:1}}
+/* Hymnographie : le saint de gauche de l'enluminure vers le milieu de l'écran ; nom du saint du jour en police « Arhaic Romanesc »
+   (elle n'a pas les accents français : ces lettres-là reprennent la police habituelle) */
+.heros-hymno img{object-position:0% 0}
+.hymne h2.hymne-saint{font-family:"arhaic",var(--serif);font-style:normal;font-weight:400;letter-spacing:.01em;line-height:1.15}
+
