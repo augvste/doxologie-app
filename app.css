@@ -2907,3 +2907,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* retour sur l'accueil : le héros reprend tel quel, sans rejouer les fondus ni les apparitions */
 .heros-retour .heros2-imgs > img,.heros-retour .pile-blocs>.bloc{transition:none!important}
 .heros-retour .pile-blocs>.bloc *,.heros-retour .pile-blocs>.bloc{animation:none!important}
+/* bloc « Vies des saints des Gaules » de l'accueil : le saint (et l'ours) bien cadrés ; titres dans la police des catégories */
+.grande-carte.gc-gaules-acc img{object-position:72% 24%;transform:none}
+.grande-carte.gc-gaules-acc .t{font-family:var(--sans);font-style:normal;font-weight:700;letter-spacing:-.02em;font-size:22px;line-height:1.1}
+.grande-carte.gc-gaules-acc .st{font-family:var(--sans);font-style:normal;font-weight:500;font-size:13px;letter-spacing:0}
