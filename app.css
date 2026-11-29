@@ -1009,7 +1009,7 @@ html:root[data-profond] body{background:#000}
 .grande-carte.gc-ville{background:#a9755f}
 .grande-carte.gc-ville img{width:78%;object-position:20% 40%;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 22%,rgba(0,0,0,.8) 45%,#000 62%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 22%,rgba(0,0,0,.8) 45%,#000 62%)}
 .grande-carte.gc-ville::before{background:linear-gradient(90deg,rgba(104,82,74,.95) 10%,rgba(150,112,94,.55) 45%,rgba(190,130,100,0) 75%)}
-.grande-carte.gc-ville .sur{color:#f0d27a}
+.grande-carte.gc-ville .sur{color:rgba(255,255,255,.72)} /* « À cette heure » en gris (29/11) */
 .grande-carte.gc-ville .t{font-family:var(--sans);font-weight:700;font-size:26px;letter-spacing:-.01em}
 .grande-carte.gc-ville .st{font-family:var(--sans);font-style:normal;font-size:15px}
 .pr-ville img{object-position:100% 40%!important;-webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 60%);mask-image:linear-gradient(90deg,transparent 8%,#000 60%)}
