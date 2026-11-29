@@ -2824,7 +2824,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 @keyframes hs-fade{from{opacity:0}to{opacity:1}}
 /* Hymnographie : le saint de gauche de l'enluminure vers le milieu de l'écran ; nom du saint du jour en police « Arhaic Romanesc »
    (elle n'a pas les accents français : ces lettres-là reprennent la police habituelle) */
-.heros-hymno img{object-position:0% 0}
 .hymne h2.hymne-saint{font-family:"arhaic",var(--serif);font-style:normal;font-weight:400;letter-spacing:.01em;line-height:1.15}
 
 /* héros : noms complets (« Alypios le Stylite », « Alexis d’Ugine ») ; taille réduite pour les noms longs */
@@ -2870,3 +2869,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root[data-dx="sombre"] .fiche-mini .fm-lire,:root[data-dx="profond"] .fiche-mini .fm-lire{color:#fff}
 /* l'animation d'apparition ne « fige » plus le texte après coup : au défilement, le texte et le bouton « Lire la vie » s'évaporent avec le titre */
 .heros2 .pile-blocs>.bloc.on .h-saint,.heros2 .pile-blocs>.bloc.on h1 em,.heros2 .pile-blocs>.bloc.on .corps{animation-fill-mode:backwards}
+/* bloc « Hymnographie du jour » de l'accueil : le saint de gauche au milieu du bloc ; titre en police « Arhaic Romanesc » */
+.gc-duo .grande-carte.gc-hymno img{object-position:25% 30%}
+.grande-carte.gc-hymno .t{font-family:"arhaic",var(--serif);font-weight:400;letter-spacing:.01em}
+/* blocs « Saintes Écritures du jour » et « Hymnographie du jour » : titres dans la police des catégories (Radio, Nos vidéos…) */
+.gc-duo .grande-carte .t,.gc-duo .grande-carte.gc-hymno .t{font-family:var(--sans);font-style:normal;font-weight:700;letter-spacing:-.02em;font-size:18px;line-height:1.12}
