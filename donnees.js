@@ -4,6 +4,18 @@
 window.DX = (function () {
 
 const SAINTS = {
+  pacome: {
+    nomHeros: 'Saint Pacôme le Grand', nom: 'Saint Pacôme le Grand', type: 'Moine', fete: '15 mai', image: 'v/pacome.jpg?3', medaillon: 'v/m-pacome.jpg',
+    extrait: 'Ancien soldat égyptien converti par la charité des chrétiens, il fonda au bord du Nil la première vie monastique en communauté.',
+    lettrine: 'N',
+    vie: [
+      'é vers 292 en Haute-Égypte, dans une famille païenne, Pacôme fut enrôlé de force dans l’armée romaine encore jeune homme. Enfermé avec d’autres recrues à Thèbes, il vit des habitants venir de nuit leur apporter du pain et les réconforter. Apprenant qu’ils étaient chrétiens et qu’ils agissaient ainsi par amour de Dieu, il promit de servir lui aussi les hommes s’il était libéré.',
+      'Rendu à la vie civile, il reçut le baptême au village de Chénoboskion, puis se mit à l’école du vieil ermite Palamon. Pendant sept ans, il apprit auprès de lui le jeûne, les veilles, le travail des mains et la prière continuelle.',
+      'Un jour qu’il priait dans le village abandonné de Tabennèse, au bord du Nil, il entendit une voix l’invitant à y rester et à y bâtir une demeure pour ceux qui viendraient à lui. Les disciples affluèrent. Plutôt que de vivre chacun dans la solitude, ils partagèrent sous sa conduite une même vie : prière en commun, travail, repas et obéissance, selon une règle qui fut la première de la vie monastique communautaire.',
+      'De son vivant, ses monastères se multiplièrent le long du Nil et rassemblèrent des milliers de moines ; sa sœur Marie fonda près de lui les premières communautés de moniales. Humble et attentif à chacun, il refusa toujours la prêtrise. Il s’endormit dans le Seigneur en 348, emporté par une épidémie. Saint Basile, saint Jean Cassien et saint Benoît s’inspirèrent de sa règle : il est vénéré comme le père de la vie cénobitique.'
+    ],
+    resume: true, voirAussi: ['alexisUgine', 'nicon']
+  },
   alexisUgine: {
     nomHeros: 'Saint Alexis d’Ugine', nom: 'Saint Alexis d’Ugine', type: 'Prêtre', fete: '22 août', image: 'v/alexis-ugine-2.jpg', medaillon: 'v/m-alexis-ugine-2.jpg',
     extrait: 'Prêtre russe émigré, il servit la petite paroisse d’Ugine en Savoie ; son corps fut retrouvé intact vingt-deux ans après sa mort.',
@@ -59,14 +71,14 @@ const GAULOIS = [
 
 const JOURS = {
   '2026-11-26': {
-    heros: ['alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['pacome', 'alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['nicon', 'georges', 'innocent', 'stylianos'],
     synaxaire: [['alypios', 'nicon'], ['georges', 'innocent', 'stylianos', 'gedeon', 'jacquesSyrie', 'athanase']],
     gaulois: GAULOIS,
     apotre: '1tim3', evangile: 'luc16a', hymnes: 'h26'
   },
   '2026-11-27': {
-    heros: ['alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['pacome', 'alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['vsevolod', 'diodore'],
     synaxaire: [['jacquesPersan'], ['vsevolod', 'diodore']],
     gaulois: [],

@@ -15,6 +15,7 @@ window.EN = { t: {
   'Bonjour Séraphim,': 'Hello Séraphim,', 'Bonsoir Séraphim,': 'Good evening Séraphim,', 'Bonne nuit Séraphim,': 'Good night Séraphim,',
   'Joyeux Noël Séraphim,': 'Merry Christmas Séraphim,', 'Christ est ressuscité !': 'Christ is risen!',
   /* héros : petits textes des saints */
+  'Ancien soldat égyptien converti par la charité des chrétiens, il fonda au bord du Nil la première vie monastique en communauté.': 'A former Egyptian soldier converted by the charity of Christians, he founded on the banks of the Nile the first monastic life in community.',
   'Prêtre russe émigré, il servit la petite paroisse d’Ugine en Savoie ; son corps fut retrouvé intact vingt-deux ans après sa mort.': 'A Russian émigré priest, he served the small parish of Ugine in Savoy; his body was found incorrupt twenty-two years after his death.',
   'Notre saint Père Alypios vit le jour dans la ville d’Andrinople en Paphlagonie, vers l’an 515…': 'Our holy Father Alypius was born in the city of Adrianople in Paphlagonia, around the year 515…',
   'Moine byzantin du Xᵉ siècle, il parcourut la Crète et la Grèce en prêchant « Repentez-vous ! », d’où son surnom.': 'A tenth-century Byzantine monk, he travelled through Crete and Greece preaching “Repent!”, hence his name.',
