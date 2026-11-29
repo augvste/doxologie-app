@@ -5,7 +5,7 @@ window.DX = (function () {
 
 const SAINTS = {
   alexisUgine: {
-    nom: 'Saint Alexis d’Ugine', type: 'Prêtre', fete: '22 août', image: 'v/alexis-ugine.jpg', medaillon: 'v/m-alexis-ugine.jpg',
+    nom: 'Saint Alexis d’Ugine', type: 'Prêtre', fete: '22 août', image: 'v/alexis-ugine-2.jpg', medaillon: 'v/m-alexis-ugine-2.jpg',
     extrait: 'Prêtre russe émigré, il servit la petite paroisse d’Ugine en Savoie ; son corps fut retrouvé intact vingt-deux ans après sa mort.',
     lettrine: 'N',
     vie: [
