@@ -2787,3 +2787,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* « Bonsoir … » et « Saint » du héros : même police que les titres de catégories (Radio, Nos vidéos…) */
 .accueil-jour .salut{font-family:var(--sans);font-style:normal;font-weight:700;font-size:30px;line-height:1.12;letter-spacing:-.025em}
 .heros2-texte h1{font-family:var(--sans);font-weight:700;letter-spacing:-.025em}
+/* texte et bouton du héros : plus bas, plus près des points */
+.heros2 .heros2-texte{bottom:72px}
