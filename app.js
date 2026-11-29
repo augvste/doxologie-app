@@ -2492,7 +2492,6 @@ const TUTO = [
   { c: true, t: 'Bienvenue dans', it: 'Doxologie', p: 'Une courte visite des principales fonctions de l’app, page par page.' },
   /* — Accueil — */
   { g: 'Accueil', s: '.heros2 .cta', t: 'Le saint du jour', p: 'Lisez sa vie en un toucher. Glissez l’image pour découvrir les autres saints fêtés.' },
-  { g: 'Accueil', s: '.date-fixe', t: 'Changer de jour', p: 'Les flèches parcourent le calendrier liturgique : saints, lectures et jeûnes de chaque jour.' },
   { g: 'Accueil', s: ['[data-act="ton"]', '[data-act="jeune"]'], t: 'Ton et jeûne', p: 'Le ton de la semaine et le jeûne en cours. Touchez-les pour en savoir plus.' },
   { g: 'Accueil', s: '.sec-cal', t: 'La prochaine fête', p: 'Son icône, sa date et, en dépliant, une courte explication. Touchez-la pour l’ouvrir dans le calendrier.' },
   { g: 'Accueil', s: '.sec-priere', t: 'À cette heure', p: 'La prière qui convient au moment : le matin, le soir, avant et après le repas.' },

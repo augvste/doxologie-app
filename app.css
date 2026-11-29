@@ -2696,3 +2696,36 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .flou-haut i:nth-child(4){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(0deg,transparent 37.5%,#000 50%,#000 62.5%,transparent 75%);mask-image:linear-gradient(0deg,transparent 37.5%,#000 50%,#000 62.5%,transparent 75%)}
 .flou-haut i:nth-child(5){-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(0deg,transparent 50%,#000 62.5%,#000 75%,transparent 87.5%);mask-image:linear-gradient(0deg,transparent 50%,#000 62.5%,#000 75%,transparent 87.5%)}
 .flou-haut i:nth-child(6){-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);-webkit-mask-image:linear-gradient(0deg,transparent 62.5%,#000 75%,#000 100%);mask-image:linear-gradient(0deg,transparent 62.5%,#000 75%,#000 100%)}
+
+/* ---------- Héros de l'accueil, version « premium » (29 nov. 2026) ----------
+   Une seule grande image jusque sous l'heure ; un voile sombre derrière le texte seulement ;
+   l'image se fond ensuite longuement dans la couleur du fond (sans bande grise) ;
+   texte : date → nom → phrase → un bouton ; les points du carrousel posés sur le fond, sous l'image. */
+.heros2{height:620px;margin-bottom:0}
+.heros2>.heros2-diapo{background:var(--fond)!important}
+.heros2-imgs img{-webkit-mask-image:none!important;mask-image:none!important;object-position:50% 12%}
+.heros2-imgs{bottom:34px;-webkit-mask-image:linear-gradient(#000 calc(100% - 150px),rgba(0,0,0,.97) calc(100% - 135px),rgba(0,0,0,.9) calc(100% - 120px),rgba(0,0,0,.78) calc(100% - 105px),rgba(0,0,0,.62) calc(100% - 90px),rgba(0,0,0,.45) calc(100% - 75px),rgba(0,0,0,.29) calc(100% - 60px),rgba(0,0,0,.16) calc(100% - 45px),rgba(0,0,0,.07) calc(100% - 30px),rgba(0,0,0,.02) calc(100% - 15px),transparent);mask-image:linear-gradient(#000 calc(100% - 150px),rgba(0,0,0,.97) calc(100% - 135px),rgba(0,0,0,.9) calc(100% - 120px),rgba(0,0,0,.78) calc(100% - 105px),rgba(0,0,0,.62) calc(100% - 90px),rgba(0,0,0,.45) calc(100% - 75px),rgba(0,0,0,.29) calc(100% - 60px),rgba(0,0,0,.16) calc(100% - 45px),rgba(0,0,0,.07) calc(100% - 30px),rgba(0,0,0,.02) calc(100% - 15px),transparent)}
+/* voile : nul en haut, le plus fort derrière le texte, puis il disparaît avant le fondu (en clair, pas de gris) */
+.heros2-imgs::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(transparent 28%,rgba(0,0,0,.12) 40%,rgba(0,0,0,.34) 54%,rgba(0,0,0,.46) 66%,rgba(0,0,0,.4) calc(100% - 150px),rgba(0,0,0,.14) calc(100% - 90px),transparent calc(100% - 40px))}
+:root[data-dx="sombre"] .heros2-imgs::after,:root[data-dx="profond"] .heros2-imgs::after{background:linear-gradient(transparent 28%,rgba(0,0,0,.14) 40%,rgba(0,0,0,.4) 56%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.55))}
+/* texte : tout sur la partie sombre de l'image */
+.heros2 .heros2-texte{bottom:150px}
+.heros2 .bloc .date.place{order:-1;margin:0 0 6px}
+.heros2 .date-fixe .date-fl{display:none}
+.heros2 .date-txt{width:auto}
+.heros2 .date,.heros2 .date-fixe .date-txt{font-size:11.5px;letter-spacing:.22em;color:rgba(255,255,255,.92)}
+.heros2 .bloc:not(.bloc-bible) .corps{flex-direction:column;gap:0;padding:0!important;margin-top:0!important;min-height:0!important}
+.heros2 .bloc:not(.bloc-bible) .corps .resume{display:-webkit-box;-webkit-line-clamp:2;margin:10px 0 0;padding:0;max-width:310px;font-size:15px;line-height:1.4;text-align:center;text-wrap:balance;color:rgba(255,255,255,.88)}
+.heros2 .lus{display:none}
+.heros2 .bloc:not(.bloc-bible) .corps .cta.cta-vie,:root[data-dx="sombre"] .heros2 .bloc .corps .cta.cta-vie,:root[data-dx="profond"] .heros2 .bloc .corps .cta.cta-vie{margin:20px auto 0;height:50px;padding:0 24px 0 26px;border:0;border-radius:999px;background:#fff;color:#141414;font-size:16px;font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 12px 28px -12px rgba(0,0,0,.55)}
+/* points du carrousel : sur le fond, juste sous l'image */
+.heros2 .heros2-points{bottom:2px}
+.heros2-points i{background:color-mix(in srgb,var(--titre) 22%,transparent);box-shadow:none}
+.heros2-points i.fait{background:color-mix(in srgb,var(--titre) 45%,transparent)}
+.heros2-points i.on{background:color-mix(in srgb,var(--titre) 18%,transparent)}
+.heros2-points i.on::after{background:var(--titre)}
+/* le salut suit directement l'image */
+.heros2+.accueil-jour{margin-top:22px}
+.heros2 .bloc-bible .corps{min-height:0;margin-top:26px}
+.heros2 .bloc-bible .hb-haut{transform:none}
+.heros2 .bloc-bible .cta-duo,.heros2 .bloc-bible .cta-duo .cta{margin-top:0}
