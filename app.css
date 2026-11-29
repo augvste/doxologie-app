@@ -2743,3 +2743,11 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2>.heros2-diapo{overflow:visible;clip-path:inset(0 0 -240px 0)}
 .heros2{overflow-x:clip}
 .haut.sur-image.voile .ib-av-vide{background:color-mix(in srgb,var(--titre) 12%,transparent);color:var(--titre)}
+/* app ajoutée à l'écran d'accueil (barre d'état transparente, heure toujours en blanc) :
+   sur les pages claires sans image, un léger voile sombre derrière l'heure pour qu'elle reste lisible */
+@media (display-mode:standalone){
+  :root:not([data-dx="sombre"]) .app::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 14px);z-index:150;pointer-events:none;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.2) 60%,rgba(0,0,0,0));transition:opacity .25s}
+  :root:not([data-dx="sombre"]) .app:has(.haut.sur-image:not(.voile))::before{opacity:0}
+}
+/* iPhone (barre d'état transparente) : les pages sans image commencent sous l'heure, comme la barre du haut */
+@media (max-width:620px){.app:has(.haut:not(.sur-image)) .defile{padding-top:env(safe-area-inset-top,0px)}}
