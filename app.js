@@ -1293,12 +1293,21 @@ const CREDITS_IMAGES = [
   ['Nos vidéos', 'Miniatures de la chaîne YouTube Doxologie'],
   ['Icônes et images des saints, fêtes, prières et lieux', 'Sources à compléter']
 ];
-/* Crédits et remerciements */
+/* Crédits des images (page à part, depuis les Réglages) */
+PAGES.credits = { haut: 'retour', rendre() {
+  return `<div class="rg mc">
+    <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Crédits des images</h1>
+    <p class="mc-intro">Les images de l’application et leurs auteurs.</p>
+    <div class="rg-g">${CREDITS_IMAGES.map(([t, d]) => `<div class="rg-l mc-l"><span class="rg-t">${t}<small>${d}</small></span></div>`).join('')}</div>
+    <p class="mc-intro mc-note">Une image vous appartient et n’est pas créditée, ou mal ? Écrivez-nous : nous corrigerons au plus vite.</p>
+  </div>`;
+} };
+/* Remerciements */
 PAGES.merci = { haut: 'retour', rendre() {
   const ch = `<span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span>`;
   const src = [['Synaxaire du hiéromoine Macaire de Simonos-Pétra', 'Vies des saints'], ['Père Denis Guillaume', 'Ménées, Pentecostaire, Triode'], ['Protodiacre Alexandre Kedroff', 'Tropaires et kondakia des grandes fêtes'], ['Mgr Paul Guérin, Les Petits Bollandistes', 'Vies des saints d’Occident'], ['Orthodox Church in America (OCA)', 'Vies des saints'], ['OrthoCal.info · theotex.org', 'Calendrier et lectures']];
   return `<div class="rg mc">
-    <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Crédits et remerciements</h1>
+    <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Remerciements</h1>
     <p class="mc-intro">Ce projet existe grâce à la générosité et au dévouement de beaucoup.</p>
     <p class="rg-h">Développement</p>
     <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Paco &amp; Séraphin</span></div></div>
@@ -1310,9 +1319,6 @@ PAGES.merci = { haut: 'retour', rendre() {
       <p>À <b>nos donateurs</b> : ce projet n’aurait pas vu le jour sans leur générosité. C’est grâce à eux que l’application est, et demeurera, gratuite pour tous.</p>
       <p>À <b>David, Séraphin, Gabriel, Adrien, Daniel, Syméon, Sophrony, Mathieu, Christella, Vladimir et Marie</b>, pour leur soutien et leurs suggestions tout au long de ce travail.</p>
     </div>
-    <p class="rg-h">Crédits des images</p>
-    <div class="rg-g">${CREDITS_IMAGES.map(([t, d]) => `<div class="rg-l mc-l"><span class="rg-t">${t}<small>${d}</small></span></div>`).join('')}</div>
-    <p class="mc-intro mc-note">Une image vous appartient et n’est pas créditée, ou mal ? Écrivez-nous : nous corrigerons au plus vite.</p>
     <p class="mc-gloire">Gloire à Dieu pour toutes choses.</p>
   </div>`;
 } };
@@ -1337,6 +1343,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     guide: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 014.8.9c0 1.8-2.4 2.2-2.4 3.9M12 17.2v.1"/>',
     signal: '<path d="M5 20.5V4.5M5 5h11l-2 4 2 4H5"/>',
     merci: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+    credits: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 17.5l4.5-4.5 3 3 2.5-2.5 4 4"/>',
     poisson: '<path d="M21.5 12c-1.8-3.4-4.6-5.4-8-5.4S7.4 8.6 6.2 12c1.2 3.4 3.9 5.4 7.3 5.4s6.2-2 8-5.4z"/><path d="M6.2 12L2.5 8v8z"/><circle cx="16.8" cy="11" r="1" fill="currentColor" stroke="none"/>'
   };
   const menu = (i, t, act, opts, val) => `<label class="rg-l rg-sel">${ic(ICO[i])}<span class="rg-t">${t}</span><span class="rg-v"><select data-menu="${act}" aria-label="${t}">${opts.map(([v, l]) => `<option value="${v}"${val === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>`;
@@ -1390,7 +1397,8 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <div class="rg-g">
       ${lien('data-act="tuto"', 'guide', 'Revoir la visite guidée')}
       ${lien('data-act="signaler"', 'signal', 'Signaler un problème')}
-      ${lien('data-act="merci"', 'merci', 'Crédits et remerciements')}
+      ${lien('data-act="merci"', 'merci', 'Remerciements')}
+      ${lien('data-go="credits"', 'credits', 'Crédits des images')}
     </div>
 
     <div class="rg-g rg-g2"><button class="rg-l rg-rouge" data-act="raz"><span class="rg-t">Remettre à zéro la progression de lecture</span></button></div>
@@ -2546,7 +2554,7 @@ function rendre(nouvellePage) {
     s.appendChild(ancienne); if (zoomOk) defile.before(s); else defile.after(s); /* zoom : l'ancienne page reste dessous, la nouvelle s'ouvre par-dessus */
     if (zoomOk) { /* profondeur : la page quittée recule un peu et s'assombrit sous la nouvelle */
       s.style.transformOrigin = '50% 45%';
-      s.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.93)', filter: 'brightness(.62)' }], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => s.remove();
+      s.animate([{ transform: 'scale(1)', filter: 'brightness(1)', borderRadius: '0px' }, { transform: 'scale(.9)', filter: 'brightness(.5)', borderRadius: '34px' }], { duration: 620, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => s.remove();
     } else s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
   }
   /* nouvelle page : tout est remplacé. Même page redessinée (nouvelles données, réglage, jour…) :
@@ -2596,17 +2604,21 @@ function rendre(nouvellePage) {
     const Bfin = Math.max(0, b.bottom - d.bottom) * k; /* au repos : seul l'écran visible compte */
     const fondAvant = pz.style.background; if (!getComputedStyle(pz).backgroundImage.includes('gradient') && getComputedStyle(pz).backgroundColor === 'rgba(0, 0, 0, 0)') pz.style.background = 'var(--fond)'; /* opaque pendant le zoom */
     const fin = () => { pz.style.clipPath = ''; pz.style.background = fondAvant; };
-    const ry = Math.max(z.rayon, 22), N = 16, DUREE = 560, im = [], om = [];
-    const pr = defile.parentElement.getBoundingClientRect(); /* ombre : même forme que la page, posée juste dessous */
-    const o0 = { l: (z.r.left - pr.left) * k, t: (z.r.top - pr.top) * k, w: z.r.width * k, h: z.r.height * k }, o1 = { l: (d.left - pr.left) * k, t: (d.top - pr.top) * k, w: d.width * k, h: d.height * k };
+    /* la page entière grandit depuis le bloc (son contenu est réduit puis s'agrandit), coins arrondis, ombre portée */
+    const ry = Math.max(z.rayon, 22), N = 24, DUREE = 620, im = [], om = [];
+    const PH = b.height * k, dw = d.width * k, dh = d.height * k, rw = z.r.width * k, rh = z.r.height * k;
+    const tx = (z.r.left - b.left) * k, ty = (z.r.top - b.top) * k, s0 = rw / dw;
+    const pr = defile.parentElement.getBoundingClientRect(), ox = (d.left - pr.left) * k, oy = (d.top - pr.top) * k;
     const ombre = document.createElement('div'); ombre.className = 'zoom-ombre'; defile.before(ombre);
-    for (let i = 0; i <= N; i++) { const t = i / N, e = 1 - Math.pow(1 - t, 4); /* ralentit en arrivant, comme iOS */
-      const r = t < .86 ? ry + 14 * e : (ry + 14) * (1 - (t - .86) / .14); /* coins arrondis presque jusqu'au bout */
-      const m = v => v * (1 - e);
-      im.push({ clipPath: `inset(${m(T)}px ${m(R)}px ${Bfin + (B - Bfin) * (1 - e)}px ${m(L)}px round ${r}px)` });
-      om.push({ left: o0.l + (o1.l - o0.l) * e + 'px', top: o0.t + (o1.t - o0.t) * e + 'px', width: o0.w + (o1.w - o0.w) * e + 'px', height: o0.h + (o1.h - o0.h) * e + 'px', borderRadius: r + 'px', opacity: t < .8 ? 1 : (1 - t) / .2 });
+    pz.style.transformOrigin = '0 0'; pz.style.willChange = 'transform, clip-path';
+    for (let i = 0; i <= N; i++) { const t = i / N, e = 1 - Math.pow(1 - t, 4); /* rapide puis très doux à l'arrivée */
+      const sc = s0 + (1 - s0) * e, X = tx * (1 - e), Y = ty * (1 - e), H = rh + (dh - rh) * e, W = dw * sc;
+      const r = t < .88 ? ry + 16 * e : (ry + 16) * (1 - (t - .88) / .12);
+      im.push({ transform: `translate(${X}px, ${Y}px) scale(${sc})`, clipPath: `inset(0px 0px ${Math.max(0, PH - H / sc)}px 0px round ${r / sc}px)` });
+      om.push({ left: ox + X + 'px', top: oy + Y + 'px', width: W + 'px', height: H + 'px', borderRadius: r + 'px', opacity: t < .82 ? 1 : (1 - t) / .18 });
     }
-    const an = pz.animate(im, { duration: DUREE, easing: 'linear' }); an.onfinish = fin; an.oncancel = fin;
+    const fin2 = () => { fin(); pz.style.transform = ''; pz.style.transformOrigin = ''; pz.style.willChange = ''; };
+    const an = pz.animate(im, { duration: DUREE, easing: 'linear' }); an.onfinish = fin2; an.oncancel = fin2;
     ombre.animate(om, { duration: DUREE, easing: 'linear', fill: 'forwards' }).onfinish = () => ombre.remove();
   }
   majVoile();
