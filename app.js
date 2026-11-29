@@ -2836,6 +2836,9 @@ if (!lire('tuto', false)) {
   sw.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
   sw.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(sw);
   const tic = () => { try { if (navigator.vibrate) navigator.vibrate(8); else sw.click(); } catch (e) {} };
+  /* retour haptique quand on active ou désactive un réglage (interrupteurs, choix des sélecteurs, menus déroulants, heure) */
+  document.addEventListener('click', e => { if (e.target.closest('.inter, [role="switch"], .seg button, .seg [role="radio"]')) tic(); }, true);
+  document.addEventListener('change', e => { if (e.target.matches('select, input[type="time"]')) tic(); }, true);
   let el = null, x0 = 0, y0 = 0, t0 = 0, anim = null;
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const enfoncer = b => { if (reduit) return; anim = b.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.965)', filter: 'brightness(.94)' }], { duration: 120, easing: 'ease-out', fill: 'forwards' }); };
