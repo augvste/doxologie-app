@@ -227,9 +227,10 @@ function herosDefilement() {
   const t = (a, b) => Math.min(1, Math.max(0, (y - a * H) / ((b - a) * H)));
   const im = h.querySelector('.heros2-imgs'), m = t(0, 1);
   if (im) im.style.transform = `translate3d(0, ${22 * m}%, 0) scale(${1 + .14 * m})`;
-  [['.bloc h1', 0, .7, -90], ['.bloc .date, .date-fixe', .04, .74, -60], ['.bloc .corps', .08, .78, -36]].forEach(([s, a, b, d]) => {
+  /* le texte remonte moins vite que la page (il est retenu d'une fraction f du défilement) : il reste dans l'image et s'efface sur place */
+  [['.bloc h1', 0, .5, .45], ['.bloc .date, .date-fixe', .02, .52, .45], ['.bloc .corps', .04, .54, .45]].forEach(([s, a, b, f]) => {
     const k = t(a, b);
-    h.querySelectorAll(s).forEach(e => { e.style.translate = `0 ${d * k}px`; e.style.opacity = e.classList.contains('cache') ? '' : 1 - k; });
+    h.querySelectorAll(s).forEach(e => { e.style.translate = `0 ${Math.round(y * f)}px`; e.style.opacity = e.classList.contains('cache') ? '' : 1 - k; });
   });
   const pts = h.querySelector('.heros2-points'); if (pts) { const k = t(0, .18); pts.style.opacity = 1 - k; pts.style.transform = `translateY(${12 * k}px)`; }
 }
@@ -338,6 +339,16 @@ function teinteHeros(h, k) {
 }
 function herosMontrer(h, k) {
   const ns = +h.dataset.saints, pts = h.querySelectorAll('.heros2-points i');
+  /* transition façon Netflix : la nouvelle image arrive du côté où l'on va en glissant et en se resserrant,
+     l'ancienne file de l'autre côté en s'effaçant ; le texte suit avec un léger décalage */
+  const prec = herosEtape, nImg = h.querySelectorAll('.heros2-imgs > img:not(.heros2-ancien)').length;
+  const sens = prec === k ? 0 : ((k - prec + nImg) % nImg === 1 ? 1 : -1);
+  h.style.setProperty('--sens', sens || 1);
+  if (sens && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ims = h.querySelectorAll('.heros2-imgs > img:not(.heros2-ancien)'), entre = ims[k], sort = ims[prec];
+    if (entre) { entre.style.transition = 'none'; entre.style.translate = `${sens * 5}% 0`; entre.style.scale = '1.12'; void entre.offsetWidth; entre.style.transition = entre.style.translate = entre.style.scale = ''; }
+    if (sort) { sort.style.scale = '1.04'; setTimeout(() => { if (!sort.classList.contains('on')) { sort.style.transition = 'none'; sort.style.translate = sort.style.scale = ''; void sort.offsetWidth; sort.style.transition = ''; } }, 1300); }
+  }
   herosEtape = k; herosDebut = Date.now();
   const choisir = (sel, idx) => { const c = h.querySelector(sel); [...c.children].forEach((x, i) => x.classList.toggle('on', i === idx)); };
   choisir('.heros2-imgs', k); choisir('.pile-blocs', k); teinteHeros(h, k);
@@ -2363,6 +2374,26 @@ function action(a, el) {
   dire('Bientôt dans l’app');
 }
 
+/* Lectures du jour : passer de l'Apôtre à l'Évangile sans recharger la page ; seuls les blocs de texte changent, en fondu */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.lc-seg [data-go]'); if (!b || route.nom !== 'lecture') return;
+  const cible = b.dataset.go; e.preventDefault(); e.stopImmediatePropagation();
+  if ('#' + cible === location.hash) return;
+  history.replaceState(history.state, '', '#' + cible); route = lireHash();
+  $$('.lc-seg [data-go]').forEach(x => x.setAttribute('aria-pressed', x.dataset.go === cible));
+  const neuf = document.createElement('div'); neuf.innerHTML = PAGES.lecture.rendre(route.p);
+  const blocs = ['.lc-titre', '.lc-ligne', '.lc-texte', '.lc-suite'];
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  blocs.forEach(sel => { const v = defile.querySelector(sel); if (v) { v.style.transition = 'opacity .18s ease'; v.style.opacity = '0'; } });
+  setTimeout(() => {
+    blocs.forEach(sel => {
+      const v = defile.querySelector(sel), n = neuf.querySelector(sel); if (!v || !n) return;
+      n.style.opacity = '0'; v.replaceWith(n); void n.offsetWidth;
+      n.style.transition = 'opacity .32s ease'; n.style.opacity = '1';
+    });
+    if (window.dxEcran) window.dxEcran(route.nom, route.p);
+  }, reduit ? 0 : 180);
+}, true);
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-go],[data-act]');
   if (!t) return;

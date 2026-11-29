@@ -2751,3 +2751,19 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 }
 /* iPhone (barre d'état transparente) : les pages sans image commencent sous l'heure, comme la barre du haut */
 @media (max-width:620px){.app:has(.haut:not(.sur-image)) .defile{padding-top:env(safe-area-inset-top,0px)}}
+/* ---------- Héros : transition des diapos façon Netflix (29 nov.) ---------- */
+.heros2-imgs > img:not(.heros2-ancien){transition:opacity .9s ease,translate 1.15s cubic-bezier(.22,.8,.24,1),scale 1.5s cubic-bezier(.22,.8,.24,1)}
+.heros2 .pile-blocs > .bloc.on h1{animation:nf-entre .9s cubic-bezier(.22,.8,.24,1) .18s both}
+.heros2 .pile-blocs > .bloc.on .corps{animation:nf-entre .9s cubic-bezier(.22,.8,.24,1) .3s both}
+@keyframes nf-entre{from{transform:translateX(calc(var(--sens,1) * 34px));opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.heros2 .pile-blocs > .bloc.on h1,.heros2 .pile-blocs > .bloc.on .corps{animation:none}}
+/* traits du carrousel : le remplissage reste dans son cadre arrondi (fond qui grandit, plus de calque qui déborde) */
+.heros2-points i{overflow:hidden;-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000)}
+.heros2-points i.on::after{content:none;animation:none}
+.heros2-points i.on{background-image:linear-gradient(var(--titre),var(--titre));background-repeat:no-repeat;background-position:left center;background-size:0 100%;animation:trait-fond 10s linear forwards}
+@keyframes trait-fond{to{background-size:100% 100%}}
+/* logo en noir (sur fond clair) : sans halo blanc derrière */
+.haut.voile .logo::before,.haut:not(.sur-image) .logo::before{opacity:0}
+/* la nouvelle image passe par-dessus ; l'ancienne reste visible dessous et ne s'efface qu'une fois couverte (pas d'éclair blanc) */
+.heros2-imgs > img.on:not(.heros2-ancien){z-index:1}
+.heros2-imgs > img:not(.heros2-ancien):not(.on){transition:opacity .01s linear 1s,translate 1.15s cubic-bezier(.22,.8,.24,1),scale 1.5s cubic-bezier(.22,.8,.24,1)}
