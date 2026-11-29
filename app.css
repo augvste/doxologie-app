@@ -2684,3 +2684,15 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .haut::before,.haut::after,.haut.voile::before,.haut.sur-image:not(.voile)::after,.haut.voile[data-page="bible"]::before{display:none}
 /* Barre du haut : léger flou progressif (sans couleur), net en bas, comme une fin de page */
 .haut::after,.haut.sur-image:not(.voile)::after{display:block;content:"";position:absolute;left:0;right:0;top:0;height:110px;background:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 35%,rgba(0,0,0,.6) 60%,transparent);mask-image:linear-gradient(#000 35%,rgba(0,0,0,.6) 60%,transparent);pointer-events:none;z-index:-1}
+/* Barre du haut : vrai flou progressif — 6 couches de plus en plus floues vers le bord, chacune sur une bande qui se chevauche */
+.haut::after,.haut.sur-image:not(.voile)::after{display:none}
+.flou-haut{position:absolute;left:0;right:0;top:0;height:120px;z-index:19;pointer-events:none}
+.flou-haut i{position:absolute;inset:0}
+.flou-haut i:nth-child(1){-webkit-backdrop-filter:blur(.5px);backdrop-filter:blur(.5px);-webkit-mask-image:linear-gradient(transparent 0%,#000 12.5%,#000 25%,transparent 37.5%);mask-image:linear-gradient(transparent 0%,#000 12.5%,#000 25%,transparent 37.5%)}
+.flou-haut i{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.flou-haut i:nth-child(1){-webkit-mask-image:linear-gradient(0deg,transparent 0%,#000 12.5%,#000 25%,transparent 37.5%);mask-image:linear-gradient(0deg,transparent 0%,#000 12.5%,#000 25%,transparent 37.5%)}
+.flou-haut i:nth-child(2){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask-image:linear-gradient(0deg,transparent 12.5%,#000 25%,#000 37.5%,transparent 50%);mask-image:linear-gradient(0deg,transparent 12.5%,#000 25%,#000 37.5%,transparent 50%)}
+.flou-haut i:nth-child(3){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(0deg,transparent 25%,#000 37.5%,#000 50%,transparent 62.5%);mask-image:linear-gradient(0deg,transparent 25%,#000 37.5%,#000 50%,transparent 62.5%)}
+.flou-haut i:nth-child(4){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(0deg,transparent 37.5%,#000 50%,#000 62.5%,transparent 75%);mask-image:linear-gradient(0deg,transparent 37.5%,#000 50%,#000 62.5%,transparent 75%)}
+.flou-haut i:nth-child(5){-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(0deg,transparent 50%,#000 62.5%,#000 75%,transparent 87.5%);mask-image:linear-gradient(0deg,transparent 50%,#000 62.5%,#000 75%,transparent 87.5%)}
+.flou-haut i:nth-child(6){-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);-webkit-mask-image:linear-gradient(0deg,transparent 62.5%,#000 75%,#000 100%);mask-image:linear-gradient(0deg,transparent 62.5%,#000 75%,#000 100%)}
