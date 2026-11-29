@@ -162,9 +162,9 @@ function retour() {
   if (prec) { history.back(); } else location.hash = 'aujourdhui';
 }
 /* ouverture « façon iOS » : on retient le bloc touché (carte, saint, vidéo…) pour faire sortir la nouvelle page de celui-ci */
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go]'); if (!b || !defile.contains(b) || b.matches('.lien-souligne, .puce, .seg *')) return;
-  const r = b.getBoundingClientRect(); if (r.width < 100 || r.height < 56) return;
+window.addEventListener('click', e => { /* sur window : passe avant les autres gestionnaires (prières, calendrier…) */
+  const b = e.target.closest('[data-go], [data-act]'); if (!b || !defile.contains(b) || b.closest('.feuille') || b.matches('.lien-souligne, .puce, .seg *, .pt')) return;
+  const r = b.getBoundingClientRect(); if (r.width < 80 || r.height < 50) return;
   etat.zoom = { r, t: Date.now(), rayon: parseFloat(getComputedStyle(b).borderTopLeftRadius) || 18 };
 }, true);
 /* position de défilement de chaque page : au retour, on revient là où on était */
