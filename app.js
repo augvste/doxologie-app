@@ -2841,11 +2841,11 @@ if (!lire('tuto', false)) {
   defile.addEventListener('scroll', lacher, { passive: true });
 })();
 
-/* ---------- accueil : tirer la page vers le bas depuis le haut et tenir 1 s ouvre la recherche ----------
+/* ---------- accueil : tirer la page vers le bas depuis le haut et tenir 0,5 s ouvre la recherche ----------
    pendant qu'on tire, la loupe descend au milieu en haut et l'arrière-plan se floute ;
-   une fois tirée assez loin, un anneau (blanc en sombre, noir en clair) fait le tour de la loupe en 1 s, puis la recherche s'ouvre */
+   une fois tirée assez loin, un anneau (blanc en sombre, noir en clair) fait le tour de la loupe en 0,5 s, puis la recherche s'ouvre */
 (() => {
-  const SEUIL = 80, DUREE = 1000;
+  const SEUIL = 80, DUREE = 500;
   const el = document.createElement('div'); el.id = 'tire-rech'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="tr-voile"></div><div class="tr-rond"><svg viewBox="0 0 64 64"><circle class="tr-fond" cx="32" cy="32" r="29"/><circle class="tr-arc" cx="32" cy="32" r="29" pathLength="1" stroke-dasharray="0 1"/></svg><span class="tr-loupe">${I.loupe}</span></div>`;
   app.appendChild(el);
