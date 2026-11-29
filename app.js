@@ -66,7 +66,9 @@ const I = {
   egliseMini: `<g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 6V-1h10v7M-7 6h14M0-9v5M-1.8-7.2h3.6"/><path d="M0-4c-2.4 1.5-3.4 2.6-3.4 3.8h6.8C3.4-1.4 2.4-2.5 0-4z"/><path d="M-1.4 6V3.4a1.4 1.4 0 012.8 0V6"/></g>`
 };
 const ICONES_MENU = { aujourdhui: 'accueil', carte: 'carte', bible: 'bible', calendrier: 'calendrier', prieres: 'prieres' };
-const icoMenu = (id, plein) => `v/icones/${ICONES_MENU[id]}${plein ? '' : '-contour'}.png?16`;
+/* menu du bas comme l'app native : icônes fines (église, épingle, Bible, calendrier, chapelet), les mêmes pour l'onglet actif (doré) */
+const ICO_MENU = {aujourdhui:'<path d="M12 2.6v4.2M10.2 4.4h3.6M7.6 11.2 12 7.4l4.4 3.8M8.6 10.6V20.4h6.8V10.6M10.8 20.4v-3.1a1.2 1.2 0 0 1 2.4 0v3.1M8.6 14.2H6.1v6.2M15.4 14.2h2.5v6.2M4.8 20.6h14.4"/>',carte:'<path d="M12 21.2s-6.6-6.2-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 5-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10" r="2.5"/>',bible:'<rect x="5.4" y="3" width="13.2" height="15.6" rx="1.6"/><path d="M5.4 18.6v1.2c0 .6.5 1.1 1.1 1.1h12.1M8 21v-2.4M12 7.6v5.6M9.2 10.4h5.6"/><g fill="#000" stroke="none"><circle cx="9.6" cy="8" r=".9"/><circle cx="14.4" cy="8" r=".9"/><circle cx="9.6" cy="12.8" r=".9"/><circle cx="14.4" cy="12.8" r=".9"/></g>',calendrier:'<rect x="4" y="5.4" width="16" height="15" rx="2.6"/><path d="M4 9.8h16M8.4 3.4v3.6M15.6 3.4v3.6M12 12.6v5M9.5 15.1h5"/>',prieres:'<g fill="#000" stroke="none"><circle cx="8.87" cy="11.70" r="1.35"/><circle cx="8.28" cy="8.33" r="1.35"/><circle cx="9.99" cy="5.37" r="1.35"/><circle cx="13.20" cy="4.20" r="1.35"/><circle cx="16.41" cy="5.37" r="1.35"/><circle cx="18.12" cy="8.33" r="1.35"/><circle cx="17.53" cy="11.70" r="1.35"/><circle cx="14.91" cy="13.90" r="1.35"/><circle cx="11.49" cy="13.90" r="1.35"/></g><path d="M9.6 12.8 7.6 15.6M7.4 15.4v5.8M5.6 17.4h3.6"/>'};
+const icoMenu = (id) => ICO_MENU[id] ? `'data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICO_MENU[id] + '</svg>')}'` : `v/icones/${ICONES_MENU[id]}.png?16`;
 const ONGLETS = [
   ['aujourdhui', 'Aujourd’hui', '<path class="rempli" d="M4 10.2 12 3.5l8 6.7V19a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path class="creux" d="M10 21v-4.4a2 2 0 014 0V21"/>'],
   ['carte', 'Carte', '<path class="rempli" d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="var(--fond)"/>'],
@@ -88,7 +90,8 @@ const enMinutes = t => { const [h, m] = String(t).split(':').map(Number); return
 const soir = () => { const d = new Date(), n = d.getHours() * 60 + d.getMinutes(), m = enMinutes(etat.heures.matin), s = enMinutes(etat.heures.soir);
   return m < s ? (n >= s || n < m) : (n >= s && n < m); };
 const calLib = () => etat.calendrier === 'julien' ? 'Calendrier julien' : 'Calendrier révisé';
-const lettrine = (l) => ['C', 'I', 'N'].includes(l) ? `<img class="lettrine orne" src="v/lettrine-orne-${l}.png" alt="${l}">` : ['N', 'C', 'T', 'L', 'J'].includes(l) ? `<img class="lettrine" src="v/lettrine-${l}.svg" alt="${l}">` : `<span class="lettrine-txt">${l}</span>`;
+/* orne = vrai : lettrine ornée (feuillage doré) pour toutes les lettres ; vies des saints */
+const lettrine = (l, orne) => (orne && /^[A-Z]$/.test(l)) || ['C', 'I', 'N'].includes(l) ? `<img class="lettrine orne" src="v/lettrine-orne-${l}.png" alt="${l}">` : ['N', 'C', 'T', 'L', 'J'].includes(l) ? `<img class="lettrine" src="v/lettrine-${l}.svg" alt="${l}">` : `<span class="lettrine-txt">${l}</span>`;
 const SILHOUETTE = '<svg viewBox="0 0 64 80" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="32" cy="30" r="13" fill="currentColor"/><path d="M8 80c0-15 10.7-25 24-25s24 10 24 25z" fill="currentColor"/></svg>';
 const medaillon = (s) => s && s.medaillon ? `<span class="medaillon"><img src="${s.medaillon}" alt=""></span>` : `<span class="medaillon inconnu">${SILHOUETTE}</span>`;
 
@@ -253,7 +256,7 @@ function herosDefilement() {
 defile.addEventListener('scroll', () => { if (!herosRaf) herosRaf = requestAnimationFrame(herosDefilement); }, { passive: true });
 
 function barreOnglets(actif) {
-  onglets.innerHTML = ONGLETS.map(([id, lib]) => `<button data-go="${id}" aria-label="${lib}" title="${lib}" ${id === actif ? 'aria-current="page"' : ''}><span class="ico" style="--ico:url(${icoMenu(id, id === actif)})" aria-hidden="true"></span><span class="lib">${{ aujourdhui: 'Accueil', carte: 'Carte', bible: 'Bible', calendrier: 'Calendrier', prieres: 'Prières' }[id]}</span></button>`).join('');
+  onglets.innerHTML = ONGLETS.map(([id, lib]) => `<button data-go="${id}" aria-label="${lib}" title="${lib}" ${id === actif ? 'aria-current="page"' : ''}><span class="ico" style="--ico:url(${icoMenu(id, id === actif)})" aria-hidden="true"></span><span class="lib">${{ aujourdhui: 'Aujourd’hui', carte: 'Carte', bible: 'Bible', calendrier: 'Calendrier', prieres: 'Prières' }[id]}</span></button>`).join('');
 }
 
 /* ---------- pages ---------- */
@@ -789,7 +792,7 @@ PAGES.saint = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre(id) {
   const img = s.image ? `<div class="heros vi-heros"><img src="${s.image}" alt=""></div>` : `<div class="heros vi-heros" style="background:linear-gradient(160deg,#7c5a2a,#2b1d10)"><div class="lettre-fond" style="font-size:140px;background:none">${esc(nom[0])}</div></div>`;
   const mots = (s.vie || []).join(' ').split(/\s+/).length, minutes = Math.max(1, Math.round(mots / 200));
   const vie = s.vie ? `
-    <div class="lecture pad vi-texte" style="font-size:${etat.police + 2}px">${lettrine(s.lettrine)}<p>${esc(s.vie[0])}</p>${s.vie.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div>
+    <div class="lecture pad vi-texte" style="font-size:${etat.police + 2}px">${lettrine(s.lettrine, true)}<p>${esc(s.vie[0])}</p>${s.vie.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div>
     <div class="vi-fin"><span class="lc-croix">✣</span>${s.source ? `<p class="vi-src">Extrait du <b>Synaxaire</b> du hiéromoine Macaire de Simonos Pétra</p>${s.sansTome ? '' : '<p class="vi-tome">Tome 2 · Novembre – Décembre</p>'}` : ''}</div>`
     : `<div class="vi-vide pad"><span class="lc-croix">✣</span><p>La vie de ce saint sera bientôt disponible dans l’app.</p></div>`;
   const voir = (s.voirAussi || []).map(k => [k, D.SAINTS[k]]).filter(x => x[1]);
@@ -898,7 +901,7 @@ PAGES.gvie = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
   <div class="lecture pad vi-texte gv-texte" style="font-size:${etat.police + 2}px">
     <p class="gv-chapeau">${esc(s.chapeau)}</p>
     <div class="gv-reperes">${s.reperes.map(([t, v]) => `<div><small>${esc(t)}</small><b>${esc(v)}</b></div>`).join('')}</div>
-    ${s.article.map((a, i) => `<h2 class="gv-h">${esc(a.h)}</h2>${a.p.map((p, k) => `<p${!i && !k ? ' class="gv-lettrine"' : ''}>${esc(p)}</p>`).join('')}${a.citation ? cit(a.citation) : ''}`).join('')}
+    ${s.article.map((a, i) => `<h2 class="gv-h">${esc(a.h)}</h2>${a.p.map((p, k) => (!i && !k ? `<p class="gv-p1">${lettrine(p[0].normalize('NFD')[0].toUpperCase(), true)}${esc(p.slice(1))}</p>` : `<p>${esc(p)}</p>`)).join('')}${a.citation ? cit(a.citation) : ''}`).join('')}
   </div>
   <div class="pad gv-bas">
     <p class="fl-groupe">Ses œuvres</p>

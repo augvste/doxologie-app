@@ -2953,3 +2953,17 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .rg-heure input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 .rg-heure.eteint{opacity:.4}
 
+
+/* page d'un saint des Gaules : lettrine ornée au début du texte */
+.gv-p1 .lettrine.orne{margin-top:4px}
+
+/* ===== Barre du haut et menu du bas comme l'app native (repris des images App Store) ===== */
+.haut .logo img{width:34px;height:34px}
+.haut .logo span{font-size:27px}
+.haut .logo{margin-left:5px}
+.haut .ib svg,.haut .ib svg *{stroke-width:1.6px}
+.onglets{border-radius:28px}
+.onglets .lib{font-weight:500;font-size:9.8px;letter-spacing:0}
+.onglets .ico{width:25px;height:25px}
+.onglets button[aria-current="page"] .ico{background:#e2b23b}
+.onglets button[aria-current="page"] .lib,:root[data-dx="sombre"] .onglets button[aria-current="page"] .lib{font-weight:500}
