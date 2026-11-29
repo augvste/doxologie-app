@@ -2920,3 +2920,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .app:has(#lancement) .flou-haut,.app:has(#lancement)::before{opacity:0!important}
 /* mode sombre : bouton « Aujourd'hui » (retour au jour même) aux couleurs inversées : fond sombre, texte et icône blancs */
 :root[data-dx="sombre"] .puce.sombre,:root[data-dx="profond"] .puce.sombre{background:var(--fond);color:var(--titre);border-color:color-mix(in srgb,var(--titre) 30%,transparent)}
+/* écran de lancement : le héros attend (apparitions du texte et trait de progression figés au début) jusqu'au départ du logo */
+.app:has(#lancement:not(.part)) .heros2 *,.app:has(#lancement:not(.part)) .heros2 *::before,.app:has(#lancement:not(.part)) .heros2 *::after{animation-play-state:paused!important}

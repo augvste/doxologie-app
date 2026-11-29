@@ -396,7 +396,7 @@ function herosTic() {
       herosDebut = Date.now() - g.ecoule; const pt = h.querySelector('.heros2-points i.on'); if (pt) pt.style.animationDelay = `-${g.ecoule}ms`;
       return; }
     herosMontrer(h, 0); return; }
-  if (document.hidden) { herosDebut = Date.now(); return; }
+  if (document.hidden || document.querySelector('#lancement:not(.part)')) { herosDebut = Date.now(); return; } /* pendant l'écran de lancement, le premier saint attend */
   if (Date.now() - herosDebut >= HEROS_MS) herosMontrer(h, (herosEtape + 1) % h.querySelectorAll('.heros2-points i').length);
 }
 setInterval(herosTic, 200);
