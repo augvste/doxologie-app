@@ -2679,3 +2679,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .gc-duo .grande-carte .gc-fl svg{width:13px;height:13px}
 .gc-duo .grande-carte.gc-ecr::before{background:linear-gradient(0deg,rgba(29,26,22,.92) 22%,rgba(29,26,22,.45) 52%,rgba(29,26,22,0) 75%)}
 .gc-duo .grande-carte.gc-hymno::before{background:linear-gradient(0deg,#f3ede3 24%,rgba(243,237,227,.8) 46%,rgba(243,237,227,0) 74%)}
+
+/* Barre du haut : plus de fondu (ni couleur du fond, ni ombre sur les images) */
+.haut::before,.haut::after,.haut.voile::before,.haut.sur-image:not(.voile)::after,.haut.voile[data-page="bible"]::before{display:none}
