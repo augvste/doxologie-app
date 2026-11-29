@@ -733,7 +733,7 @@ PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
     <div class="sec-tete"><div><h2 class="h2">Lectures du jour</h2></div></div>
     <div class="grandes-cartes gc-duo">
       <button class="grande-carte gc-ecr" data-go="lecture-apotre"><img src="v/ecritures-manuscrit.jpg" alt=""><span class="in"><span class="t">Saintes Écritures<br>du jour</span><span class="st">L’Apôtre et l’Évangile</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
-      <button class="grande-carte gc-hymno" data-go="hymnographie"><img src="v/hymno-bloc.jpg" alt=""><span class="in"><span class="t">Hymnographie<br>du jour</span><span class="st">Tropaires et kondakia</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
+      <button class="grande-carte gc-hymno" data-go="hymnographie"><img src="v/hymno.jpg" alt=""><span class="in"><span class="t">Hymnographie<br>du jour</span><span class="st">Tropaires et kondakia</span></span><span class="gc-fl">${sv('<path d="M9 5l7 7-7 7"/>', 13)}</span></button>
     </div>
   </section>`,
     videos: () => `
