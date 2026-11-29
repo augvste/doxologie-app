@@ -77,7 +77,7 @@ html,body{margin:0;height:100%;background:#e9e5dc}
         <div class="bulle" id="bulle" role="status"></div>
         <style>#lancement-video::-webkit-media-controls,#lancement-video::-webkit-media-controls-panel,#lancement-video::-webkit-media-controls-start-playback-button,#lancement-video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}</style>
         <div id="lancement" aria-label="Doxologie" style="position:absolute;inset:0;z-index:200;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;cursor:pointer">
-          <video id="lancement-video" src="v/lancement5.mp4?v=2" poster="v/lancement4-fin.jpg" muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback style="width:100%;height:100%;object-fit:cover"></video>
+          <video id="lancement-video" src="v/lancement5.mp4?v=3" poster="v/lancement4-fin.jpg" muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback style="width:100%;height:100%;object-fit:cover"></video>
           <svg id="lancement-cadre" viewBox="0 0 310 310" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"><path d="M307 3H3V307H307V3H3V307H307V3" fill="none" stroke="#750001" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt" pathLength="2" stroke-dasharray="0 2"/></svg>
         </div>
       </div>
@@ -114,7 +114,7 @@ addEventListener('resize', ajuster); ajuster();
     /* « Sombre » choisi : gris nuit ; « Noir » ou « Auto » (téléphone en sombre) : noir pur, comme l'app */
     const noir = theme !== 'sombre';
     l.style.background = noir ? '#000' : '#141414';
-    v.poster = noir ? 'v/lancement4-noir-fin.jpg' : 'v/lancement4-sombre-fin.jpg'; v.src = noir ? 'v/lancement5-noir.mp4?v=2' : 'v/lancement5-sombre.mp4?v=2';
+    v.poster = noir ? 'v/lancement4-noir-fin.jpg' : 'v/lancement4-sombre-fin.jpg'; v.src = noir ? 'v/lancement5-noir.mp4?v=3' : 'v/lancement5-sombre.mp4?v=3';
   }
   /* trait rouge du cadre, dessiné en vectoriel par-dessus la vidéo (net à toute taille) et réglé sur son temps :
      un seul trait part du coin en haut à droite, tourne dans le sens inverse des aiguilles d'une montre,
@@ -137,6 +137,7 @@ addEventListener('resize', ajuster); ajuster();
     if (!cadre.isConnected) return;
     const tau = (v.currentTime - T0) / TD, p = tau <= 0 ? 0 : tau >= 1 ? 1 : courbe(tau);
     trait.setAttribute('stroke-dasharray', p ? `${p} 3` : '0 3'); trait.setAttribute('stroke-dashoffset', -p);
+    trait.setAttribute('stroke-linecap', p >= 1 ? 'square' : 'butt');   // cadre fermé : le coin de départ (en haut à droite) est rempli, sans encoche
     requestAnimationFrame(suivre);
   };
   if (sombre) trait.setAttribute('stroke', '#750001');
