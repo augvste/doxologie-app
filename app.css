@@ -2874,3 +2874,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .grande-carte.gc-hymno .t{font-family:"arhaic",var(--serif);font-weight:400;letter-spacing:.01em}
 /* blocs « Saintes Écritures du jour » et « Hymnographie du jour » : titres dans la police des catégories (Radio, Nos vidéos…) */
 .gc-duo .grande-carte .t,.gc-duo .grande-carte.gc-hymno .t{font-family:var(--sans);font-style:normal;font-weight:700;letter-spacing:-.02em;font-size:18px;line-height:1.12}
+/* mode clair : « Bonjour … » en blanc (posé sur le bas fondu de l'image du héros), légère ombre pour rester lisible */
+:root:not([data-dx="sombre"]):not([data-dx="profond"]) .accueil-jour .salut{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.18)}
