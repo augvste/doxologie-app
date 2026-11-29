@@ -665,8 +665,8 @@ function salutFete(t) {
 /* Aujourd'hui */
 PAGES.aujourdhui = { onglet: 'aujourdhui', image: true, rendre() {
   const j = jourDonnees(), s = D.SAINTS[j.une];
-  const heure = new Date().getHours(); /* bonjour 6 h-18 h, bonsoir 18 h-minuit, bonne nuit minuit-6 h */
-  const salut = salutFete(new Date()) || (heure < 6 ? 'Bonne nuit' : heure < 18 ? 'Bonjour' : 'Bonsoir') + ' ' + prenomCompte() + ',';
+  const heure = new Date().getHours(); /* bonjour 6 h-18 h, bonsoir le reste du temps (soir et nuit) */
+  const salut = salutFete(new Date()) || (heure >= 6 && heure < 18 ? 'Bonjour' : 'Bonsoir') + ' ' + prenomCompte() + ',';
   const autre = etat.jour !== AUJ;
   return `
   ${herosAccueil(j)}
