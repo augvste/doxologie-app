@@ -872,7 +872,6 @@ PAGES.gaules = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
     <div class="gl-mois gl2-mois">${MOIS_C.map((t, i) => `<button data-act="gmois-${i}" aria-pressed="${i === m}">${t}</button>`).join('')}</div>
     <p class="fl-groupe">Saints ${de}${mot}<span>${nov ? GAULES_NOV.length + ' dans cette démo' : ''}</span></p>
     ${nov ? `<div class="fl-carte">${GAULES_NOV.map(ligne).join('')}</div>` : `<div class="fl-carte gl2-vide"><p>Dans cette démo, seul le mois de novembre est rempli.</p></div>`}
-    <p class="gl2-credits">Images : Thomas Nicolai / AAA (CC BY-SA 3.0), Thesupermat (CC BY-SA 3.0), Giogo, GO69, Wolfgang Sauber, Père Igor (CC BY-SA 4.0), via Wikimedia Commons.</p>
     <div class="lv-verset gl2-apropos"><small>À propos</small><p>Les vies des saints d’Occident, des premiers siècles jusqu’au schisme : évêques des Gaules, moines, martyrs et vierges que l’Église orthodoxe vénère aussi.</p><span>D’après Mgr Paul Guérin, Les Petits Bollandistes</span></div>
   </div>`;
 }, apres() { const b = $('.gl-mois [aria-pressed="true"]'); if (b) b.parentElement.scrollLeft = b.offsetLeft - (b.parentElement.clientWidth - b.offsetWidth) / 2; } };
@@ -901,7 +900,6 @@ PAGES.gvie = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
     <div class="fl-carte">${s.oeuvres.map(([t, d]) => `<div class="gv-o"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>
     <p class="fl-groupe">Sources</p>
     <div class="fl-carte gv-src">${s.sources.map(x => `<p>${esc(x)}</p>`).join('')}</div>
-    ${s.credit ? `<p class="gv-credit">${esc(s.credit)}</p>` : ""}
     <div class="vi-fin"><span class="lc-croix">✣</span><p class="vi-src">D’après la rubrique <b>Occident</b> de Doxologie</p></div>
   </div>`;
 } };
@@ -1288,12 +1286,19 @@ PAGES.priere = { onglet: 'prieres', haut: 'retour', image: true, rendre(id) {
 } };
 
 /* Paramètres */
-/* Remerciements */
+/* Crédits des images : tous regroupés ici (une seule page, avec les remerciements) */
+const CREDITS_IMAGES = [
+  ['Vies des saints des Gaules', 'Thomas Nicolai / AAA (CC BY-SA 3.0), Thesupermat (CC BY-SA 3.0), Giogo, GO69, Wolfgang Sauber, Père Igor (CC BY-SA 4.0), via Wikimedia Commons'],
+  ['Hymnographie : deux saints copistes', 'Enluminure du Ménologe de Basile II (vers l’an 1000), domaine public'],
+  ['Nos vidéos', 'Miniatures de la chaîne YouTube Doxologie'],
+  ['Icônes et images des saints, fêtes, prières et lieux', 'Sources à compléter']
+];
+/* Crédits et remerciements */
 PAGES.merci = { haut: 'retour', rendre() {
   const ch = `<span class="rg-ch">${sv('<path d="M9 6l6 6-6 6"/>', 16)}</span>`;
   const src = [['Synaxaire du hiéromoine Macaire de Simonos-Pétra', 'Vies des saints'], ['Père Denis Guillaume', 'Ménées, Pentecostaire, Triode'], ['Protodiacre Alexandre Kedroff', 'Tropaires et kondakia des grandes fêtes'], ['Mgr Paul Guérin, Les Petits Bollandistes', 'Vies des saints d’Occident'], ['Orthodox Church in America (OCA)', 'Vies des saints'], ['OrthoCal.info · theotex.org', 'Calendrier et lectures']];
   return `<div class="rg mc">
-    <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Remerciements</h1>
+    <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Crédits et remerciements</h1>
     <p class="mc-intro">Ce projet existe grâce à la générosité et au dévouement de beaucoup.</p>
     <p class="rg-h">Développement</p>
     <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Paco &amp; Séraphin</span></div></div>
@@ -1305,6 +1310,9 @@ PAGES.merci = { haut: 'retour', rendre() {
       <p>À <b>nos donateurs</b> : ce projet n’aurait pas vu le jour sans leur générosité. C’est grâce à eux que l’application est, et demeurera, gratuite pour tous.</p>
       <p>À <b>David, Séraphin, Gabriel, Adrien, Daniel, Syméon, Sophrony, Mathieu, Christella, Vladimir et Marie</b>, pour leur soutien et leurs suggestions tout au long de ce travail.</p>
     </div>
+    <p class="rg-h">Crédits des images</p>
+    <div class="rg-g">${CREDITS_IMAGES.map(([t, d]) => `<div class="rg-l mc-l"><span class="rg-t">${t}<small>${d}</small></span></div>`).join('')}</div>
+    <p class="mc-intro mc-note">Une image vous appartient et n’est pas créditée, ou mal ? Écrivez-nous : nous corrigerons au plus vite.</p>
     <p class="mc-gloire">Gloire à Dieu pour toutes choses.</p>
   </div>`;
 } };
@@ -1382,7 +1390,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <div class="rg-g">
       ${lien('data-act="tuto"', 'guide', 'Revoir la visite guidée')}
       ${lien('data-act="signaler"', 'signal', 'Signaler un problème')}
-      ${lien('data-act="merci"', 'merci', 'Remerciements')}
+      ${lien('data-act="merci"', 'merci', 'Crédits et remerciements')}
     </div>
 
     <div class="rg-g rg-g2"><button class="rg-l rg-rouge" data-act="raz"><span class="rg-t">Remettre à zéro la progression de lecture</span></button></div>

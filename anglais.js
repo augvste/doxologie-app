@@ -320,7 +320,7 @@ window.EN = { t: {
   'Signaler un problème': 'Report a problem', 'Remerciements': 'Acknowledgements', 'Remettre à zéro la progression de lecture': 'Reset reading progress',
   'Gratuite, sans compte. Vos réglages restent sur cet appareil.': 'Free, no account. Your settings stay on this device.', 'Site doxologie.fr': 'doxologie.fr website',
   'Calendrier, usage, apparence': 'Calendar, usage, appearance',
-  'Merci !': 'Thank you!', 'Merci aux traducteurs, aux paroisses et à tous ceux qui font vivre Doxologie par leurs prières et leurs dons.': 'Thanks to the translators, the parishes and everyone who keeps Doxologie alive through their prayers and gifts.',
+  'Merci !': 'Thank you!', 'Crédits et remerciements': 'Credits and thanks', 'Crédits des images': 'Image credits', 'Sources à compléter': 'Sources to be completed', 'Une image vous appartient et n’est pas créditée, ou mal ? Écrivez-nous : nous corrigerons au plus vite.': 'Is one of these images yours and not credited, or wrongly? Write to us and we will fix it quickly.', 'Merci aux traducteurs, aux paroisses et à tous ceux qui font vivre Doxologie par leurs prières et leurs dons.': 'Thanks to the translators, the parishes and everyone who keeps Doxologie alive through their prayers and gifts.',
 
   /* signaler */
   'Signaler': 'Report', '· aidez-nous à améliorer l’app': '· help us improve the app', 'Aidez-nous à améliorer l’app': 'Help us improve the app', 'un problème': 'a problem',
