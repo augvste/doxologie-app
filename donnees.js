@@ -305,7 +305,7 @@ const PRIERES = {
     ['Il est digne en vérité de te dire bienheureuse, ô Mère de Dieu, toujours bienheureuse et toute immaculée, et Mère de notre Dieu.'],
     ['Plus vénérable que les chérubins et incomparablement plus glorieuse que les séraphins, toi qui sans corruption enfantas Dieu le Verbe, véritablement Mère de Dieu, nous te magnifions.']
   ] },
-  route: { titre: 'Prière pour la route', image: 'v/priere-route.jpg', blocs: [
+  route: { titre: 'Prière pour la route', image: 'v/priere-route.jpg?2', blocs: [
     ['Seigneur Jésus-Christ notre Dieu, toi qui es le chemin, la vérité et la vie, toi qui as fait route avec Luc et Cléophas vers Emmaüs, accompagne aussi tes serviteurs sur ce chemin.'],
     ['Garde-nous de tout mal, de tout danger et de toute mauvaise rencontre ; conduis-nous en paix et en bonne santé, et ramène-nous sains et saufs.'],
     ['Car tu es notre guide et notre gardien, et nous te rendons gloire, avec ton Père éternel et ton très saint, bon et vivifiant Esprit, maintenant et toujours, et aux siècles des siècles. Amen.']
