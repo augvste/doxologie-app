@@ -2682,3 +2682,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* Barre du haut : plus de fondu (ni couleur du fond, ni ombre sur les images) */
 .haut::before,.haut::after,.haut.voile::before,.haut.sur-image:not(.voile)::after,.haut.voile[data-page="bible"]::before{display:none}
+/* Barre du haut : léger flou progressif (sans couleur), net en bas, comme une fin de page */
+.haut::after,.haut.sur-image:not(.voile)::after{display:block;content:"";position:absolute;left:0;right:0;top:0;height:110px;background:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 35%,rgba(0,0,0,.6) 60%,transparent);mask-image:linear-gradient(#000 35%,rgba(0,0,0,.6) 60%,transparent);pointer-events:none;z-index:-1}
