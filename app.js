@@ -232,11 +232,11 @@ function herosDefilement() {
   const t = (a, b) => Math.min(1, Math.max(0, (y - a * H) / ((b - a) * H)));
   const im = h.querySelector('.heros2-imgs'), m = t(0, 1);
   if (im) im.style.transform = `translate3d(0, ${22 * m}%, 0) scale(${1 + .14 * m})`;
+  /* mode clair : voile blanc du bas de l'image, plus fort à mesure qu'on descend (« Bonjour… » ne se superpose plus à l'image) */
+  h.style.setProperty('--blanchir', t(0, .5).toFixed(3));
   /* le texte reste posé sur l'image (il glisse à la même vitesse qu'elle) et s'efface avant d'en atteindre le haut */
-  [['.bloc h1', 0, .32, .153], ['.bloc .date, .date-fixe', 0, .32, .153], ['.bloc .corps', 0, .3, .153]].forEach(([s, a, b, f]) => {
-    const k = t(a, b);
-    h.querySelectorAll(s).forEach(e => { e.style.translate = `0 ${Math.round(y * f)}px`; e.style.opacity = e.classList.contains('cache') ? '' : 1 - k; });
-  });
+  /* tout le bloc de texte (titre, résumé, « Lire la vie », date) s'efface d'un seul tenant : l'apparition d'un nouveau saint ne peut plus le faire revenir */
+  const tx = h.querySelector('.heros2-texte'); if (tx) { tx.style.translate = `0 ${Math.round(y * .153)}px`; tx.style.opacity = (1 - t(0, .3)).toFixed(3); tx.style.pointerEvents = y > H * .3 ? 'none' : ''; }
   const pts = h.querySelector('.heros2-points'); if (pts) { const k = t(0, .18); pts.style.opacity = 1 - k; pts.style.transform = `translateY(${12 * k}px)`; }
 }
 defile.addEventListener('scroll', () => { if (!herosRaf) herosRaf = requestAnimationFrame(herosDefilement); }, { passive: true });
@@ -2451,8 +2451,17 @@ defile.addEventListener('touchend', e => { if (gx == null) return; const dx = e.
    Il s'affiche derrière chaque grande image tant qu'elle n'est pas arrivée, puis disparaît en fondu. */
 const logoCharge = (t = 46) => `<span class="dx-charge" aria-hidden="true"><span class="dx-charge-logo" style="--t:${t}px"></span></span>`;
 function chargementImages(racine) {
+  chargementHeros(racine);
   /* on attend un peu : si l'image arrive vite (déjà en mémoire), aucun logo n'est montré */
   setTimeout(() => chargementTardif(racine), 350);
+}
+/* héros de l'accueil : notre logo de chargement tout de suite, tant que l'image du saint affiché n'est pas arrivée */
+function chargementHeros(racine) {
+  const im = $('.heros2-imgs', racine); if (!im || im.querySelector(':scope > .dx-charge')) return;
+  const img = im.querySelector('img.on') || im.querySelector('img'); if (!img || img.complete) return;
+  im.insertAdjacentHTML('afterbegin', logoCharge(54));
+  const fin = () => { const c = im.querySelector(':scope > .dx-charge'); if (c) { c.classList.add('fini'); setTimeout(() => c.remove(), 400); } };
+  img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true });
 }
 function chargementTardif(racine) {
   $$('img', racine).forEach(img => {
