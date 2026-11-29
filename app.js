@@ -242,8 +242,8 @@ function herosDefilement() {
   h.style.setProperty('--blanchir', t(0, .5).toFixed(3));
   /* le texte reste posé sur l'image (il glisse à la même vitesse qu'elle) et s'efface avant d'en atteindre le haut */
   /* tout le bloc de texte (titre, résumé, « Lire la vie », date) s'efface d'un seul tenant : l'apparition d'un nouveau saint ne peut plus le faire revenir */
-  const tx = h.querySelector('.heros2-texte'); if (tx) { tx.style.translate = `0 ${Math.round(y * .153)}px`; tx.style.opacity = (1 - t(0, .3)).toFixed(3); tx.style.pointerEvents = y > H * .3 ? 'none' : ''; }
-  const pts = h.querySelector('.heros2-points'); if (pts) { const k = t(0, .18); pts.style.opacity = 1 - k; pts.style.transform = `translateY(${12 * k}px)`; }
+  const tx = h.querySelector('.heros2-texte'); if (tx) { tx.style.translate = `0 ${Math.round(y * .153)}px`; tx.style.opacity = (1 - t(.1, .38)).toFixed(3); tx.style.pointerEvents = y > H * .38 ? 'none' : ''; /* s'efface un peu plus tard */ }
+  const pts = h.querySelector('.heros2-points'); if (pts) { const k = t(.06, .24); pts.style.opacity = 1 - k; pts.style.transform = `translateY(${12 * k}px)`; }
 }
 defile.addEventListener('scroll', () => { if (!herosRaf) herosRaf = requestAnimationFrame(herosDefilement); }, { passive: true });
 
