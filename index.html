@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>(function(){var V='624';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(t&&t!==V&&sessionStorage.getItem('dxMaj')!==t){sessionStorage.setItem('dxMaj',t);location.replace(location.pathname+'?maj='+t+location.hash)}}).catch(function(){})}catch(e){}})()</script>
+<script>(function(){var V='625';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(t&&t!==V&&sessionStorage.getItem('dxMaj')!==t){sessionStorage.setItem('dxMaj',t);location.replace(location.pathname+'?maj='+t+location.hash)}}).catch(function(){})}catch(e){}})()</script>
 
 <title>Doxologie · l’application</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="v/icones-app/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="v/icones-app/icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Cormorant+Garamond:ital,wght@1,600&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Roboto:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="app.css?v=621">
+<link rel="stylesheet" href="app.css?v=625">
 <style>
 html,body{margin:0;height:100%;background:#e9e5dc}
 :root[data-dx="sombre"] body{background:#0c0c0d}
@@ -178,42 +178,23 @@ addEventListener('resize', ajuster); ajuster();
     img.style.transform = P(cx, cy, taille);
     app.appendChild(img);
     cible.style.visibility = 'hidden';
-    // trajet (d'après le schéma) : le logo descend un peu vers la gauche, marque une pause de 0,5 s,
-    // puis repart vite vers le haut jusqu'à sa place dans la barre, où il se pose en douceur
-    const T_ELAN = 195, T_DESC = 195, T_PAUSE = 80, T_MONTEE = 255, duree = T_ELAN + T_DESC + T_PAUSE + T_MONTEE;
-    const lim = x => Math.max(0, Math.min(1, x));
+    // trajet fluide : un seul mouvement continu, en arc léger, du centre jusqu'à sa place dans la barre du haut
+    // (départ doux, vitesse régulière, arrivée très douce ; la taille diminue en même temps, sans à-coup)
+    const duree = 1150, T_FONDU = 300;
     const bezier = (x1, y1, x2, y2) => x => {                       // courbe d'accélération (comme en CSS)
       const c = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
       let lo = 0, hi = 1, s = x;
       for (let k = 0; k < 30; k++) { s = (lo + hi) / 2; if (c(x1, x2, s) < x) lo = s; else hi = s; }
       return c(y1, y2, s);
     };
-    // trois temps bien marqués : 1) élan vers le haut, au-dessus de lui ; 2) grand arc vers la gauche jusqu'à la pause ; 3) paf, il file en haut à gauche
-    const souple = bezier(.45, 0, .55, 1);   // élan et vague : départ et arrivée en souplesse
-    const paf = bezier(.12, .85, .2, 1);     // montée : part d'un coup, puis se pose en douceur
-    const bx = ex + (cx - ex) * .55, by = cy + taille * .15;            // point de la pause (schéma) : bas à gauche, presque à l'aplomb de l'arrivée
-    const q = (a, b, c, s) => (1 - s) * (1 - s) * a + 2 * (1 - s) * s * b + s * s * c;   // courbe à un point de contrôle
-    const zMi = taille * .7;                                           // taille pendant la vague et la pause
-    const ax = cx, ay = cy - taille * .4;                              // haut de l'élan, bien au-dessus de lui
+    const doux = bezier(.36, 0, .22, 1);                                  // démarre en douceur, glisse, se pose lentement
     const cub = (a, b, c, d, s) => { const r = 1 - s; return r * r * r * a + 3 * r * r * s * b + 3 * r * s * s * c + s * s * s * d; };
-    const lisse = k => k * k * (3 - 2 * k);
+    const c1x = cx - (cx - ex) * .08, c1y = cy - taille * .22;         // il se soulève à peine
+    const c2x = ex + (cx - ex) * .28, c2y = ey + (cy - ey) * .08;      // puis file en arc vers sa place
     const images = [];
-    for (let n = 0; n <= 320; n++) {
-      const T = n / 320 * duree;
-      let x, y, z;
-      const t = T - T_ELAN;
-      if (T <= T_ELAN) {                                                 // 1) élan vers le haut, en rétrécissant
-        const s = souple(T / T_ELAN);
-        x = cx; y = cy + (ay - cy) * s; z = taille * Math.pow(zMi / taille, s);
-      } else if (t <= T_DESC) {                                          // 2) arc vers la gauche jusqu'à la pause
-        const s = souple(t / T_DESC);   // un seul grand arc : il part vers la gauche à hauteur de l'élan, puis s'arrondit vers le bas
-        x = cub(ax, ax - (ax - bx) * .15, bx + (ax - bx) * .4, bx, s); y = cub(ay, ay + (by - ay) * .8, by + taille * .06, by, s); z = zMi;   // plonge vers le bas, puis fond de U arrondi vers la gauche
-      } else if (t <= T_DESC + T_PAUSE) { x = bx; y = by; z = zMi; }   // pause
-      else {                                                            // 3) paf : il file en haut à gauche
-        const u = paf(lim((t - T_DESC - T_PAUSE) / T_MONTEE));
-        x = q(bx, bx, ex, u); y = q(by, ey + (by - ey) * .3, ey, u);   // remonte presque droit
-        z = zMi * Math.pow(fw / zMi, u);
-      }
+    for (let n = 0; n <= 240; n++) {
+      const u = doux(n / 240), zt = doux(Math.min(1, n / 240 * 1.08)); // la taille arrive un rien avant la position
+      const x = cub(cx, c1x, c2x, ex, u), y = cub(cy, c1y, c2y, ey, u), z = taille * Math.pow(fw / taille, zt);
       images.push({ transform: `translate3d(${(x - z / 2).toFixed(3)}px,${(y - z / 2).toFixed(3)}px,0) scale(${(z / taille).toFixed(5)})` });
     }
     const finir = () => { cible.style.visibility = ''; img.remove(); l.remove(); };
@@ -221,7 +202,7 @@ addEventListener('resize', ajuster); ajuster();
     const partir = () => {
       v.style.visibility = 'hidden'; cadre.style.visibility = 'hidden';
       const anim = img.animate(images, { duration: duree, fill: 'forwards' });
-      l.style.willChange = 'opacity'; l.style.transition = `opacity .75s ease ${(T_ELAN + T_DESC + T_PAUSE) / 1000}s`; l.style.opacity = '0';
+      l.style.willChange = 'opacity'; l.style.transition = `opacity .7s cubic-bezier(.4,0,.2,1) ${T_FONDU / 1000}s`; l.style.opacity = '0';
       anim.onfinish = finir;
       setTimeout(finir, duree + 400);
     };
@@ -248,4 +229,4 @@ addEventListener('resize', ajuster); ajuster();
 </script>
 <script src="anglais.js?v=622"></script>
 <script src="gaules-img.js?v=508"></script>
-<script src="app.js?v=624"></script>
+<script src="app.js?v=625"></script>
