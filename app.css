@@ -1,5 +1,4 @@
 /* Doxologie · app web (reprise de l'app iPhone) */
-@font-face{font-family:"troy";src:url(polices/troy.otf) format("opentype");font-display:swap}
 @font-face{font-family:"arhaic";src:url(polices/arhaic.ttf) format("truetype");font-display:swap}
 @font-face{font-family:"dominican";src:url(img/e606ec451e9546b28ef3d3bb57e5646e.ttf) format("truetype");font-display:swap}
 :root{
@@ -2849,14 +2848,3 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .haut.nom-revient .logo span{animation:nom-entre .45s ease both}
 @keyframes nom-sort{from{opacity:1}to{opacity:0}}
 @keyframes nom-entre{from{opacity:0}to{opacity:1}}
-/* héros : noms des saints en police « Troy » */
-.heros2 .bloc:not(.bloc-bible) h1 em{font-family:"troy",var(--ital);font-style:normal;font-weight:400;letter-spacing:0}
-
-.heros2 .bloc:not(.bloc-bible) h1 em{font-size:42px;line-height:1.05;margin-top:4px}
-.heros2 .bloc:not(.bloc-bible) h1 em.nom-long{font-size:31px}
-.heros2 .bloc:not(.bloc-bible) h1 em.nom-tres-long{font-size:30px}
-/* essai : noms des saints du héros en « Arhaic Romanesc » (à la place de Troy) */
-.heros2 .bloc:not(.bloc-bible) h1 em{font-family:"arhaic","troy",var(--ital)}
-.heros2 .bloc:not(.bloc-bible) h1 em{font-size:36px;letter-spacing:.01em}
-.heros2 .bloc:not(.bloc-bible) h1 em.nom-long{font-size:28px}
-.heros2 .bloc:not(.bloc-bible) h1 em.nom-tres-long{font-size:25px}
