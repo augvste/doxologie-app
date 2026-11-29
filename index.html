@@ -111,8 +111,10 @@ addEventListener('resize', ajuster); ajuster();
   let theme = 'auto'; try { theme = JSON.parse(localStorage.getItem('dx2-theme')) || 'auto'; } catch (e) {}
   const sombre = theme === 'sombre' || theme === 'profond' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   if (sombre) {
-    l.style.background = '#141414';
-    v.poster = 'v/lancement4-sombre-fin.jpg'; v.src = 'v/lancement5-sombre.mp4';
+    /* « Sombre » choisi : gris nuit ; « Noir » ou « Auto » (téléphone en sombre) : noir pur, comme l'app */
+    const noir = theme !== 'sombre';
+    l.style.background = noir ? '#000' : '#141414';
+    v.poster = noir ? 'v/lancement4-noir-fin.jpg' : 'v/lancement4-sombre-fin.jpg'; v.src = noir ? 'v/lancement5-noir.mp4' : 'v/lancement5-sombre.mp4';
   }
   /* trait rouge du cadre, dessiné en vectoriel par-dessus la vidéo (net à toute taille) et réglé sur son temps :
      un seul trait part du coin en haut à droite, tourne dans le sens inverse des aiguilles d'une montre,
