@@ -2935,7 +2935,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bib-ref .fermer{width:44px;height:44px}
 .pp-x{width:40px;height:40px}.pp-x svg{width:21px;height:21px}
 .rm-fermer{width:42px;height:42px}.rm-fermer svg{width:22px;height:22px}
-/* accueil : tirer vers le bas et tenir 2 s pour ouvrir la recherche (loupe au milieu en haut, anneau-minuteur, arrière-plan flou) */
+/* accueil : tirer vers le bas et tenir 1 s pour ouvrir la recherche (loupe au milieu en haut, anneau-minuteur, arrière-plan flou) */
 #tire-rech{position:absolute;inset:0;z-index:40;pointer-events:none;--tire:0}
 #tire-rech .tr-voile{position:absolute;inset:0;opacity:var(--tire);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);background:color-mix(in srgb,var(--fond) 18%,transparent);transition:opacity .25s ease}
 #tire-rech .tr-rond{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);width:64px;height:64px;margin-left:-32px;color:var(--titre);
