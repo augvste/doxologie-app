@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>(function(){var V='524';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(t&&t!==V&&sessionStorage.getItem('dxMaj')!==t){sessionStorage.setItem('dxMaj',t);location.replace(location.pathname+'?maj='+t+location.hash)}}).catch(function(){})}catch(e){}})()</script>
+<script>(function(){var V='525';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(t&&t!==V&&sessionStorage.getItem('dxMaj')!==t){sessionStorage.setItem('dxMaj',t);location.replace(location.pathname+'?maj='+t+location.hash)}}).catch(function(){})}catch(e){}})()</script>
 
 <title>Doxologie · l’application</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="v/icones-app/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="v/icones-app/icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Cormorant+Garamond:ital,wght@1,600&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Roboto:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="app.css?v=524">
+<link rel="stylesheet" href="app.css?v=525">
 <style>
 html,body{margin:0;height:100%;background:#e9e5dc}
 :root[data-dx="sombre"] body{background:#0c0c0d}
@@ -38,7 +38,12 @@ html,body{margin:0;height:100%;background:#e9e5dc}
   html,body{background:var(--fond)}
   /* app fixée aux quatre bords : sur iPhone (écran d'accueil, barre d'état transparente), « 100 % » de hauteur
      oublie la barre d'état et laisse une bande vide en bas */
-  .coque{padding:0;display:block;position:fixed;inset:0;height:auto}
+  .coque{padding:0;display:block;position:absolute;inset:0;height:auto}
+  /* iOS 26, app ajoutée à l'écran d'accueil (barre d'état transparente) : iOS compte la fenêtre trop courte
+     de la hauteur de la barre d'état et laisse une bande blanche en bas. Contournement : la page est
+     allongée d'autant, et l'app (en position absolue sur la page) la remplit jusqu'en bas. */
+  html{position:relative;height:auto;min-height:calc(100% + env(safe-area-inset-top,0px))}
+  body{height:auto}
   .panneau,.ilot,.statut,.barre-bas{display:none}
   .tel{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:transparent;transform:none!important;margin:0!important}
   .ecran{width:100%;height:100%;border-radius:0}
@@ -96,16 +101,6 @@ function heure(){ const d = new Date(); document.getElementById('heure').textCon
 heure(); setInterval(heure, 30000);
 function ajuster(){ const t = document.getElementById('tel'); if (innerWidth <= 620) return; const k = Math.min(1, (innerHeight - 40) / 872); t.style.transform = k < 1 ? `scale(${k})` : ''; t.style.margin = k < 1 ? `${-(872*(1-k))/2}px ${-(418*(1-k))/2}px` : ''; }
 addEventListener('resize', ajuster); ajuster();
-/* iPhone, app ajoutée à l'écran d'accueil (barre d'état transparente) : iOS annonce une fenêtre plus courte
-   que l'écran (de la hauteur de la barre d'état), d'où une bande vide en bas. On cale l'app sur la vraie hauteur de l'écran. */
-function pleinEcran(){
-  const c = document.querySelector('.coque'); if (!c) return;
-  const autonome = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  const portrait = innerHeight > innerWidth, H = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  c.style.height = autonome && innerWidth <= 620 && innerHeight < H ? H + 'px' : '';
-  c.style.bottom = c.style.height ? 'auto' : '';
-}
-addEventListener('resize', pleinEcran); addEventListener('orientationchange', () => setTimeout(pleinEcran, 300)); pleinEcran();
 /* animation du logo au lancement : à la fin de la vidéo (ou au toucher), le logo glisse
    vers sa place dans la barre du haut pendant que le fond blanc s'efface */
 (function(){
@@ -251,4 +246,4 @@ addEventListener('resize', pleinEcran); addEventListener('orientationchange', ()
 </script>
 <script src="anglais.js?v=508"></script>
 <script src="gaules-img.js?v=508"></script>
-<script src="app.js?v=524"></script>
+<script src="app.js?v=525"></script>
