@@ -343,7 +343,7 @@ function changerJourHeros(sens) {
 }
 /* Héros : une diapo toutes les 10 s, en fondu ; glisser du doigt pour changer ; le petit trait actif se remplit */
 const HEROS_MS = 10000;
-let herosEl = null, herosEtape = 0, herosDebut = 0;
+let herosEl = null, herosEtape = 0, herosDebut = 0, herosGarde = null;
 /* teinte du héros : la couleur d'ensemble du bas de l'image, qui se fond ensuite dans le fond de page */
 const TEINTES = {};
 function teinteImage(img) {
@@ -369,7 +369,7 @@ function teinteHeros(h, k) {
 }
 function herosMontrer(h, k) {
   const ns = +h.dataset.saints, pts = h.querySelectorAll('.heros2-points i');
-  herosEtape = k; herosDebut = Date.now();
+  herosEtape = k; herosDebut = Date.now(); h.classList.remove('heros-retour');
   const choisir = (sel, idx) => { const c = h.querySelector(sel); [...c.children].forEach((x, i) => x.classList.toggle('on', i === idx)); };
   choisir('.heros2-imgs', k); choisir('.pile-blocs', k); teinteHeros(h, k);
   /* la date reste fixe : posée sur l'emplacement réservé du saint affiché (même hauteur pour tous) */
@@ -386,13 +386,20 @@ document.addEventListener('pointerup', e => {
   const dx = e.clientX - herosX, n = h.querySelectorAll('.heros2-points i').length; herosX = null;
   if (Math.abs(dx) > 40) herosMontrer(h, (herosEtape + (dx < 0 ? 1 : n - 1)) % n);
 }, true);
-setInterval(() => {
+function herosTic() {
   const h = document.querySelector('.heros2');
-  if (!h) { herosEl = null; return; }
-  if (h !== herosEl) { herosEl = h; herosMontrer(h, 0); return; }
+  if (!h) { if (herosEl) herosGarde = { k: herosEtape, ecoule: Date.now() - herosDebut }; herosEl = null; return; }
+  if (h !== herosEl) { herosEl = h;
+    /* retour sur l'accueil : on reprend le même saint, au même point, sans rejouer les apparitions */
+    if (etat.herosRetour && herosGarde) { etat.herosRetour = false; const g = herosGarde; herosGarde = null;
+      herosMontrer(h, Math.min(g.k, h.querySelectorAll('.heros2-points i').length - 1)); h.classList.add('heros-retour'); /* retiré au prochain saint */
+      herosDebut = Date.now() - g.ecoule; const pt = h.querySelector('.heros2-points i.on'); if (pt) pt.style.animationDelay = `-${g.ecoule}ms`;
+      return; }
+    herosMontrer(h, 0); return; }
   if (document.hidden) { herosDebut = Date.now(); return; }
   if (Date.now() - herosDebut >= HEROS_MS) herosMontrer(h, (herosEtape + 1) % h.querySelectorAll('.heros2-points i').length);
-}, 200);
+}
+setInterval(herosTic, 200);
 
 /* Radio Doxologie : flux continu du site (Icecast), titre lu sur la page d'état toutes les 20 s */
 const RADIO = { flux: 'https://direct.doxologie.fr/radio', etat: 'https://direct.doxologie.fr/status-json.xsl', audio: null, titre: 'Chants liturgiques, en continu', joue: false, charge: false };
@@ -2541,7 +2548,9 @@ function rendre(nouvellePage) {
   const copie = nv.cloneNode(true);
   if (!(!nouvellePage && !P.plein && blocsEnFondu(copie))) {
     const zoom = fondu && etat.zoom && Date.now() - etat.zoom.t < 900 ? etat.zoom : null; etat.zoom = null;
-    if (fondu && !zoom) nv.classList.add('entre');
+    const retourArr = nouvellePage && !etat.avance; /* retour en arrière : la page d'avant est déjà là, seule la page quittée s'efface par-dessus */
+    if (fondu && !zoom && !retourArr) nv.classList.add('entre');
+    etat.herosRetour = retourArr && route.nom === 'aujourdhui';
     nv._zoom = zoom;
     defile.innerHTML = ''; defile.appendChild(nv); RENDU.pr = copie; RENDU.map = new WeakMap(); lierRendu(copie, nv);
   }
@@ -2559,6 +2568,7 @@ function rendre(nouvellePage) {
     flouFond();
   }
   if (P.apres) P.apres(route.p);
+  if (nouvellePage) { herosTic(); } /* héros : prêt tout de suite (au retour, le même saint sans attendre) */
   radioMaj(); chargementImages(defile);
   if (nouvellePage && !etat.avance && positions[location.hash || '#aujourdhui']) {
     /* retour en arrière : même endroit qu'avant (on attend que la page soit posée) */

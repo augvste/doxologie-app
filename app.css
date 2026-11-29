@@ -2904,3 +2904,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* Calendrier : les grandes fêtes du mois incluses dans le bloc « Aujourd'hui » */
 .cal-fiche .cal-fm-h{margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--trait)}
 .cal-fiche .cal-fm{margin:0;padding:0;gap:8px}
+/* retour sur l'accueil : le héros reprend tel quel, sans rejouer les fondus ni les apparitions */
+.heros-retour .heros2-imgs > img,.heros-retour .pile-blocs>.bloc{transition:none!important}
+.heros-retour .pile-blocs>.bloc *,.heros-retour .pile-blocs>.bloc{animation:none!important}
