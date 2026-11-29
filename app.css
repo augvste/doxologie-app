@@ -2901,3 +2901,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .carte-barre .carrousel{padding-bottom:18px;margin-bottom:-12px}
 /* Calendrier, mode sombre : en haut de page, la coupole est plus sombre (le noir domine davantage) */
 :root[data-dx="sombre"] #fond-page .cal-fond:not(.fond-flou),:root[data-dx="profond"] #fond-page .cal-fond:not(.fond-flou){opacity:calc(.2 * var(--net,1))}
+/* Calendrier : les grandes fêtes du mois incluses dans le bloc « Aujourd'hui » */
+.cal-fiche .cal-fm-h{margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--trait)}
+.cal-fiche .cal-fm{margin:0;padding:0;gap:8px}

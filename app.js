@@ -1213,6 +1213,7 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
       ${f ? expFete(choisi) : ''}
       ${s ? `<button class="cal-saint" data-act="ouvrir-jour-${choisi}">${medaillon(s)}<span><small>Saint du jour</small>${esc(nomCourt(s.nom))}</span><span class="cal-go">Ouvrir ${sv('<path d="M9 6l6 6-6 6"/>', 15)}</span></button>`
         : `<p class="cal-note">Démo : les saints et les lectures de ce jour ne sont pas encore chargés (seuls le 26 et le 27 novembre le sont).</p>`}
+      ${fetesMois.length ? `<p class="eb cal-fm-h">Grandes fêtes du mois</p><div class="cal-liste cal-fm">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}">${FETES_IMG[k] ? `<span class="cal-ico"><img src="${FETES_IMG[k]}" alt=""></span>` : `<span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span>`}<span class="cal-nom">${FETES_IMG[k] ? `<small class="cal-nom-d">${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</small>` : ''}${esc(n)}</span></button>`).join('')}</div>` : ''}
     </div>`;
   return `<div class="cal" style="padding-top:84px"><img class="cal-fond" data-fond src="v/cal-coupole2.jpg" alt="">
     <h1 class="h1 pad cal-titre" style="font-size:44px;font-weight:600">Calendrier</h1>
@@ -1226,7 +1227,6 @@ PAGES.calendrier = { onglet: 'calendrier', rendre() {
       <div class="cal-leg"><span><i class="f"></i>Fête</span><span><i class="c"></i>Carême</span><span><i class="j"></i>Jeûne</span>${surMoisCourant ? '' : `<button data-act="cal-auj">Aujourd’hui</button>`}</div>
     </div>
     ${fiche}
-    ${fetesMois.length ? `<p class="rg-h cal-h">Grandes fêtes du mois</p><div class="cal-liste">${fetesMois.map(([k, n]) => `<button data-act="jourcal-${k}">${FETES_IMG[k] ? `<span class="cal-ico"><img src="${FETES_IMG[k]}" alt=""></span>` : `<span class="cal-date"><b>${+k.slice(8)}</b><small>${MOIS_C[+k.slice(5, 7) - 1]}</small></span>`}<span class="cal-nom">${FETES_IMG[k] ? `<small class="cal-nom-d">${+k.slice(8)} ${MOIS[+k.slice(5, 7) - 1]}</small>` : ''}${esc(n)}</span></button>`).join('')}</div>` : ''}
     <p class="rg-h cal-h">Carêmes</p>
     <div class="cal-cars">${careme.filter(c => c[3] >= AUJ).map(c => { const enCours = c[2] <= AUJ, tot = jours(c[2], c[3]) + 1, fait = enCours ? jours(c[2], AUJ) + 1 : 0;
       return `<div class="cal-car${enCours ? ' en-cours' : ''}"><div class="cal-car-l"><span class="cal-nom">${c[0]}</span>${enCours ? `<span class="cal-badge">En cours</span>` : `<span class="cal-badge cal-avenir">À venir</span>`}</div><small>${c[1]}</small>${enCours ? `<div class="cal-barre"><i style="width:${Math.round(fait / tot * 100)}%"></i></div><small class="cal-reste">Jour ${fait} sur ${tot} · encore ${tot - fait} jour${tot - fait > 1 ? 's' : ''}</small>` : `<small class="cal-reste">Dans ${jours(AUJ, c[2])} jour${jours(AUJ, c[2]) > 1 ? 's' : ''} · ${tot} jour${tot > 1 ? 's' : ''} de jeûne</small>`}</div>`; }).join('')}</div>
