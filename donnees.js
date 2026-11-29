@@ -4,6 +4,18 @@
 window.DX = (function () {
 
 const SAINTS = {
+  seraphim: {
+    nomHeros: 'Saint Séraphim de Sarov', nom: 'Saint Séraphim de Sarov', type: 'Moine', fete: '2 janvier', image: 'v/seraphim.jpg', medaillon: 'v/m-seraphim.jpg',
+    extrait: 'Ermite de la forêt de Sarov, il accueillait chacun par « Ma joie, le Christ est ressuscité ! » et enseignait l’acquisition du Saint-Esprit.',
+    lettrine: 'N',
+    vie: [
+      'é en 1754 à Koursk, dans une famille de marchands, Prokhore Mochnine fut guéri enfant d’une grave maladie par une icône de la Mère de Dieu portée en procession. À dix-neuf ans, il entra au monastère de Sarov, où il reçut à la tonsure le nom de Séraphim, qui signifie « brûlant ».',
+      'Ordonné prêtre, il se retira dans une cabane au milieu de la forêt, vivant de prière, de jeûne et du travail de son petit jardin ; on raconte qu’un ours venait manger dans sa main. Attaqué et roué de coups par des brigands, il leur pardonna et demanda qu’on ne les punisse pas. Il passa ensuite mille nuits en prière sur une pierre, puis de longues années dans le silence et la réclusion.',
+      'Vers la fin de sa vie, sur l’ordre de la Mère de Dieu qui lui apparut plusieurs fois, il ouvrit sa porte à tous. Des foules venaient le voir ; il accueillait chacun en disant « Ma joie, le Christ est ressuscité ! », lisait dans les cœurs, consolait et guérissait. Il prit soin aussi des moniales de Diveïevo.',
+      'À son disciple Nicolas Motovilov, il expliqua que le but de la vie chrétienne est l’acquisition du Saint-Esprit, et son visage devint lumineux comme le soleil pendant qu’il parlait. Il s’endormit à genoux devant l’icône de la Mère de Dieu, le 2 janvier 1833. Canonisé en 1903, il est l’un des saints les plus aimés de l’Orthodoxie : « Acquiers la paix intérieure, et des milliers autour de toi seront sauvés. »'
+    ],
+    resume: true, voirAussi: ['pacome', 'alexisUgine']
+  },
   david: {
     nomHeros: 'Saint David le Psalmiste', nom: 'Saint David, Roi et Prophète', type: 'Prophète', fete: '26 décembre', image: 'v/david.jpg', medaillon: 'v/m-david.jpg',
     extrait: 'Berger de Bethléem devenu roi d’Israël, il chanta Dieu sur sa harpe : la tradition lui attribue les Psaumes, prière de toute l’Église.',
@@ -83,14 +95,14 @@ const GAULOIS = [
 
 const JOURS = {
   '2026-11-26': {
-    heros: ['david', 'pacome', 'alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['david', 'pacome', 'seraphim', 'alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['nicon', 'georges', 'innocent', 'stylianos'],
     synaxaire: [['alypios', 'nicon'], ['georges', 'innocent', 'stylianos', 'gedeon', 'jacquesSyrie', 'athanase']],
     gaulois: GAULOIS,
     apotre: '1tim3', evangile: 'luc16a', hymnes: 'h26'
   },
   '2026-11-27': {
-    heros: ['david', 'pacome', 'alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['david', 'pacome', 'seraphim', 'alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['vsevolod', 'diodore'],
     synaxaire: [['jacquesPersan'], ['vsevolod', 'diodore']],
     gaulois: [],

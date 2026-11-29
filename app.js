@@ -1292,6 +1292,7 @@ const CREDITS_IMAGES = [
   ['Hymnographie : deux saints copistes', 'Enluminure du Ménologe de Basile II (vers l’an 1000), domaine public'],
   ['Nos vidéos', 'Miniatures de la chaîne YouTube Doxologie'],
   ['Saint David le Psalmiste', 'Icône peinte à la main, BlessedMart (Byzantine Art & Gifts)'],
+  ['Saint Séraphim de Sarov', 'Icône, psdsale.com'],
   ['Icônes et images des saints, fêtes, prières et lieux', 'Sources à compléter']
 ];
 /* Crédits des images (page à part, depuis les Réglages) */
