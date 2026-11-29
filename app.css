@@ -2875,6 +2875,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* blocs « Saintes Écritures du jour » et « Hymnographie du jour » : titres dans la police des catégories (Radio, Nos vidéos…) */
 .gc-duo .grande-carte .t,.gc-duo .grande-carte.gc-hymno .t{font-family:var(--sans);font-style:normal;font-weight:700;letter-spacing:-.02em;font-size:18px;line-height:1.12}
 /* bloc Hymnographie : image un peu dézoomée et descendue (le haut du bloc reste couleur crème, fondu doux) */
-.gc-duo .grande-carte.gc-hymno img{top:0;height:100%;object-position:24% 0;-webkit-mask-image:none;mask-image:none}
+.gc-duo .grande-carte.gc-hymno img{top:0;height:100%;object-position:50% 0;-webkit-mask-image:none;mask-image:none}
 /* blocs Écritures / Hymnographie : sous-titres dans la même police que le titre (couleur grise inchangée) */
 .gc-duo .grande-carte .st{font-family:var(--sans);font-style:normal;font-weight:500;font-size:11.5px;letter-spacing:0;line-height:1.3;padding-right:44px}
