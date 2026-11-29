@@ -2881,7 +2881,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* bloc Hymnographie : l'icône (fond blanc) plus petite sur un bloc blanc, le saint de gauche au milieu ;
    en bas, le même dégradé sombre que le bloc « Saintes Écritures du jour », texte en blanc */
 .gc-duo .grande-carte.gc-hymno{background:#fff}
-.gc-duo .grande-carte.gc-hymno img{top:12px!important;left:-58px!important;right:auto!important;width:389px!important;max-width:none!important;height:150px!important;object-fit:fill;object-position:0 0;-webkit-mask-image:none;mask-image:none;transform:none}
+.gc-duo .grande-carte.gc-hymno img{top:0!important;left:0!important;right:0!important;width:100%!important;height:100%!important;object-fit:cover;object-position:52% 0;-webkit-mask-image:none;mask-image:none;transform:none}
 .gc-duo .grande-carte.gc-hymno::before{background:linear-gradient(0deg,rgba(29,26,22,.92) 22%,rgba(29,26,22,.45) 52%,rgba(29,26,22,0) 75%)}
 .gc-duo .grande-carte.gc-hymno .t{color:#fff}
 .gc-duo .grande-carte.gc-hymno .st{color:rgba(255,255,255,.75)}
