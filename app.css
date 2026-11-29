@@ -2855,3 +2855,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2 .bloc:not(.bloc-bible) h1 em{font-size:42px;line-height:1.05;margin-top:4px}
 .heros2 .bloc:not(.bloc-bible) h1 em.nom-long{font-size:31px}
 .heros2 .bloc:not(.bloc-bible) h1 em.nom-tres-long{font-size:30px}
+/* essai : noms des saints du héros en « Arhaic Romanesc » (à la place de Troy) */
+.heros2 .bloc:not(.bloc-bible) h1 em{font-family:"arhaic","troy",var(--ital)}
+.heros2 .bloc:not(.bloc-bible) h1 em{font-size:36px;letter-spacing:.01em}
+.heros2 .bloc:not(.bloc-bible) h1 em.nom-long{font-size:28px}
+.heros2 .bloc:not(.bloc-bible) h1 em.nom-tres-long{font-size:25px}
