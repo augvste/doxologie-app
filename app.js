@@ -3109,7 +3109,9 @@ if (!lire('tuto', false)) {
   document.addEventListener('pointerdown', e => {
     const b = e.target.closest('button, a, [data-go]'); if (!b) return;
     const bib = surBible(b), r = b.getBoundingClientRect(), petit = r.width < 90 || r.height < 56;
-    if (!bib && (!defile.contains(b) || b.closest('.cal-liste, .cal-cars, .cal-grille') || petit)) return;
+    /* toutes les icônes de l'app (compte, recherche, retour, fermer, onglets, flèches…) rebondissent aussi */
+    const icone = b.matches('.ib, .fermer, .retour, .cal-nav, .bib-fl, .logo, .rond-couleur') || !!b.closest('#haut, #onglets, .bib-outils, .bib-bt');
+    if (!bib && !icone && (!defile.contains(b) || b.closest('.cal-liste, .cal-cars, .cal-grille') || petit)) return;
     k = petit ? .9 : .965;
     el = b; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); enfoncer(b);
   }, { passive: true });
