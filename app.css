@@ -3241,3 +3241,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 :root{--bib-haut:calc(96px + env(safe-area-inset-top,0px) * .45)}
 .bib-barre:not(.fixe){padding-bottom:26px;margin-bottom:-12px}
 .bib-barre.fixe{padding-bottom:14px}
+
+/* Titres de page : la deuxième ligne n'est plus en serif italique ; même police que la première (Inter gras) */
+.titre2 .l2{font-family:var(--sans);font-style:normal;font-weight:700;font-size:36px;letter-spacing:-.03em;line-height:1.05;margin-top:0}
+.cp-tete .titre2 .l2{font-size:30px}
+.tuto-carte .titre2 .l2{font-size:28px}
+.liste-titre em{font-family:inherit;font-style:normal;font-weight:inherit;font-size:1em;letter-spacing:inherit}
