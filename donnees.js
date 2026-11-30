@@ -318,7 +318,7 @@ const PRIERES = {
     ['Mère de Dieu et Vierge, réjouis-toi, Marie pleine de grâce, le Seigneur est avec toi.'],
     ['Tu es bénie entre les femmes, et le fruit de ton sein est béni, car tu as enfanté le Sauveur de nos âmes.']
   ] },
-  ange: { titre: 'Prière à l’ange gardien', image: 'v/radio-ange.jpg', blocs: [
+  ange: { titre: 'Prière à l’ange gardien', image: 'v/ange-gardien.jpg', blocs: [
     ['Saint ange de Dieu, mon gardien, toi qui m’as été donné du ciel pour me protéger, je te prie avec ferveur :'],
     ['éclaire-moi aujourd’hui, garde-moi de tout mal, guide-moi vers le bien et conduis-moi sur le chemin du salut. Amen.']
   ] },
