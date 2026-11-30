@@ -294,7 +294,7 @@ const nomParoisse = n => { const c = String(n).replace(/^(Cathédrale|Église|Eg
 const FETES_PATRONS = { 'Séraphim de Sarov': '2 janvier', 'Nicolas de Myre': '6 décembre', 'Marie': '15 août', 'Jean le Théologien': '26 septembre', 'Irénée de Lyon': '23 août', 'Catherine': '25 novembre', 'Anne': '25 juillet', 'Pierre': '29 juin', 'Paul': '29 juin', 'Hélène': '21 mai', 'Nectaire d’Égine': '9 novembre', 'Sophie': '17 septembre', 'Jean de Changhaï': '2 juillet', 'Xénia de Pétersbourg': '24 janvier', 'Germain d’Auxerre': '31 juillet', 'Paisios l’Athonite': '12 juillet', 'Basile le Grand': '1er janvier', 'Jean Chrysostome': '13 novembre', 'Cyrille d’Alexandrie': '18 janvier', 'Augustin d’Hippone': '15 juin' };
 const MOIS_ABR = { 'janv.': 'janvier', 'févr.': 'février', 'oct.': 'octobre', 'nov.': 'novembre', 'déc.': 'décembre', 'sept.': 'septembre', 'juil.': 'juillet', 'avr.': 'avril' };
 function feteUtilisateur() {
-  const p = etat.compte && etat.compte.patron; if (!p) return null;
+  const p = (etat.compte && etat.compte.patron) || lire('patron', ''); if (!p) return null;
   const sansSaint = n => nomCourt(n).replace(/^(Saint|Sainte|Ste?)\s+/, '');
   const id = Object.keys(D.SAINTS).find(k => sansSaint(D.SAINTS[k].nom) === p);
   const g = D.SAINTS_GAULOIS.find(s => s.nom.replace(/^(Saint|Sainte)\s+/, '').replace(/ de (Paris|Reims)$/, '') === p);
@@ -1391,7 +1391,7 @@ PAGES.merci = { haut: 'retour', rendre() {
     <div class="rg-g">${src.map(([t, s]) => `<div class="rg-l mc-l"><span class="rg-t">${t}<small>${s}</small></span></div>`).join('')}</div>
     <p class="rg-h">Merci</p>
     <div class="rg-g mc-merci">
-      <p>À <b>nos chers pères</b>, pour leurs bénédictions, sans lesquelles rien n’aurait été entrepris.</p>
+      <p>À <b>Monseigneur Jean de Doubna</b> et à <b>nos chers pères</b>, pour leurs bénédictions, sans lesquelles rien n’aurait été entrepris.</p>
       <p>À <b>nos donateurs</b> : ce projet n’aurait pas vu le jour sans leur générosité. C’est grâce à eux que l’application est, et demeurera, gratuite pour tous.</p>
       <p>À <b>David, Séraphin, Gabriel, Adrien, Daniel, Syméon, Sophrony, Mathieu, Christella, Vladimir et Marie</b>, pour leur soutien et leurs suggestions tout au long de ce travail.</p>
     </div>
@@ -1471,7 +1471,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
 
     <p class="rg-h">Aide</p>
     <div class="rg-g">
-      ${lien('data-act="tuto"', 'guide', 'Revoir la visite guidée')}
+      ${lien('data-act="tuto"', 'guide', 'Revoir la visite guidée')}${lien('data-act="onb-bienvenue"', 'guide', 'Revoir l’accueil')}${lien('data-act="onb-nouv"', 'guide', 'Nouveautés de l’app')}
       ${lien('data-act="signaler"', 'signal', 'Signaler un problème')}
       ${lien('data-act="merci"', 'merci', 'Remerciements')}
       ${lien('data-go="credits"', 'credits', 'Crédits des images')}
@@ -2503,6 +2503,8 @@ function action(a, el) {
   if (a === 'ma-fete') { const f = feteUtilisateur(); return dire(f && f.fete ? `Votre fête : ${f.fete} (saint ${f.patron})` : 'Choisissez votre saint patron dans votre compte'); }
   if (a === 'compte') return etat.compte ? feuilleMonCompte() : feuilleCompte();
   if (a === 'tuto') return lancerTuto();
+  if (a === 'onb-bienvenue') return bienvenue(0);
+  if (a === 'onb-nouv') return nouveautes();
   if (a === 'raz') { etat.surl = {}; etat.notes = {}; ecrire('surl', {}); ecrire('notes', {}); return dire('Progression remise à zéro'); }
   if (a === 'merci') return aller('merci');
   /* Carte */
@@ -2893,12 +2895,150 @@ async function etapeTuto() {
   } else carte.classList.remove('fl-haut', 'fl-bas');
   carte.classList.remove('entre'); void carte.offsetWidth; carte.classList.add('entre');
 }
+
+/* ---------- Didacticiels : « Bienvenue » (première ouverture) et « Nouveautés » (une fois par version), revus dans le style de l'app ---------- */
+const NOUV_VERSION = '2026-11';
+const onbIco = {
+  livre: '<path d="M12 6.4C9.9 5 7.2 4.5 3.8 4.8v13.5c3.4-.3 6.1.2 8.2 1.6zM12 6.4c2.1-1.4 4.8-1.9 8.2-1.6v13.5c-3.4-.3-6.1.2-8.2 1.6z"/>',
+  croix: '<path d="M12 3v18M7.5 7.5h9M8.5 15.5l7-2"/>',
+  carte: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  lune: '<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+  soleil: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  plan: '<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h3"/>',
+  marque: '<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>',
+  table: '<path d="M7 3.5v7a2.5 2.5 0 005 0v-7M9.5 3.5V21M16.5 21V3.5c-2 1-3 3.5-3 7h3"/>',
+  coeur: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.3a4.3 4.3 0 017.5 2.5C19.5 15.4 12 20 12 20z"/>',
+  saint: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/><path d="M8 4.2a6 6 0 018 0"/>',
+  reliques: '<path d="M6 21V10l6-5 6 5v11M3.5 21h17M10 21v-4h4v4"/>',
+  loupe: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/>',
+  cloche: '<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15zM10 20.5a2 2 0 004 0"/>',
+  video: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M10.5 9.5v5l4.2-2.5z" fill="currentColor"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>'
+};
+const onbFl = sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 18);
+const onbCoche = sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 14);
+function onbOuvrir(html, cls) {
+  let o = $('#onb'); if (!o) { o = document.createElement('div'); o.id = 'onb'; app.appendChild(o); }
+  o.className = 'onb ' + (cls || ''); o.setAttribute('role', 'dialog'); o.innerHTML = html;
+  [...o.querySelectorAll('.onb-anim > *')].forEach((x, i) => x.style.setProperty('--i', i));
+  requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('on')));
+  return o;
+}
+function onbFermer(apres) { const o = $('#onb'); if (!o) return; o.classList.remove('on'); o.classList.add('sort'); setTimeout(() => { o.remove(); if (apres) apres(); }, 420); }
+
+/* Bienvenue : accueil + 5 étapes (confession, église, saint patron, calendrier, notifications) */
+const BV = { k: 0 };
+const PATRONS_PROPOSES = [['Séraphim de Sarov', 'Saint Séraphim de Sarov', 'Moine · fêté le 2 janvier', 'v/m-seraphim.jpg'], ['Nicolas de Myre', 'Saint Nicolas de Myre', 'Évêque · fêté le 6 décembre', ''], ['Geneviève', 'Sainte Geneviève de Paris', 'Vierge · fêtée le 3 janvier', 'v/g-genevieve.jpg'], ['Martin de Tours', 'Saint Martin de Tours', 'Évêque · fêté le 11 novembre', 'v/g-martin.jpg']];
+const patronActuel = () => (etat.compte && etat.compte.patron) || lire('patron', '');
+function bienvenue(k = 0) {
+  BV.k = k;
+  if (k === 0) return onbOuvrir(`<div class="onb-plein"><img class="onb-fond" src="v/nicon-mosaique.jpg" alt="">
+    <div class="onb-bas onb-anim"><img class="onb-logo" src="v/logo-couleur.svg" alt="">
+      <h1 class="onb-t1">Bienvenue<em>sur Doxologie</em></h1>
+      <p class="onb-p">Les saints du jour, les Écritures, les prières et nos vidéos : la foi orthodoxe au quotidien, en français.</p>
+      <button class="onb-cta" data-onb="suite">Commencer${onbFl}</button>
+      <button class="onb-lien" data-onb="fin">Plus tard</button></div></div>`, 'onb-bv');
+  const opt = (v, t, st, val, img) => `<button class="onb-opt" data-onb-v="${esc(v)}" aria-pressed="${val === v}">${img === undefined ? '' : img ? `<img src="${img}" alt="">` : `<span class="onb-init">${esc(t.replace(/^(Saint|Sainte)\s+/, '')[0])}</span>`}<span><b>${esc(t)}</b>${st ? `<small>${esc(st)}</small>` : ''}</span><i class="onb-coche">${onbCoche}</i></button>`;
+  const E = {
+    1: ['Votre', 'confession', 'Pour vous proposer les contenus les plus adaptés à votre chemin.',
+      [['orthodoxe', 'Orthodoxe', 'Baptisé(e) dans l’Église orthodoxe'], ['catechumene', 'Catéchumène', 'En chemin vers le baptême'], ['observateur', 'Observateur', 'Je découvre l’orthodoxie']].map(([v, t, st]) => opt(v, t, st, lire('confession', ''))).join(''), ''],
+    2: ['Votre', 'église', 'Retrouvez ses offices, ses horaires et ses annonces.',
+      D.PAROISSES.map(p => opt(p.nom, p.nom, p.adresse.split(' · ')[0], etat.paroisse, p.image)).join(''), `<button class="onb-lien" data-onb-v="" data-onb-aucun>Je n’ai pas d’église</button>`],
+    3: ['Votre', 'saint patron', 'Nous vous rappellerons le jour de sa fête et vous ferons découvrir sa vie.',
+      PATRONS_PROPOSES.map(([v, t, st, im]) => opt(v, t, st, patronActuel(), im)).join(''), `<button class="onb-lien" data-onb-v="" data-onb-aucun>Je n’en ai pas</button>`],
+    4: ['Votre', 'calendrier', 'Il fixe les dates des fêtes, des saints et des jeûnes.',
+      [['revise', 'Julien révisé', 'Nouveau calendrier · Nativité le 25 décembre'], ['julien', 'Julien', 'Ancien calendrier · Nativité le 7 janvier']].map(([v, t, st]) => opt(v, t, st, etat.calendrier)).join(''),
+      `<p class="onb-note">${sv(onbIco.info, 18)}<span>Pâques est fêtée le même jour dans les deux calendriers. Vous pourrez changer ce choix dans les Réglages.</span></p>`],
+    5: ['Vos', 'notifications', 'Un rappel discret pour le saint du jour, les lectures et les prières, à l’heure que vous choisissez.',
+      `<div class="onb-notifs"><div class="onb-notif"><img src="v/logo-couleur.svg" alt=""><span><small>Doxologie · 6 h 00</small><b>Saint du jour</b>Découvrez la vie du saint fêté aujourd’hui.</span></div>
+       <div class="onb-notif"><img src="v/logo-couleur.svg" alt=""><span><small>Doxologie · 18 h 00</small><b>Prières du soir</b>« Que ma prière monte devant toi comme l’encens »</span></div></div>`, '']
+  }[k];
+  const dernier = k === 5;
+  onbOuvrir(`<div class="onb-page">
+    <div class="onb-tete">${k > 1 ? `<button class="onb-retour" data-onb="retour" aria-label="Retour">${sv('<path d="M15 5l-7 7 7 7"/>', 20)}</button>` : '<span></span>'}<span class="onb-etape">Étape ${k} sur 5</span><button class="onb-passer" data-onb="${dernier ? 'fin' : 'suite'}">Passer</button></div>
+    <div class="onb-barre"><i style="width:${(k - 1) * 20}%"></i></div>
+    <div class="onb-anim onb-corps">
+      <h1 class="onb-t">${E[0]}<em>${E[1]}</em></h1>
+      <p class="onb-p">${E[2]}</p>
+      <div class="onb-choix">${E[3]}</div>${E[4]}
+    </div>
+    <div class="onb-pied">${dernier ? `<button class="onb-cta" data-onb="notifs">Activer les notifications</button><button class="onb-lien" data-onb="fin">Plus tard</button>` : `<button class="onb-cta" data-onb="suite">Continuer${onbFl}</button>`}</div>
+  </div>`, 'onb-bv');
+  requestAnimationFrame(() => { const b = $('#onb .onb-barre i'); if (b) setTimeout(() => b.style.width = k * 20 + '%', 60); });
+}
+function bienvenueChoix(v) {
+  const k = BV.k;
+  if (k === 1) ecrire('confession', v);
+  if (k === 2) { etat.paroisse = v || null; ecrire('paroisse', etat.paroisse); }
+  if (k === 3) { if (etat.compte) { etat.compte.patron = v; ecrire('compte', etat.compte); } else ecrire('patron', v); }
+  if (k === 4 && v) { etat.calendrier = v; ecrire('calendrier', v); }
+}
+function bienvenueFin() {
+  ecrire('bienvenue', true); ecrire('nouv', NOUV_VERSION);   /* nouvel utilisateur : les nouveautés n'ont pas lieu d'être */
+  onbFermer(() => { if (route.nom === 'aujourdhui') rendre(); if (!lire('tuto', false) && route.nom === 'aujourdhui') setTimeout(lancerTuto, 500); });
+}
+
+/* Nouveautés : 5 écrans qu'on fait glisser */
+const NOUV = [
+  { img: 'v/nicon-mosaique.jpg', pos: '50% 22%', eb: 'Nouvelle version', t1: 'Doxologie', t2: 'se renouvelle', p: 'Une application repensée pour prier, lire et suivre l’année liturgique, chaque jour.',
+    it: [['theme', 'Un nouveau visage', 'Plus claire, plus légère, avec les modes sombre et noir'], ['livre', 'La Bible repensée', 'Tous les livres, illustrés d’icônes'], ['saint', 'Les saints de nos terres', 'Leurs vies, leurs fêtes, leurs reliques']] },
+  { img: 'v/jean-manuscrit.jpg', pos: '50% 40%', eb: 'Lire', t1: 'La Bible', t2: 'repensée', p: 'Tous les livres, classés comme dans l’Église et illustrés d’icônes, dans un nouveau design.',
+    it: [['marque', 'Reprendre où vous en étiez', 'Le chapitre en cours, toujours en haut'], ['croix', 'Grec, slavon, latin', 'Sous chaque verset, à côté du français'], ['coeur', 'Signets, notes, surlignage', 'Gardez les versets qui vous parlent']] },
+  { img: 'v/notre-pere.jpg', pos: '50% 35%', eb: 'Prier', t1: 'Prier', t2: 'au fil du jour', p: 'Une règle de prière simple, qui vous accompagne à chaque heure.',
+    it: [['soleil', 'Matin et soir', 'La prière proposée à l’heure que vous choisissez'], ['table', 'À table', 'Avant et après le repas'], ['lune', 'Et bien d’autres', 'Pour la route, le Credo, le psaume 50…']] },
+  { img: 'v/gaules-carte.jpg', pos: '72% 24%', eb: 'Saints', t1: 'Les saints', t2: 'de nos terres', p: 'La collection des saints occidentaux, ceux qui ont prié sur notre sol.',
+    it: [['saint', 'Leurs vies', 'Racontées simplement, à lire en quelques minutes'], ['plan', 'Leur fête au calendrier', 'Chaque jour, les saints fêtés par l’Église'], ['carte', 'Églises et reliques', 'Où les vénérer, près de chez vous']] },
+  { img: 'v/david.jpg', pos: '50% 18%', eb: 'Et aussi', t1: 'Encore plus', t2: 'simple', p: 'De petits gestes pour aller plus vite, partout dans l’application.',
+    it: [['loupe', 'Tirez l’accueil vers le bas', 'La recherche s’ouvre en un instant'], ['cloche', 'Notifications à votre heure', 'Matin, soir, jeûnes et fêtes'], ['video', 'Radio et vidéos', 'Les chants et l’enseignement de l’Église']] }
+];
+function nouveautes() {
+  const o = onbOuvrir(`<div class="onb-nv">
+    <button class="onb-passer nv-passer" data-onb="nv-fin">Passer</button>
+    <div class="nv-piste">${NOUV.map((n, i) => `<section class="nv-s" data-i="${i}">
+      <div class="nv-img"><img src="${n.img}" alt="" style="object-position:${n.pos}"></div>
+      <p class="nv-eb">${n.eb}</p><h1 class="onb-t">${n.t1}<em>${n.t2}</em></h1><p class="onb-p">${n.p}</p>
+      <div class="nv-items">${n.it.map(([ic, t, st]) => `<div class="nv-it"><span class="nv-ic">${sv(onbIco[ic], 20)}</span><span><b>${t}</b><small>${st}</small></span></div>`).join('')}</div>
+    </section>`).join('')}</div>
+    <div class="nv-bas"><div class="nv-pts">${NOUV.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div><button class="onb-cta" data-onb="nv-suite">Suivant${onbFl}</button></div>
+  </div>`, 'onb-nouv');
+  const piste = $('.nv-piste', o), pts = $$('.nv-pts i', o), cta = $('[data-onb="nv-suite"]', o);
+  const maj = () => { const i = Math.round(piste.scrollLeft / piste.clientWidth); pts.forEach((p, k) => p.classList.toggle('on', k === i)); cta.innerHTML = i === NOUV.length - 1 ? 'C’est parti' : 'Suivant' + onbFl; o.dataset.i = i; };
+  piste.addEventListener('scroll', () => requestAnimationFrame(maj), { passive: true });
+}
+function nouveautesFin() { ecrire('nouv', NOUV_VERSION); onbFermer(); }
+
+document.addEventListener('click', e => {
+  const o = e.target.closest('#onb'); if (!o) return;
+  const v = e.target.closest('[data-onb-v]');
+  if (v) { $$('[data-onb-v]', o).forEach(b => b.setAttribute('aria-pressed', b === v && !v.hasAttribute('data-onb-aucun'))); bienvenueChoix(v.dataset.onbV); if (v.hasAttribute('data-onb-aucun')) setTimeout(() => bienvenue(BV.k + 1 > 5 ? 5 : BV.k + 1), 180); return; }
+  const b = e.target.closest('[data-onb]'); if (!b) return;
+  const a = b.dataset.onb;
+  if (a === 'suite') return BV.k >= 5 ? bienvenueFin() : bienvenue(BV.k + 1);
+  if (a === 'retour') return bienvenue(Math.max(1, BV.k - 1));
+  if (a === 'fin') return bienvenueFin();
+  if (a === 'notifs') { ['matin', 'soir', 'fetes', 'annonces'].forEach(k => etat.notifs[k] = true); ecrire('notifs', etat.notifs); dire('Notifications activées'); return bienvenueFin(); }
+  if (a === 'nv-fin') return nouveautesFin();
+  if (a === 'nv-suite') { const p = $('.nv-piste', o), i = Math.round(p.scrollLeft / p.clientWidth); if (i >= NOUV.length - 1) return nouveautesFin(); p.scrollTo({ left: (i + 1) * p.clientWidth, behavior: 'smooth' }); }
+});
+/* à l'ouverture : « Bienvenue » la toute première fois, sinon « Nouveautés » une fois par version, quand le logo a fini son envol */
+{
+  let essais = 0;
+  const att = setInterval(() => {
+    const l = document.getElementById('lancement');
+    if ((!l || l.classList.contains('part')) && !$('#fe') && !$('#onb') && route.nom === 'aujourdhui') {
+      clearInterval(att);
+      setTimeout(() => { if ($('#onb') || $('#tuto')) return; if (!lire('bienvenue', false)) bienvenue(0); else if (lire('nouv', '') !== NOUV_VERSION) nouveautes(); }, 900);
+    }
+    if (++essais > 60) clearInterval(att);
+  }, 300);
+}
 /* première ouverture : la visite commence quand l'animation du logo est terminée */
 if (!lire('tuto', false)) {
   let essais = 0;
   const attendre = setInterval(() => {
     const l = document.getElementById('lancement');
-    if ((!l || getComputedStyle(l).opacity === '0' || l.style.display === 'none') && !$('#fe')) { clearInterval(attendre); if (route.nom === 'aujourdhui' && !$('#tuto')) setTimeout(lancerTuto, 500); }
+    if ((!l || getComputedStyle(l).opacity === '0' || l.style.display === 'none') && !$('#fe') && !$('#onb') && lire('bienvenue', false)) { clearInterval(attendre); if (route.nom === 'aujourdhui' && !$('#tuto')) setTimeout(lancerTuto, 500); }
     if (++essais > 60) clearInterval(attendre);
   }, 400);
 }
