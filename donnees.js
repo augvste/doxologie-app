@@ -328,7 +328,7 @@ const PRIERES = {
     ['Oui, Seigneur et Roi, donne-moi de voir mes fautes et de ne pas juger mon frère, car tu es béni aux siècles des siècles. Amen.'],
     ['Après chacune des trois demandes, on fait une grande métanie (prosternation).']
   ] },
-  defunts: { titre: 'Prière pour les défunts', image: 'v/cal-coupole2.jpg', blocs: [
+  defunts: { titre: 'Prière pour les défunts', image: 'v/defunts-calice.jpg', blocs: [
     ['Souviens-toi, Seigneur, de l’âme de ton serviteur (de ta servante) N., qui s’est endormi(e) dans l’espérance de la résurrection et de la vie éternelle.'],
     ['Avec les saints, ô Christ, donne le repos à son âme, là où il n’y a ni douleur, ni tristesse, ni gémissement, mais la vie sans fin.'],
     ['Mémoire éternelle !']
