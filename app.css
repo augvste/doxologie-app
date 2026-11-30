@@ -3231,3 +3231,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* Calendrier : plus d'ombre autour du bloc « Grandes fêtes du mois » */
 .cal-fiche .cal-fm,.cal-fiche .cal-fm>*{box-shadow:none}
 .cal-fiche .cal-fm .cal-ico{box-shadow:none}
+
+/* Icône du compte : toujours dans un rond, sur toutes les pages (gris léger, icône noire en clair / blanche en sombre) */
+.app .haut:not(.sur-image) .ib.ib-profil{border-radius:50%;background:rgba(120,120,128,.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(0,0,0,.04);color:var(--titre)}
+:root[data-dx="sombre"] .app .haut:not(.sur-image) .ib.ib-profil{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.08)}
+.app .haut .ib.ib-profil{border-radius:50%}
