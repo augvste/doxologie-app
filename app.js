@@ -668,11 +668,10 @@ PAGES.livres = { onglet: 'bible', haut: 'retour', image: true, rendre() {
       </div>
     </div></div>
     <div class="pad">
-      <div class="lv-rec">${RECENTES.slice(1).map(([t, l, c, s]) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
       <label class="fl-cherche lv-cherche">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="lv-q" type="search" placeholder="Chercher un livre" aria-label="Chercher un livre" autocomplete="off"></label>
       <div class="seg fl-seg lv-seg">${[['tout', 'Toute la Bible'], ['at', 'Ancien'], ['nt', 'Nouveau']].map(([k, t]) => `<button data-act="filtre-livres" data-f="${k}" aria-pressed="${k === filtreLivres}">${t}</button>`).join('')}</div>
       <div class="lv-liste">${groupes.map(g => `<section class="lv-g"><p class="fl-groupe">${esc(g.t)}<span>${g.l.length}</span></p>
-        <div class="fl-carte">${g.l.map(l => `<button class="fl-nom lv-l${l[2] === 'jean' ? ' actuel' : ''}" data-go="chapitres-${l[2]}" data-n="${esc(simple(l[0]))}"><span class="fl-ab">${abrev(l[0])}${ICONE_LIVRE[l[2]] ? `<img src="v/livres/${ICONE_LIVRE[l[2]]}.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]} ${l[0] === 'Psautier' ? 'ps.' : 'ch.'}</small><span class="lv-ch">${fl}</span></button>`).join('')}</div></section>`).join('')}
+        <div class="fl-carte">${g.l.map(l => `<button class="fl-nom lv-l${l[2] === 'jean' ? ' actuel' : ''}" data-go="chapitres-${l[2]}" data-n="${esc(simple(l[0]))}"><span class="fl-ab">${abrev(l[0])}${ICONE_LIVRE[l[2]] ? `<img src="v/livres/${ICONE_LIVRE[l[2]]}.jpg" alt="" decoding="async" onerror="this.remove()">` : ''}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]} ${l[0] === 'Psautier' ? 'ps.' : 'ch.'}</small><span class="lv-ch">${fl}</span></button>`).join('')}</div></section>`).join('')}
         <p class="fl-aucun lv-aucun" hidden>Aucun livre ne correspond.</p></div>
       <div class="lv-verset"><small>Verset du jour</small><p>« Ta parole est une lampe pour mes pas, une lumière sur ma route. »</p><span>Psaume 118 (119), 105</span></div>
     </div>
@@ -2161,13 +2160,12 @@ function feuilleLivres(deplier) {
   const abrev = n => { const m = n.match(/^(\d)\s+(.*)$/), b = (m ? m[2] : n).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return (m ? m[1] : '') + b[0].toUpperCase() + b[1]; };
   const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const livre = l => `<div class="fl-livre${l[2] === 'jean' ? ' actuel' : ''}${l[2] === deplier ? ' ouvert' : ''}" data-l="${l[2]}">
-      <button class="fl-nom" data-fl="${l[2]}" aria-expanded="${l[2] === deplier}"><span class="fl-ab">${abrev(l[0])}${ICONE_LIVRE[l[2]] ? `<img src="v/livres/${ICONE_LIVRE[l[2]]}.jpg" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]}</small><span class="fl-fl">${sv('<path d="M8 10l4 4 4-4"/>', 16)}</span></button>
+      <button class="fl-nom" data-fl="${l[2]}" aria-expanded="${l[2] === deplier}"><span class="fl-ab">${abrev(l[0])}${ICONE_LIVRE[l[2]] ? `<img src="v/livres/${ICONE_LIVRE[l[2]]}.jpg" alt="" decoding="async" onerror="this.remove()">` : ''}</span><span class="fl-n">${esc(l[0])}${l[2] === 'jean' ? '<em>En cours</em>' : ''}</span><small>${l[1]}</small><span class="fl-fl">${sv('<path d="M8 10l4 4 4-4"/>', 16)}</span></button>
       <div class="fl-ch"><div class="fl-grille">${Array.from({ length: l[1] }, (_, i) => `<button data-act="livre-chap" data-livre="${l[2]}" data-chap="${i + 1}"${l[2] === 'jean' && i === 0 ? ' class="en-cours"' : ''}>${i + 1}</button>`).join('')}</div></div>
     </div>`;
   const liste = () => { const h = LIVRES.filter(g => test === 'tout' || (test === 'nt') === g.nt).map(g => { const l = g.l.filter(x => !q || simple(x[0]).includes(q)); return l.length ? `<p class="fl-groupe">${esc(g.t)}<span>${l.length}</span></p><div class="fl-carte">${l.map(livre).join('')}</div>` : ''; }).join('');
     return h || `<p class="fl-aucun">Aucun livre ne correspond.</p>`; };
   feuille(`${teteFeuille('La Bible', 'Les livres', '')}
-    <div class="fl-rec">${RECENTES.map(([t, l, c, s], i) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"${i ? '' : ' class="prem"'}><small>${i ? s : 'Reprendre'}</small><b>${t}</b>${i ? '' : `<span>${s}</span>`}</button>`).join('')}</div>
     <label class="fl-cherche">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input type="search" placeholder="Chercher un livre" aria-label="Chercher un livre" autocomplete="off"></label>
     <div class="seg fl-seg" style="margin:0 0 4px;border:0">${[['tout', 'Toute la Bible'], ['at', 'Ancien'], ['nt', 'Nouveau']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === test}">${t}</button>`).join('')}</div>
     <div class="fl-liste">${liste()}</div>`,
