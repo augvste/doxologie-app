@@ -460,7 +460,15 @@ function carteRadio() {
 function radioPop() {
   if ($('#radio-pop')) return fermerRadioPop();
   const p = document.createElement('div'); p.id = 'radio-pop'; p.className = 'rm-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Radio Doxologie');
-  p.innerHTML = `${carteRadio()}<button class="rm-fermer" data-act="radio-pop-fermer" aria-label="Fermer">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 16)}</button>`;
+  /* fenêtre moyenne, minimaliste : petite pochette, « Direct » + titre, choisir un chant, lecture / pause, fermer
+     (classes .radio-* reprises : la mise à jour du titre et du bouton se fait toute seule) */
+  p.innerHTML = `<div class="radio rm-mini${RADIO.joue ? ' joue' : ''}${RADIO.charge ? ' charge' : ''}">
+    <img class="rm-pochette-s" src="v/radio-ange.jpg" alt="">
+    <span class="rm-txt"><span class="radio-direct${RADIO.dem ? ' dem' : ''}"><span class="point"></span>${RADIO.dem ? 'À la demande' : 'Direct'}</span><span class="radio-titre">${esc(radioTitreFr())}</span></span>
+    <button class="rm-b" data-act="radio-demande" aria-label="Choisir un chant">${sv('<path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 15.5v-9l4 1.5"/><circle cx="15.5" cy="16.5" r="2"/>', 19)}</button>
+    <button class="rm-b radio-play" data-act="radio" aria-label="${RADIO.joue ? 'Mettre en pause' : 'Écouter le direct'}">${RADIO.joue ? sv('<path d="M8.5 5v14M15.5 5v14"/>', 22) : sv('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', 22)}</button>
+    <button class="rm-b rm-x" data-act="radio-pop-fermer" aria-label="Fermer">${sv('<path d="M7 7l10 10M17 7L7 17"/>', 17)}</button>
+  </div>`;
   app.appendChild(p); $('.rm-carre')?.setAttribute('aria-expanded', 'true');
 }
 function fermerRadioPop() {
@@ -481,6 +489,22 @@ function radioMaj() {
     m.className = 'radio-mini rm-' + lire('radioCoin', 'bg'); m.innerHTML = `<button class="rm-carre" data-act="radio-pop" aria-label="Radio Doxologie" aria-expanded="${!!$('#radio-pop')}"><img src="v/radio-ange.jpg" alt="">${egaliseur}</button>`;
   } else if (m) m.remove();
 }
+/* Petit bloc radio rangé en bas : quand un panneau s'ouvre en bas (sélection d'un verset dans la Bible, fiche de la carte),
+   il remonte au-dessus de ce panneau au lieu de le cacher, puis redescend quand le panneau se ferme */
+(() => {
+  let raf = 0;
+  const recaler = () => { raf = 0;
+    const m = $('#radio-mini'); if (!m) return;
+    if (!/rm-b[gd]/.test(m.className) || m.classList.contains('rm-tient')) { m.style.bottom = ''; return; }
+    const ra = app.getBoundingClientRect(), k = ra.height / app.offsetHeight || 1;
+    let haut = Infinity;
+    $$('.bib-sel, #fiche-epingle > *').forEach(p => { if (p.classList.contains('sort')) return; const r = p.getBoundingClientRect(); if (r.height > 0) haut = Math.min(haut, r.top); });
+    m.style.bottom = haut === Infinity ? '' : Math.round((ra.bottom - haut) / k + 12) + 'px';
+  };
+  const plus = () => { if (!raf) raf = requestAnimationFrame(recaler); };
+  new MutationObserver(plus).observe(app, { childList: true, subtree: true });
+  addEventListener('resize', plus);
+})();
 /* Petit bloc radio : on le fait glisser avec le doigt, il se range dans le coin le plus proche (haut / bas, gauche / droite) et y reste */
 (() => {
   let m = null, x0 = 0, y0 = 0, bx = 0, by = 0, bouge = false, empeche = false;
@@ -624,7 +648,7 @@ const livreDe = id => { for (const g of LIVRES) for (const l of g.l) if (l[2] ==
 const couverture = (l, k) => COUV[l[2]] ? `<span class="couv"><img src="${COUV[l[2]]}" alt=""></span>`
   : `<span class="couv couv-t couv-${k % 6}"><span>${esc(l[0])}</span></span>`;
 let filtreLivres = 'tout';
-PAGES.livres = { onglet: 'bible', haut: 'retour', rendre() {
+PAGES.livres = { onglet: 'bible', haut: 'retour', image: true, rendre() {
   /* Tous les livres : même style que la fenêtre « Les livres » (cartes blanches, listes, pas de doré) ; un livre ouvre ses chapitres */
   const v = lire('lecture', 0), pct = Math.max(3, Math.round(100 / 21));
   const abrev = n => { const m = n.match(/^(\d)\s+(.*)$/), b = (m ? m[2] : n).normalize('NFD').replace(/[̀-ͯ]/g, ''); return (m ? m[1] : '') + b[0].toUpperCase() + b[1]; };
@@ -633,14 +657,17 @@ PAGES.livres = { onglet: 'bible', haut: 'retour', rendre() {
   const groupes = LIVRES.filter(g => filtreLivres === 'tout' || (filtreLivres === 'nt') === g.nt);
   const nb = groupes.reduce((n, g) => n + g.l.length, 0);
   return `<div class="rg lv">
+    <div class="lv-heros"><img class="ch-fond" src="${COUV.jean}" alt="">
     <p class="lv-eb pad">La Bible · ${nb} livres</p>
     <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Les livres</h1>
     <div class="pad">
-      <div class="lv-rep">
+      <div class="lv-rep lv-rep-h">
         <span class="lv-rep-couv"><img src="${COUV.jean}" alt=""></span>
         <div class="lv-rep-t"><small>Reprendre la lecture</small><b>Jean 1, ${v + 1}</b><span class="lv-barre"><i style="width:${pct}%"></i></span><em>1 chapitre sur 21</em></div>
         <button class="lv-rep-go" data-go="bible" aria-label="Continuer la lecture">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 16)}</button>
       </div>
+    </div></div>
+    <div class="pad">
       <div class="lv-rec">${RECENTES.slice(1).map(([t, l, c, s]) => `<button data-act="livre-chap" data-livre="${l}" data-chap="${c}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
       <label class="fl-cherche lv-cherche">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 17)}<input id="lv-q" type="search" placeholder="Chercher un livre" aria-label="Chercher un livre" autocomplete="off"></label>
       <div class="seg fl-seg lv-seg">${[['tout', 'Toute la Bible'], ['at', 'Ancien'], ['nt', 'Nouveau']].map(([k, t]) => `<button data-act="filtre-livres" data-f="${k}" aria-pressed="${k === filtreLivres}">${t}</button>`).join('')}</div>
@@ -929,7 +956,7 @@ PAGES.gvie = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre() {
   </div>
   <div class="lecture pad vi-texte gv-texte" style="font-size:${etat.police + 2}px">
     <p class="gv-chapeau">${esc(s.chapeau)}</p>
-    <div class="gv-reperes">${s.reperes.map(([t, v]) => `<div><small>${esc(t)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+
     ${s.article.map((a, i) => `<h2 class="gv-h">${esc(a.h)}</h2>${a.p.map((p, k) => (!i && !k ? `<p class="gv-p1">${lettrine(p[0].normalize('NFD')[0].toUpperCase(), true)}${esc(p.slice(1))}</p>` : `<p>${esc(p)}</p>`)).join('')}${a.citation ? cit(a.citation) : ''}`).join('')}
   </div>
   <div class="pad gv-bas">
@@ -1087,8 +1114,8 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const aNote = sel != null && etat.notes['Jean 1, ' + (sel + 1)];
   return `<div class="bib-barre${sel == null ? '' : ' fixe'}${anim ? ' anim' : ''}">${barre}</div>
   ${etat.continue && sel == null ? `<div class="pad bib-cont"><span class="bib-cont-p">${sv('<path d="M7 4.8v14.4a.9.9 0 001.4.8l11.3-7.2a.9.9 0 000-1.6L8.4 4a.9.9 0 00-1.4.8z" fill="currentColor" stroke="none"/>', 12)}Lecture continue · Jean</span><button data-act="continu-off" aria-label="Arrêter la lecture continue">Arrêter</button></div>` : ''}
-  <div class="pad versets bib-texte${para ? ' bib-para' : ''}${etat.continue ? ' bib-continu' : ''}" style="font-size:${etat.police}px">${vs}</div>
-  ${etat.continue ? `<div class="pad bib-suite" style="font-size:${etat.police}px"><p class="bib-suite-t">Chapitre 2</p><p class="bib-suite-tx"><sup>1</sup>Le troisième jour, il y eut des noces à Cana en Galilée. La mère de Jésus était là, et Jésus fut aussi invité aux noces avec ses disciples.</p><i></i><i></i><i style="width:62%"></i><p class="bib-suite-n">Démo : la suite du livre s’affichera ici, chapitre après chapitre.</p></div>` : ''}
+  <div class="pad versets bib-texte${para ? ' bib-para' : ''}${etat.continue ? ' bib-continu' : ''}" style="font-size:${etat.police + 2}px">${vs}</div>
+  ${etat.continue ? `<div class="pad bib-suite" style="font-size:${etat.police + 2}px"><p class="bib-suite-t">Chapitre 2</p><p class="bib-suite-tx"><sup>1</sup>Le troisième jour, il y eut des noces à Cana en Galilée. La mère de Jésus était là, et Jésus fut aussi invité aux noces avec ses disciples.</p><i></i><i></i><i style="width:62%"></i><p class="bib-suite-n">Démo : la suite du livre s’affichera ici, chapitre après chapitre.</p></div>` : ''}
   <div class="pad bib-fin bib-fin0${etat.continue ? ' cache' : ''}"><p class="eb">Fin du chapitre 1</p><div class="bib-fin-b"><button data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 17)}Chapitres de Jean</button><button data-go="livres">${sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.3-3.6.9z"/>', 17)}Tous les livres</button></div></div>
   ${sel == null ? `<button data-fixe class="bib-fl" style="left:16px;opacity:.55" data-act="bientot" aria-label="Chapitre précédent">${I.gauche}</button><button data-fixe class="bib-fl" style="right:16px" data-act="chap-suivant" aria-label="Chapitre suivant">${I.droite}</button>`
   : `<div data-fixe class="bib-sel${anim ? ' anim' : ''}">
@@ -1356,7 +1383,9 @@ PAGES.merci = { haut: 'retour', rendre() {
     <h1 class="h1 pad mc-h1" style="font-size:40px;font-weight:600">Remerciements</h1>
     <p class="mc-intro">Ce projet existe grâce à la générosité et au dévouement de beaucoup.</p>
     <p class="rg-h">Développement</p>
-    <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Paco &amp; Séraphin</span></div></div>
+    <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Paco Arantes</span></div></div>
+    <p class="rg-h">Design</p>
+    <div class="rg-g"><div class="rg-l mc-l"><span class="rg-t">Séraphin</span></div></div>
     <p class="rg-h">Sources liturgiques</p>
     <div class="rg-g">${src.map(([t, s]) => `<div class="rg-l mc-l"><span class="rg-t">${t}<small>${s}</small></span></div>`).join('')}</div>
     <p class="rg-h">Merci</p>
@@ -2052,7 +2081,7 @@ function feuilleAffichage() {
   feuille(`${teteFeuille('Bible', 'Affichage', 'du texte')}
     <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
-    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">Au commencement était la Parole, et la Parole était avec Dieu.</p>
+    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 3}px;line-height:1.6;color:var(--texte)">Au commencement était la Parole, et la Parole était avec Dieu.</p>
     <p class="eb gris" style="margin:26px 4px 12px">Langue du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:14px;display:flex;align-items:center;gap:14px"><span style="width:50px;height:50px;border-radius:14px;background:var(--carte);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:24px;color:var(--titre)">Fr</span><span><b style="color:var(--titre);font-size:18px">Français</b><span style="display:block;color:var(--doux);font-size:14px">Seule traduction disponible pour l’instant</span></span></div>
     <p class="eb gris" style="margin:26px 4px 12px">Seconde langue</p>
@@ -2063,7 +2092,7 @@ function feuilleAffichage() {
     <div class="param-carte" style="margin:0;background:var(--gris);border:0">${ligne('continue', 'Lecture continue', 'Enchaîner tout le livre sans s’arrêter')}${ligne('latinSeul', 'Langue secondaire uniquement', 'Lire le grec, le latin ou le slavon seul ; le français au toucher d’un verset')}</div>`,
     f => {
       const r = $('#taille', f), ap = $('#apercu', f);
-      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte').forEach(v => v.style.fontSize = r.value + 'px'); $$('.lc-texte').forEach(v => v.style.fontSize = (+r.value + 2) + 'px'); };
+      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 3) + 'px'; ecrire('police', etat.police); $$('.bib-texte, .bib-suite').forEach(v => v.style.fontSize = (+r.value + 2) + 'px'); /* texte de la Bible : deux crans de plus pour tous */ $$('.lc-texte').forEach(v => v.style.fontSize = (+r.value + 2) + 'px'); };
       $$('[data-l2]', f).forEach(b => b.onclick = () => { etat.langue2 = b.dataset.l2; ecrire('langue2', etat.langue2); $$('[data-l2]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); });
       $$('[data-bil]', f).forEach(b => b.onclick = () => { etat.bilingue = b.dataset.bil === '1'; ecrire('bilingue', etat.bilingue); $$('[data-bil]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); });
       $$('[data-bascule]', f).forEach(b => b.onclick = () => { const k = b.dataset.bascule; etat[k] = !etat[k]; ecrire(k, etat[k]); b.setAttribute('aria-checked', etat[k]); rendre(); });
@@ -2071,7 +2100,7 @@ function feuilleAffichage() {
 }
 function feuilleReglagesBible(seul) {
   const ICB = { livre: '<path d="M12 6.4C9.9 5 7.2 4.5 3.8 4.8v13.5c3.4-.3 6.1.2 8.2 1.6zM12 6.4c2.1-1.4 4.8-1.9 8.2-1.6v13.5c-3.4-.3-6.1.2-8.2 1.6z"/>',
-    croix: '<path d="M9.5 12.5h-3l-2 2v-2H4a1.5 1.5 0 01-1.5-1.5V4.5A1.5 1.5 0 014 3h9a1.5 1.5 0 011.5 1.5v5"/><path d="M5.6 10.6L8 4.9l2.1 5M6.5 8.6h2.8"/><path d="M12.5 9.5H20a1.5 1.5 0 011.5 1.5v6.5A1.5 1.5 0 0120 19h-.5v2l-2-2h-5a1.5 1.5 0 01-1.5-1.5V11a1.5 1.5 0 011.5-1.5z"/><path d="M16.25 11.3v1.3M13.8 12.9h4.9M14.6 12.9c.6 2.3 1.9 3.7 3.9 4.4M17.9 12.9c-.6 2.3-1.9 3.7-3.9 4.4"/>', lignes: '<path d="M5 7h14M5 11h14M5 15h9M5 19h6"/>' };
+    croix: '<path d="M2.6 5h12.6M9 3.2V5M6.2 8.6c1.6 2.7 3.6 4.9 5.8 6.6M13.4 5.6c-1.4 5.2-4.4 8.9-9 11.2M12.9 20.6l4.4-10.4 4.4 10.4M14.6 17.6h5.4"/>', lignes: '<path d="M5 7h14M5 11h14M5 15h9M5 19h6"/>' };
   const liste = (i, t, act, opts, val) => `<label class="rg-l rg-sel"><span class="rg-i">${sv(ICB[i], 17)}</span><span class="rg-t">${t}</span><span class="rg-v"><select data-menu="${act}" aria-label="${t}">${opts.map(([v, l]) => `<option value="${v}"${val === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${sv('<path d="M8 10l4-4 4 4M8 14l4 4 4-4"/>', 15)}</span></label>`;
   const seg = (nom, opts, val) => `<div class="seg" style="margin:0;border:0" data-rb="${nom}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${val === v}">${t}</button>`).join('')}</div>`;
   const tit = t => `<p class="eb gris" style="margin:26px 4px 12px">${t}</p>`;
@@ -2079,7 +2108,7 @@ function feuilleReglagesBible(seul) {
   const html = `${teteFeuille('Bible', 'Réglages', 'de lecture')}
     <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
-    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 1}px;line-height:1.6;color:var(--texte)">${APERCU[etat.langue1] || APERCU.fr}</p>
+    <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 3}px;line-height:1.6;color:var(--texte)">${APERCU[etat.langue1] || APERCU.fr}</p>
     ${tit('Affichage')}${seg('aff', [['versets', 'Verset par verset'], ['para', 'En continu']], etat.bibAff)}
     ${tit('Fond de lecture')}
     <div class="fb-choix">${[['auto', 'Comme l’app'], ['blanc', 'Blanc'], ['creme', 'Crème'], ['sombre', 'Sombre'], ['noir', 'Noir']].map(([k, t]) => `<button data-fb="${k}" aria-pressed="${etat.fondBible === k}"><span class="fb-${k}">Aa</span><small>${t}</small></button>`).join('')}</div>
@@ -2094,7 +2123,7 @@ function feuilleReglagesBible(seul) {
   if (seul) return html;
   feuille(html, f => {
       const r = $('#taille', f), ap = $('#apercu', f);
-      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 1) + 'px'; ecrire('police', etat.police); $$('.bib-texte,.bib-suite').forEach(v => v.style.fontSize = r.value + 'px'); };
+      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 3) + 'px'; ecrire('police', etat.police); $$('.bib-texte,.bib-suite').forEach(v => v.style.fontSize = r.value + 'px'); };
       $$('[data-fb]', f).forEach(b => b.onclick = () => { etat.fondBible = b.dataset.fb; ecrire('fondBible', etat.fondBible); $$('[data-fb]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); document.documentElement.classList.add('fb-transition'); appliquerTheme(); setTimeout(() => document.documentElement.classList.remove('fb-transition'), 500); });
       $$('[data-rb]', f).forEach(s => $$('button', s).forEach(b => b.onclick = () => {
         const v = b.dataset.v, nom = s.dataset.rb;
@@ -2419,7 +2448,10 @@ function action(a, el) {
   if (a.startsWith('filtre-')) { etat.filtreVideos = a.slice(7); const z = $('#vid-rangees'); if (!z) return rendre();
     /* seules les rangées changent : le héros garde sa diapo et son minuteur */
     $$('.puce-v').forEach(b => b.setAttribute('aria-pressed', b.dataset.act === a)); z.style.opacity = 0;
-    setTimeout(() => { z.innerHTML = vidRangees(); z.style.opacity = 1; }, 180); return; }
+    /* animation douce : les anciennes rangées s'effacent, puis les playlists arrivent une à une, en fondu et en glissant à peine */
+    setTimeout(() => { z.style.minHeight = z.offsetHeight + 'px'; z.innerHTML = vidRangees(); [...z.children].forEach((r, i) => r.style.setProperty('--i', i));
+      z.classList.remove('vr-entre'); void z.offsetWidth; z.classList.add('vr-entre'); z.style.opacity = 1;
+      setTimeout(() => { z.style.minHeight = ''; }, 900); }, 280); return; }
   /* Bible */
   if (a.startsWith('verset-')) { const k = +a.slice(7); ecrire('lecture', k); if (etat.verset === k) return fermerVerset(); etat.selAnim = etat.verset == null; etat.verset = k; return rendre(); }
   if (a === 'deselect') return fermerVerset();

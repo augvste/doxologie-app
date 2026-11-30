@@ -17,6 +17,7 @@ window.EN = { t: {
   /* héros : petits textes des saints */
   'Ermite de la forêt de Sarov, il accueillait chacun par « Ma joie, le Christ est ressuscité ! » et enseignait l’acquisition du Saint-Esprit.': 'A hermit of the Sarov forest, he greeted everyone with “My joy, Christ is risen!” and taught the acquisition of the Holy Spirit.',
   'Prière du matin, saint et lectures': 'Morning prayer, saint and readings', 'Prière du soir affichée en ce moment': 'Evening prayer shown now', 'Prière du matin affichée en ce moment': 'Morning prayer shown now',
+  'Design': 'Design',
   'Berger de Bethléem devenu roi d’Israël, il chanta Dieu sur sa harpe : la tradition lui attribue les Psaumes, prière de toute l’Église.': 'A shepherd of Bethlehem who became king of Israel, he sang to God on his harp: tradition attributes to him the Psalms, the prayer of the whole Church.',
   'Ancien soldat égyptien converti par la charité des chrétiens, il fonda au bord du Nil la première vie monastique en communauté.': 'A former Egyptian soldier converted by the charity of Christians, he founded on the banks of the Nile the first monastic life in community.',
   'Prêtre russe émigré, il servit la petite paroisse d’Ugine en Savoie ; son corps fut retrouvé intact vingt-deux ans après sa mort.': 'A Russian émigré priest, he served the small parish of Ugine in Savoy; his body was found incorrupt twenty-two years after his death.',
