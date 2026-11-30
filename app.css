@@ -3247,3 +3247,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .cp-tete .titre2 .l2{font-size:30px}
 .tuto-carte .titre2 .l2{font-size:28px}
 .liste-titre em{font-family:inherit;font-style:normal;font-weight:inherit;font-size:1em;letter-spacing:inherit}
+
+/* Barre du haut : bouton des notifications à la même taille que le compte (48) */
+.haut .ib[data-act="notifs"]{width:48px;height:48px}
+.haut .ib[data-act="notifs"] svg{width:24px;height:24px}
