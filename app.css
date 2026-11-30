@@ -2997,3 +2997,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .egl-lien svg{flex:none;width:18px;height:18px;color:var(--doux)}
 .ep-ouvrir{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
 .fiche-ouvre{cursor:pointer}
+/* accueil, bloc « À cette heure » : le sur-titre juste au-dessus du titre, titre dans la police des autres blocs (Inter gras) */
+.grande-carte.gc-priere .in{position:relative;z-index:2}
+.grande-carte.gc-priere .sur{position:static}
+.grande-carte.gc-priere .t,.grande-carte.gc-priere.gc-ville .t{margin-top:7px;font-family:var(--sans);font-style:normal;font-weight:700;font-size:22px;line-height:1.1;letter-spacing:-.02em}
