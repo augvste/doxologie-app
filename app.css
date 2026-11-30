@@ -2967,3 +2967,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .onglets .ico{width:25px;height:25px}
 .onglets button[aria-current="page"] .ico{background:#e2b23b}
 .onglets button[aria-current="page"] .lib,:root[data-dx="sombre"] .onglets button[aria-current="page"] .lib{font-weight:500}
+/* ouverture de l'app : le texte du premier saint attend que son image soit presque apparue (« Saint » ne précède plus le fond) */
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .h-saint{animation-delay:1.6s}
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on h1 em{animation-delay:1.9s}
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .corps{animation-delay:2.4s}
