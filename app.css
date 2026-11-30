@@ -3166,3 +3166,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* Bible : « Jean », « 1 » et les outils de droite en gris (l'icône Livres reste foncée) */
 .bib-barre:not(.fixe) .bib-ref-btn button:not(.bib-livres),.bib-barre:not(.fixe) .bib-droite button{color:var(--doux)}
 .bib-barre:not(.fixe) .bib-ref-btn button:not(.bib-livres) svg{opacity:.8}
+
+/* Bible, thème clair : capsules grises sans ombre, comme en sombre */
+:root:not([data-dx="sombre"]) .bib-bt{background:color-mix(in srgb,var(--titre) 7%,var(--fond));box-shadow:none}
