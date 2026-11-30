@@ -3162,3 +3162,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bib-barre:not(.fixe) .bib-ref-btn button.bib-livres{padding:0 6px 0 14px}
 .bib-barre:not(.fixe) .bib-ref-btn button.bib-livres svg{opacity:1}
 .bib-barre:not(.fixe) .bib-ref-btn button.bib-livres+button{padding:0 11px 0 6px}
+
+/* Bible : « Jean », « 1 » et les outils de droite en gris (l'icône Livres reste foncée) */
+.bib-barre:not(.fixe) .bib-ref-btn button:not(.bib-livres),.bib-barre:not(.fixe) .bib-droite button{color:var(--doux)}
+.bib-barre:not(.fixe) .bib-ref-btn button:not(.bib-livres) svg{opacity:.8}

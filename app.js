@@ -714,7 +714,6 @@ PAGES.chapitres = { onglet: 'bible', haut: 'retour', image: true, rendre(id) {
       <span class="ch-r-tx"><small>${jean ? 'Reprendre' : 'Commencer'}</small><b>${psaumes ? 'Psaume' : 'Chapitre'} 1${jean ? `, verset ${v + 1}` : ''}</b><span>${jean ? esc(D.JEAN1.fr[v]) : `Le début ${psaumes ? 'du Psautier' : 'du livre'}`}</span></span>
       <span class="ch-r-fl">${fl}</span>
     </button>
-    ${L.n > 1 ? `<button class="ch-continu" data-act="lire-continu" data-livre="${L.id}"><span class="ch-c-ic">${jouer}</span><span class="ch-r-tx"><b>Lire en continu</b><span>Les ${L.n} ${unite} s’enchaînent sans s’arrêter</span></span><span class="ch-r-fl">${fl}</span></button>` : ''}
     <div class="ch-sec"><h2>${psaumes ? 'Psaumes' : 'Chapitres'}</h2><span>${lus} sur ${L.n} ${psaumes ? 'lus' : 'lus'}</span></div>
     <div class="ch-grille">${Array.from({ length: L.n }, (_, i) => { const cours = jean && i === 0;
       return `<button data-act="ouvrir-chap" data-livre="${L.id}" data-chap="${i + 1}"${cours ? ' class="en-cours" aria-current="true"' : ''} aria-label="${psaumes ? 'Psaume' : 'Chapitre'} ${i + 1}${cours ? ', en cours' : ''}">${i + 1}${cours ? `<i style="--p:${Math.round(100 * (v + 1) / D.JEAN1.fr.length)}%"></i>` : ''}</button>`; }).join('')}</div>
