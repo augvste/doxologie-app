@@ -2114,13 +2114,13 @@ function feuilleReglagesBible(seul) {
   const seg = (nom, opts, val) => `<div class="seg" style="margin:0;border:0" data-rb="${nom}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${val === v}">${t}</button>`).join('')}</div>`;
   const tit = t => `<p class="eb gris" style="margin:26px 4px 12px">${t}</p>`;
   const modeLangue = () => etat.latinSeul ? 'seule' : etat.bilingue ? 'bil' : 'fr';
-  const html = `${teteFeuille('Bible', 'Réglages', 'de lecture')}
+  const html = `${teteFeuille('Bible', 'Réglages', '')}
     <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
     <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 3}px;line-height:1.6;color:var(--texte)">${APERCU[etat.langue1] || APERCU.fr}</p>
     ${tit('Affichage')}<div class="rb-aff">${seg('aff', [['versets', 'Verset par verset'], ['para', 'En continu']], paraBloque() ? 'versets' : etat.bibAff).replace('<button data-v="para"', paraBloque() ? '<button data-v="para" disabled aria-disabled="true"' : '<button data-v="para"')}${paraBloque() ? '<p class="rg-note" style="margin:10px 6px 0">Avec une langue liturgique sous chaque verset, seul l’affichage verset par verset est possible.</p>' : ''}</div>
     ${tit('Fond de lecture')}
-    <div class="fb-choix">${[['auto', 'Comme l’app'], ['blanc', 'Blanc'], ['creme', 'Crème'], ['sombre', 'Sombre'], ['noir', 'Noir']].map(([k, t]) => `<button data-fb="${k}" aria-pressed="${etat.fondBible === k}"><span class="fb-${k}">Aa</span><small>${t}</small></button>`).join('')}</div>
+    <div class="fb-choix">${[['auto', 'Comme l’app'], ['blanc', 'Blanc'], ['creme', 'Crème'], ['sombre', 'Sombre'], ['noir', 'Noir']].map(([k, t]) => `<button data-fb="${k}" aria-pressed="${etat.fondBible === k}"><span class="fb-${k} fb-page" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small>${t}</small></button>`).join('')}</div>
     ${tit('Langue du texte')}
     <div class="rg-g rb-g">${liste('livre', 'Texte', 'langue1', Object.entries(LANGUES1), etat.langue1)}</div>
     ${tit('Langues liturgiques')}
@@ -2234,8 +2234,8 @@ function feuilleCommentaires(k) {
     <p class="cp-n">${n} commentaire${n > 1 ? 's' : ''}</p>
     ${coms.map((c, i) => `<article class="cp-carte">
       <div class="cp-tete"><img src="${c.image}" alt=""><span><b>${esc(c.auteur)}</b><small>${esc(c.oeuvre)}</small></span></div>
-      ${c.texte ? `<p class="cp-tx">${esc(c.texte)}</p><div class="cp-pied"><button class="cp-suite" data-cp="${i}">Lire la suite</button><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`
-        : `<p class="cp-vide">Le texte de ce commentaire sera bientôt disponible.</p><div class="cp-pied"><span></span><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`}
+      ${c.texte ? `<p class="cp-tx">${esc(c.texte)}</p><div class="cp-pied"><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`
+        : `<p class="cp-vide">Le texte de ce commentaire sera bientôt disponible.</p><div class="cp-pied"><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`}
     </article>`).join('')}`,
     f => {
       f.classList.add('feuille-cp');
@@ -3078,19 +3078,24 @@ if (!lire('tuto', false)) {
   document.addEventListener('change', e => { if (e.target.matches('select, input[type="time"]')) tic(); }, true);
   let el = null, x0 = 0, y0 = 0, t0 = 0, anim = null;
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const enfoncer = b => { if (reduit) return; anim = b.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.965)', filter: 'brightness(.94)' }], { duration: 120, easing: 'ease-out', fill: 'forwards' }); };
-  const relever = (b, a) => { if (!a) return; const d = Math.max(0, 110 - (performance.now() - t0));
-    setTimeout(() => { a.cancel(); b.animate([{ transform: 'scale(.965)', filter: 'brightness(.94)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' }); }, d); };
-  const lacher = () => { if (!el) return; relever(el, anim); el = null; anim = null; };
-  defile.addEventListener('pointerdown', e => {
-    const b = e.target.closest('button, a, [data-go]'); if (!b || !defile.contains(b) || b.closest('.cal-liste, .cal-cars, .cal-grille')) return;
-    const r = b.getBoundingClientRect(); if (r.width < 90 || r.height < 56) return;
+  let k = .965;
+  const enfoncer = b => { if (reduit) return; anim = b.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: `scale(${k})`, filter: 'brightness(.94)' }], { duration: 120, easing: 'ease-out', fill: 'forwards' }); };
+  const relever = (b, a, k) => { if (!a) return; const d = Math.max(0, 110 - (performance.now() - t0));
+    setTimeout(() => { a.cancel(); b.animate([{ transform: `scale(${k})`, filter: 'brightness(.94)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' }); }, d); };
+  const lacher = () => { if (!el) return; relever(el, anim, k); el = null; anim = null; };
+  /* Bible : tous les boutons (barre du haut, menu du verset, commentaires, fenêtres) s'enfoncent un peu, avec un petit retour haptique */
+  const surBible = b => (PAGES[route.nom] || {}).onglet === 'bible' && b.closest('#defile, #surcouche, #fe');
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button, a, [data-go]'); if (!b) return;
+    const bib = surBible(b), r = b.getBoundingClientRect(), petit = r.width < 90 || r.height < 56;
+    if (!bib && (!defile.contains(b) || b.closest('.cal-liste, .cal-cars, .cal-grille') || petit)) return;
+    k = petit ? .9 : .965;
     el = b; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); enfoncer(b);
   }, { passive: true });
-  defile.addEventListener('pointermove', e => { if (el && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) lacher(); }, { passive: true });
-  defile.addEventListener('pointerup', () => { if (el) tic(); lacher(); });
-  ['pointercancel', 'pointerleave'].forEach(n => defile.addEventListener(n, lacher));
-  defile.addEventListener('scroll', lacher, { passive: true });
+  document.addEventListener('pointermove', e => { if (el && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) lacher(); }, { passive: true });
+  document.addEventListener('pointerup', () => { if (el) tic(); lacher(); });
+  document.addEventListener('pointercancel', lacher);
+  document.addEventListener('scroll', lacher, { passive: true, capture: true });
 })();
 
 /* ---------- accueil : tirer la page vers le bas depuis le haut et tenir 0,5 s ouvre la recherche ----------

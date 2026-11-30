@@ -3169,3 +3169,35 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* Bible, thème clair : capsules grises sans ombre, comme en sombre */
 :root:not([data-dx="sombre"]) .bib-bt{background:color-mix(in srgb,var(--titre) 7%,var(--fond));box-shadow:none}
+
+/* Bible : commentaires des Pères, « Commentaire complet » à gauche */
+.cp-pied{justify-content:flex-start}
+/* Bible : la recherche (loupe) apparaît en fondu doux */
+.bc{animation:bc-fondu .42s cubic-bezier(.4,0,.2,1) both}
+.bc-res{animation:bc-fondu .5s .05s cubic-bezier(.4,0,.2,1) both}
+@keyframes bc-fondu{from{opacity:0}to{opacity:1}}
+/* Bible : le menu du verset (et sa barre du haut) s'en va en fondu glissé, même après son animation d'entrée */
+.bib-sel.sort>*{animation:sel-part .38s cubic-bezier(.4,0,.2,1) forwards!important}
+.bib-sel.sort>:first-child{animation-delay:.03s!important}
+@keyframes sel-part{to{opacity:0;transform:translateY(18px) scale(.98)}}
+.bib-barre.sort>*{animation:barre-part .32s cubic-bezier(.4,0,.2,1) forwards!important}
+@keyframes barre-part{to{opacity:0;transform:translateY(-6px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.bc,.bc-res{animation:none}}
+
+/* Bible, verset choisi : la barre du haut au même niveau que la barre normale (centrée sous le logo), la croix dans son bloc */
+.bib-barre.fixe{padding-top:92px;padding-bottom:4px}
+.bib-ref{white-space:nowrap}
+.bib-ref .fermer{width:28px;height:28px;margin-right:2px}
+.bib-ref .fermer svg{width:15px;height:15px}
+/* Réglages de la Bible : texte plus près des icônes */
+.feuille .rb-g .rg-l{gap:10px}
+.feuille .rb-g .rg-i{width:22px}
+/* Fond de lecture : une petite page de Bible abstraite (titre + lignes) au lieu des ronds */
+.fb-choix span.fb-page{width:100%;max-width:50px;aspect-ratio:3/4;border-radius:9px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:9px 8px}
+.fb-page i{display:block;width:100%;height:3px;border-radius:2px;background:currentColor;opacity:.45}
+.fb-page i:first-child{width:58%;height:4px;opacity:.9;margin:0 auto 3px}
+.fb-page i:nth-child(2){width:100%}.fb-page i:nth-child(4){width:88%}.fb-page i:last-child{width:62%}
+.fb-choix .fb-auto.fb-page{color:#8a8a8e}
+:root[data-dx="sombre"] .fb-choix span.fb-page:not(.fb-noir){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+:root[data-dx="sombre"] .fb-choix button[aria-pressed="true"] span.fb-page{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--titre)}
+.bib-barre .bc:not(.sort){animation:bc-fondu .42s cubic-bezier(.4,0,.2,1) both!important}
