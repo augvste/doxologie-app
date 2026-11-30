@@ -387,13 +387,15 @@ function herosMontrer(h, k) {
   pts.forEach((x, i) => { x.classList.remove('on', 'fait'); if (i < k) x.classList.add('fait'); });
   void pts[k].offsetWidth; pts[k].classList.add('on');
 }
-document.addEventListener('click', e => { const b = e.target.closest('.heros2-points .pt'); if (!b) return; const h = b.closest('.heros2'); herosMontrer(h, [...h.querySelectorAll('.heros2-points .pt')].indexOf(b)); }, true);
+/* changement à la main (trait ou doigt) : même cadence qu'en automatique, pas plus d'un saint toutes les 1,7 s (le temps du fondu) */
+let herosMain = 0; const herosLibre = () => { if (Date.now() - herosMain < 1700) return false; herosMain = Date.now(); return true; };
+document.addEventListener('click', e => { const b = e.target.closest('.heros2-points .pt'); if (!b) return; const h = b.closest('.heros2'); if (!herosLibre()) return; herosMontrer(h, [...h.querySelectorAll('.heros2-points .pt')].indexOf(b)); }, true);
 let herosX = null;
 document.addEventListener('pointerdown', e => { herosX = e.target.closest('.heros2') ? e.clientX : null; }, true);
 document.addEventListener('pointerup', e => {
   const h = e.target.closest('.heros2'); if (herosX == null || !h) return;
   const dx = e.clientX - herosX, n = h.querySelectorAll('.heros2-points i').length; herosX = null;
-  if (Math.abs(dx) > 40) herosMontrer(h, (herosEtape + (dx < 0 ? 1 : n - 1)) % n);
+  if (Math.abs(dx) > 40 && herosLibre()) herosMontrer(h, (herosEtape + (dx < 0 ? 1 : n - 1)) % n);
 }, true);
 function herosTic() {
   const h = document.querySelector('.heros2');

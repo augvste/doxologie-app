@@ -2963,9 +2963,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .haut .logo{margin-left:5px}
 .haut .ib svg,.haut .ib svg *{stroke-width:1.6px}
 /* ouverture de l'app : le texte du premier saint apparaît dès que son image a fini d'apparaître (fondu de 0,45 s + 1,4 s) (« Saint » ne précède plus le fond) */
-.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .h-saint{animation-delay:1.85s}
-.app.heros-ouverture .heros2 .pile-blocs>.bloc.on h1 em{animation-delay:2.15s}
-.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .corps{animation-delay:2.65s}
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .h-saint{animation-delay:1.2s}
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on h1 em{animation-delay:1.45s}
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .corps{animation-delay:1.85s}
 /* ---------- Page d'une église (depuis la carte ou la liste) ---------- */
 .egl{padding-bottom:150px}
 .egl-heros{position:relative;height:460px;overflow:hidden}

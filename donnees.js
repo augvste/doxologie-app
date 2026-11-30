@@ -95,14 +95,14 @@ const GAULOIS = [
 
 const JOURS = {
   '2026-11-26': {
-    heros: ['david', 'pacome', 'seraphim', 'alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['alexisUgine'], une: 'alypios', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['nicon', 'georges', 'innocent', 'stylianos'],
     synaxaire: [['alypios', 'nicon'], ['georges', 'innocent', 'stylianos', 'gedeon', 'jacquesSyrie', 'athanase']],
     gaulois: GAULOIS,
     apotre: '1tim3', evangile: 'luc16a', hymnes: 'h26'
   },
   '2026-11-27': {
-    heros: ['david', 'pacome', 'seraphim', 'alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
+    heros: ['alexisUgine'], une: 'jacquesPersan', ton: 8, jeune: 'Jeûne de la Nativité', jeuneNiveau: 'vin-huile',
     fetes: ['vsevolod', 'diodore'],
     synaxaire: [['jacquesPersan'], ['vsevolod', 'diodore']],
     gaulois: [],

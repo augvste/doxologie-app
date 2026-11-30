@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>(function(){var V='668';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(t&&t!==V&&sessionStorage.getItem('dxMaj')!==t){sessionStorage.setItem('dxMaj',t);location.replace(location.pathname+'?maj='+t+location.hash)}}).catch(function(){})}catch(e){}})()</script>
+<script>(function(){var V='669';try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){t=t.trim();if(t&&t!==V&&sessionStorage.getItem('dxMaj')!==t){sessionStorage.setItem('dxMaj',t);location.replace(location.pathname+'?maj='+t+location.hash)}}).catch(function(){})}catch(e){}})()</script>
 
 <title>Doxologie · l’application</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,8 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="v/icones-app/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="v/icones-app/icone-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Cormorant+Garamond:ital,wght@1,600&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Roboto:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="app.css?v=659">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Cormorant+Garamond:ital,wght@1,600&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Roboto:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=Cormorant+Garamond:ital,wght@1,600&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Roboto:wght@400;500&amp;display=swap"></noscript>
+<link rel="stylesheet" href="app.css?v=660">
 <style>
 html,body{margin:0;height:100%;background:#e9e5dc}
 :root[data-dx="sombre"] body{background:#0c0c0d}
@@ -77,7 +79,7 @@ html,body{margin:0;height:100%;background:#e9e5dc}
         <div class="bulle" id="bulle" role="status"></div>
         <style>#lancement-video::-webkit-media-controls,#lancement-video::-webkit-media-controls-panel,#lancement-video::-webkit-media-controls-start-playback-button,#lancement-video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}</style>
         <div id="lancement" aria-label="Doxologie" style="position:absolute;inset:0;z-index:200;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;cursor:pointer">
-          <video id="lancement-video" src="v/lancement5.mp4?v=4" data-image="v/lancement4-fin.jpg" muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback style="width:100%;height:100%;object-fit:cover"></video>
+          <video id="lancement-video" src="v/lancement5.mp4?v=4" data-image="v/lancement4-fin.jpg" muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback style="width:100%;height:100%;object-fit:cover;opacity:0"></video>
           <svg id="lancement-cadre" viewBox="0 0 310 310" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"><path d="M307 3H3V307H307V3H3V307H307V3" fill="none" stroke="#750001" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt" pathLength="2" stroke-dasharray="0 2"/></svg>
         </div>
       </div>
@@ -87,7 +89,7 @@ html,body{margin:0;height:100%;background:#e9e5dc}
 </div>
 <script src="fond.js?v=508"></script>
 <script src="videos.js?v=508"></script>
-<script src="donnees.js?v=566"></script>
+<script src="donnees.js?v=567"></script>
 <script src="precharge.js?v=605"></script>
 <script>
 /* panneau du prototype (ordinateur) */
@@ -220,7 +222,9 @@ addEventListener('resize', ajuster); ajuster();
   const FIN_DESSIN = 4.6;
   let minuterie = 0;
   const caler = () => { clearTimeout(minuterie); if (fini || v.paused) return; minuterie = setTimeout(auto, Math.max(0, (FIN_DESSIN - v.currentTime) * 1000 / (v.playbackRate || 1))); };
-  v.style.opacity = '0'; v.addEventListener('playing', () => { v.style.opacity = ''; });   // rien avant la première image : le D se dessine depuis le début
+  const montrer = () => { v.style.opacity = ''; }; v.addEventListener('playing', montrer);
+  /* la vidéo a pu démarrer avant ce script (fichiers en cache) : on la montre et on cale la suite tout de suite */
+  if (!v.paused && v.currentTime > 0) { montrer(); setTimeout(() => { placer(); caler(); }, 0); }   // rien avant la première image : le D se dessine depuis le début
   v.addEventListener('playing', caler);
   v.addEventListener('timeupdate', () => { if (v.currentTime >= FIN_DESSIN) auto(); else caler(); });
   v.addEventListener('error', () => setTimeout(auto, 1200));
@@ -233,7 +237,7 @@ addEventListener('resize', ajuster); ajuster();
 </script>
 <script src="anglais.js?v=630"></script>
 <script src="gaules-img.js?v=508"></script>
-<script src="app.js?v=668"></script>
+<script src="app.js?v=669"></script>
 <script>
 /* mise à jour automatique : l'app ajoutée à l'écran d'accueil garde sa propre copie et ne se recharge pas d'elle-même.
    À l'ouverture et à chaque retour dans l'app, on regarde la version en ligne ; si elle est plus récente, on recharge sans cache. */
@@ -241,9 +245,13 @@ addEventListener('resize', ajuster); ajuster();
   const actuelle = (document.querySelector('script[src^="app.js"]').getAttribute('src').match(/v=(\d+)/) || [])[1];
   const verifier = () => fetch(location.pathname + '?verif=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
     const enLigne = (t.match(/app\.js\?v=(\d+)/) || [])[1];
-    if (enLigne && actuelle && +enLigne > +actuelle) location.replace(location.pathname + '?maj=' + enLigne + location.hash);
+    if (!(enLigne && actuelle && +enLigne > +actuelle)) return;
+    const l = document.getElementById('lancement'), v = document.getElementById('lancement-video');
+    const tot = !l || !v || v.currentTime < .8;                     // tout début du lancement : on recharge sans que cela se voie
+    if (tot && !(l && l.classList.contains('part'))) location.replace(location.pathname + '?maj=' + enLigne + location.hash);
+    else if (!l) location.replace(location.pathname + '?maj=' + enLigne + location.hash);
   }).catch(() => {});
-  setTimeout(verifier, 1500);
+  verifier();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifier(); });
 })();
 </script>
