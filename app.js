@@ -2009,7 +2009,7 @@ function fermerVerset() {
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) { etat.verset = null; return rendre(); }
   if (p.classList.contains('sort')) return;
   p.classList.add('sort'); b?.classList.add('sort'); v?.classList.add('quitte');
-  setTimeout(() => { etat.verset = null; rendre(); const nb = $('#defile .bib-barre'); nb?.classList.add('revient'); }, 260);
+  setTimeout(() => { etat.verset = null; rendre(); const nb = $('#defile .bib-barre'); nb?.classList.add('revient'); }, 400);
 }
 function feuilleSauvegardes() {
   feuille(teteFeuille('Bible', 'Signets', '') + `<div class="sv-onglets"></div><div class="sv-filtres"></div><div class="sv-liste"></div>`, () => majSauv(false));
@@ -2918,11 +2918,23 @@ const onbIco = {
 };
 const onbFl = sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 18);
 const onbCoche = sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 14);
-function onbOuvrir(html, cls) {
-  let o = $('#onb'); if (!o) { o = document.createElement('div'); o.id = 'onb'; app.appendChild(o); }
-  o.className = 'onb ' + (cls || ''); o.setAttribute('role', 'dialog'); o.innerHTML = html;
-  [...o.querySelectorAll('.onb-anim > *')].forEach((x, i) => x.style.setProperty('--i', i));
-  requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('on')));
+function onbOuvrir(html, cls, pret) {
+  let o = $('#onb');
+  const poser = () => {
+    o.className = 'onb ' + (cls || '') + (o.dataset.vu ? ' on' : ''); o.setAttribute('role', 'dialog'); o.innerHTML = html;
+    [...o.querySelectorAll('.onb-anim > *')].forEach((x, i) => x.style.setProperty('--i', i));
+    if (!o.dataset.vu) requestAnimationFrame(() => requestAnimationFrame(() => { o.classList.add('on'); o.dataset.vu = 1; }));
+    if (pret) pret(o);
+  };
+  /* changement d'étape : le contenu actuel s'efface en douceur, puis le suivant apparaît */
+  if (o && o.dataset.vu && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (o.dataset.transit) return o;
+    o.dataset.transit = 1; o.classList.add('onb-change');
+    setTimeout(() => { delete o.dataset.transit; poser(); }, 300);
+    return o;
+  }
+  if (!o) { o = document.createElement('div'); o.id = 'onb'; app.appendChild(o); }
+  poser();
   return o;
 }
 function onbFermer(apres) { const o = $('#onb'); if (!o) return; o.classList.remove('on'); o.classList.add('sort'); setTimeout(() => { o.remove(); if (apres) apres(); }, 420); }
@@ -2964,8 +2976,7 @@ function bienvenue(k = 0) {
       <div class="onb-choix">${E[3]}</div>${E[4]}
     </div>
     <div class="onb-pied">${dernier ? `<button class="onb-cta" data-onb="notifs">Activer les notifications</button><button class="onb-lien" data-onb="fin">Plus tard</button>` : `<button class="onb-cta" data-onb="suite">Continuer${onbFl}</button>`}</div>
-  </div>`, 'onb-bv');
-  requestAnimationFrame(() => { const b = $('#onb .onb-barre i'); if (b) setTimeout(() => b.style.width = k * 20 + '%', 60); });
+  </div>`, 'onb-bv', o => { const b = $('.onb-barre i', o); if (b) setTimeout(() => b.style.width = k * 20 + '%', 120); });
 }
 function bienvenueChoix(v) {
   const k = BV.k;
@@ -3019,7 +3030,14 @@ document.addEventListener('click', e => {
   if (a === 'fin') return bienvenueFin();
   if (a === 'notifs') { ['matin', 'soir', 'fetes', 'annonces'].forEach(k => etat.notifs[k] = true); ecrire('notifs', etat.notifs); dire('Notifications activées'); return bienvenueFin(); }
   if (a === 'nv-fin') return nouveautesFin();
-  if (a === 'nv-suite') { const p = $('.nv-piste', o), i = Math.round(p.scrollLeft / p.clientWidth); if (i >= NOUV.length - 1) return nouveautesFin(); p.scrollTo({ left: (i + 1) * p.clientWidth, behavior: 'smooth' }); }
+  if (a === 'nv-suite') { const p = $('.nv-piste', o), i = Math.round(p.scrollLeft / p.clientWidth); if (i >= NOUV.length - 1) return nouveautesFin(); if (o.dataset.transit) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return p.scrollTo({ left: (i + 1) * p.clientWidth });
+    o.dataset.transit = 1; o.classList.add('nv-fondu');
+    setTimeout(() => {
+      p.style.scrollSnapType = 'none'; p.scrollLeft = (i + 1) * p.clientWidth; p.style.scrollSnapType = '';
+      const sec = $$('.nv-s', o)[i + 1]; sec?.classList.remove('nv-entre'); void sec?.offsetWidth; sec?.classList.add('nv-entre');
+      o.classList.remove('nv-fondu'); delete o.dataset.transit;
+    }, 320); }
 });
 /* à l'ouverture : « Bienvenue » la toute première fois, sinon « Nouveautés » une fois par version, quand le logo a fini son envol */
 {
@@ -3082,9 +3100,9 @@ if (!lire('tuto', false)) {
   el.innerHTML = `<div class="tr-voile"></div><div class="tr-rond"><svg viewBox="0 0 64 64"><circle class="tr-fond" cx="32" cy="32" r="29"/><circle class="tr-arc" cx="32" cy="32" r="29" pathLength="1" stroke-dasharray="0 1"/></svg><span class="tr-loupe">${I.loupe}</span></div>`;
   app.appendChild(el);
   const arc = el.querySelector('.tr-arc');
-  let y0 = null, t0 = 0, raf = 0, p = 0;
+  let y0 = null, x0 = 0, sens = '', t0 = 0, raf = 0, p = 0;
   const poser = (tire, k) => { el.style.setProperty('--tire', tire.toFixed(3)); arc.setAttribute('stroke-dasharray', `${k.toFixed(4)} 1`); };
-  const fin = () => { y0 = null; t0 = 0; cancelAnimationFrame(raf); raf = 0; el.classList.remove('on', 'pret'); poser(0, 0); };
+  const fin = () => { y0 = null; sens = ''; t0 = 0; cancelAnimationFrame(raf); raf = 0; el.classList.remove('on', 'pret'); poser(0, 0); };
   const tourne = () => {
     if (!t0) return;
     const k = Math.min(1, (performance.now() - t0) / DUREE); poser(p, k);
@@ -3093,11 +3111,14 @@ if (!lire('tuto', false)) {
   };
   defile.addEventListener('touchstart', e => {
     if (route.nom !== 'aujourdhui' || defile.scrollTop > 0 || e.touches.length > 1 || document.querySelector('.feuille, #tuto')) return;
-    y0 = e.touches[0].clientY;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; sens = '';
   }, { passive: true });
   defile.addEventListener('touchmove', e => {
     if (y0 == null) return;
-    const dy = e.touches[0].clientY - y0;
+    const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    /* geste horizontal (carrousel, onglets…) : la loupe n'apparaît pas */
+    if (!sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; sens = Math.abs(dx) > Math.abs(dy) * .8 ? 'h' : 'v'; }
+    if (sens === 'h') return fin();
     if (dy <= 0 || defile.scrollTop > 2) { if (dy < -10) fin(); else { el.classList.remove('on'); poser(0, 0); t0 = 0; } return; }
     p = Math.min(1, dy / SEUIL); el.classList.add('on');
     if (p >= 1) { el.classList.add('pret'); if (!t0) { t0 = performance.now(); raf = requestAnimationFrame(tourne); } }

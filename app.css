@@ -2462,7 +2462,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .cal-carte{overflow:hidden;overflow:clip}
 
 /* Bible : la barre du livre colle davantage au logo (moins de vide entre les deux) */
-.bib-barre:not(.fixe){padding-top:70px}
+.bib-barre:not(.fixe){padding-top:90px}
 
 /* Page « Tous les livres » refaite : style des fenêtres de l'app (cartes blanches, texte noir / blanc, pas de doré) */
 .lv-eb{margin:0 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--doux)}
@@ -3117,3 +3117,21 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .nv-pts i.on{width:24px;background:var(--titre)}
 @media (prefers-reduced-motion:reduce){.onb-fond{animation:none}.onb-anim>*{animation:hs-doux .3s ease both}}
 .onb-corps .onb-lien{display:block;margin:16px auto 0}
+
+/* Didacticiels : fondu doux entre les étapes (« Continuer », « Suivant ») */
+.onb>*{transition:opacity .3s cubic-bezier(.4,0,.2,1)}
+.onb.on.onb-change>*,.onb.onb-change>*{animation:onb-efface .3s cubic-bezier(.4,0,.2,1) both}
+@keyframes onb-efface{from{opacity:1}to{opacity:0}}
+.onb.on>*{animation:onb-apparait .4s cubic-bezier(.4,0,.2,1) both}
+@keyframes onb-apparait{from{opacity:0}to{opacity:1}}
+.nv-piste{transition:opacity .32s cubic-bezier(.4,0,.2,1)}
+.onb.nv-fondu .nv-piste{opacity:0}
+.nv-s.nv-entre>*{animation:onb-entre .6s cubic-bezier(.22,.8,.24,1) both}
+.nv-s.nv-entre>:nth-child(2){animation-delay:.06s}.nv-s.nv-entre>:nth-child(3){animation-delay:.12s}.nv-s.nv-entre>:nth-child(4){animation-delay:.18s}.nv-s.nv-entre>:nth-child(5){animation-delay:.24s}
+.nv-s.nv-entre>.nv-img{animation-name:nv-img-entre;animation-duration:.7s}
+@keyframes nv-img-entre{from{opacity:0}to{opacity:1}}
+
+/* Bible : le menu du verset disparaît en fondu doux */
+.bib-sel.sort>*{transition:opacity .38s cubic-bezier(.4,0,.2,1),transform .38s cubic-bezier(.4,0,.2,1)!important;transition-delay:0s!important;opacity:0;transform:translateY(8px)}
+.bib-barre.sort>*{transition:opacity .34s cubic-bezier(.4,0,.2,1),transform .34s cubic-bezier(.4,0,.2,1);opacity:0;transform:translateY(-4px)}
+.verset.quitte{transition:background .38s ease,box-shadow .38s ease}
