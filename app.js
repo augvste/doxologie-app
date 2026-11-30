@@ -204,12 +204,22 @@ function photoProfil() {
   if (c && c.prenom) return `<span class="ib-av ib-av-l">${esc(c.prenom[0].toUpperCase())}</span>`;
   return `<span class="ib-av ib-av-vide"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9" fill="currentColor"/><path d="M4.6 19.4c.9-3.6 3.9-6 7.4-6s6.5 2.4 7.4 6c.15.6-.3 1.1-.9 1.1H5.5c-.6 0-1.05-.5-.9-1.1z" fill="currentColor"/></svg></span>`;
 }
+/* Bible : la barre « Jean 1 » est placée sous le logo (17 points sous son milieu), mesurée sur l'écran */
+function calerBarreBible() {
+  const lg = $('#haut .logo'); if (!lg || route.nom !== 'bible' || document.documentElement.classList.contains('haut-cache')) return;
+  const k = app.getBoundingClientRect().width / app.offsetWidth || 1, r = lg.getBoundingClientRect();
+  const y = (r.top + r.height / 2 - defile.getBoundingClientRect().top) / k - (parseFloat(getComputedStyle(defile).paddingTop) || 0);
+  if (y > 20 && y < 200) document.documentElement.style.setProperty('--bib-haut', Math.round(y + 17) + 'px');
+}
+addEventListener('resize', () => requestAnimationFrame(calerBarreBible));
+document.fonts?.ready.then(() => setTimeout(calerBarreBible, 50));
 function barreHaut(cfg) {
   const logo = `<button class="logo" data-go="aujourdhui" aria-label="Doxologie, accueil"><img src="v/logo-couleur.svg" alt=""><span>Doxologie</span></button>`;
   let g = cfg.sansLogo ? '<span aria-hidden="true"></span>' : logo, d = '';
   if (cfg.haut === 'retour') g = `<button class="ib verre retour" ${cfg.retourVers ? `data-go="${cfg.retourVers}"` : 'data-act="retour"'} aria-label="Retour">${I.gauche}</button>`;
   if (cfg.haut === 'fermer') d = `<button class="ib verre fermer-haut" data-act="retour" aria-label="Fermer">${I.croix}</button>`;
-  else if (cfg.haut !== 'retour') {
+  else if (cfg.haut === 'retour') d = `<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
+  else {
     d = etat.menu
       ? `<button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
       : `${route.nom === 'bible' || route.nom === 'aujourdhui' || (PAGES[route.nom] || {}).onglet === 'carte' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
@@ -2645,6 +2655,7 @@ function rendre(nouvellePage) {
   if (nouvellePage) { fermerFeuille(); fermerRadioPop(); $$('.voile-modal').forEach(m => m.remove()); }
   app.classList.toggle('sombre-force', !!P.sombre);
   barreHaut(P); barreOnglets(P.onglet); $('#haut').dataset.page = route.nom;
+  if (route.nom === 'bible') requestAnimationFrame(calerBarreBible);
   defile.style.overflowY = P.plein ? 'hidden' : '';
   defile.style.paddingBottom = P.plein ? '0' : '';
   /* changement d'onglet sur la carte : pas de fondu de page, seule la pastille glisse */
