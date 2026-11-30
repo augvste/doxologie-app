@@ -1092,7 +1092,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const barre = sel == null
     ? `
        <span style="flex:1"></span>
-       <div class="bib-bt bib-ref-btn"><button class="bib-livres" data-act="choisir-livre" aria-label="Les livres de la Bible">${sv('<path d="M4.5 4.5h3.6v15H4.5zM9.6 4.5h3.6v15H9.6z"/><path d="M14.8 5.6l3.4-.9 3.3 14.4-3.4.9z"/>', 19)}</button><button data-act="choisir-livre" aria-label="Choisir un livre">Jean</button><button data-act="choisir-chap" aria-label="Choisir un chapitre">1${sv('<path d="M8 10l4 4 4-4"/>', 14)}</button></div>
+       <div class="bib-bt bib-ref-btn"><button class="bib-livres" data-act="choisir-livre" aria-label="Les livres de la Bible">${sv('<g fill="currentColor" stroke="none"><path d="M6 1.5h1.4v21H6a1.9 1.9 0 0 1-1.9-1.9V3.4A1.9 1.9 0 0 1 6 1.5z"/><path fill-rule="evenodd" d="M8.1 1.5h9.8a1.9 1.9 0 0 1 1.9 1.9v17.2a1.9 1.9 0 0 1-1.9 1.9H8.1zM12.95 1.5V7l2.4-1.5 2.4 1.5V1.5z"/><path d="M13.6 1.5h3.5v4.3l-1.75-1.2-1.75 1.2z"/></g>', 19)}</button><button data-act="choisir-livre" aria-label="Choisir un livre">Jean</button><button data-act="choisir-chap" aria-label="Choisir un chapitre">1${sv('<path d="M8 10l4 4 4-4"/>', 14)}</button></div>
        <span style="flex:1"></span>
        <div class="bib-bt bib-outils bib-droite">
          <button data-act="cherche-bible" aria-label="Rechercher dans la Bible">${sv('<circle cx="11" cy="11" r="6.6"/><path d="M20 20l-4-4"/>', 19)}</button>
