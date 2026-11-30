@@ -3141,3 +3141,14 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .ib.ib-profil .ib-av,.ib.ib-profil-menu .ib-av{width:42px;height:42px}
 .ib.ib-profil .ib-av-l,.ib.ib-profil-menu .ib-av-l{font-size:20px}
 .ib.ib-profil .ib-av-vide svg,.ib.ib-profil-menu .ib-av-vide svg{width:32px;height:32px}
+
+/* Héros de l'accueil : changement de saint plus lent (environ 1,5 fois) */
+.heros2-imgs > img:not(.heros2-ancien){transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
+.heros2-imgs > img:not(.heros2-ancien):not(.on){transition:opacity .01s linear 1.6s}
+.heros2 .pile-blocs>.bloc{transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility 0s .7s}
+.heros2 .pile-blocs>.bloc.on{transition:opacity .01s linear .65s,visibility 0s}
+.heros2 .pile-blocs>.bloc.on .h-saint{animation:hs-doux 1s cubic-bezier(.25,.1,.25,1) .65s backwards}
+.heros2 .pile-blocs>.bloc.on h1 em{animation:hs-doux 1.4s cubic-bezier(.25,.1,.25,1) 1.05s backwards}
+.heros2 .pile-blocs>.bloc.on .corps{animation:hs-doux 1.8s cubic-bezier(.25,.1,.25,1) 1.7s backwards}
+.heros2-points i{transition:width .55s ease,background .55s ease}
+@media (prefers-reduced-motion:reduce){.heros2 .pile-blocs>.bloc.on .h-saint,.heros2 .pile-blocs>.bloc.on h1 em,.heros2 .pile-blocs>.bloc.on .corps{animation-name:hs-fade}}
