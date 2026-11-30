@@ -210,7 +210,7 @@ function barreHaut(cfg) {
   else if (cfg.haut !== 'retour') {
     d = etat.menu
       ? `<button class="ib verre" data-act="notifs" aria-label="Notifications">${I.cloche}</button><button class="ib verre ib-profil-menu" data-go="parametres" aria-label="Profil et réglages">${photoProfil()}</button><button class="ib verre" data-act="menu" aria-label="Fermer le menu">${I.croix}</button>`
-      : `${route.nom === 'bible' || route.nom === 'aujourdhui' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
+      : `${route.nom === 'bible' || route.nom === 'aujourdhui' || (PAGES[route.nom] || {}).onglet === 'carte' ? '' : `<button class="ib" data-act="recherche" aria-label="Rechercher">${I.loupe}</button>`}<button class="ib ib-profil" data-act="menu" aria-label="Profil et menu">${photoProfil()}</button>`;
   }
   const nomRevient = haut.classList.contains('menu-ouvert') && !etat.menu; /* menu refermé : le nom « Doxologie » revient en fondu */
   haut.className = 'haut' + (cfg.image ? ' sur-image' : '') + (etat.menu ? ' menu-ouvert' : '') + (nomRevient ? ' nom-revient' : '');
@@ -3110,13 +3110,13 @@ if (!lire('tuto', false)) {
     raf = requestAnimationFrame(tourne);
   };
   defile.addEventListener('touchstart', e => {
-    if (route.nom !== 'aujourdhui' || defile.scrollTop > 0 || e.touches.length > 1 || document.querySelector('.feuille, #tuto')) return;
+    const pg = PAGES[route.nom]; if (!pg || ['bible', 'carte'].includes(pg.onglet) || defile.scrollTop > 0 || e.touches.length > 1 || document.querySelector('.feuille, #tuto')) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; sens = '';
   }, { passive: true });
   defile.addEventListener('touchmove', e => {
     if (y0 == null) return;
     const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
-    /* geste horizontal (carrousel, onglets…) : la loupe n'apparaît pas */
+    /* partout sauf dans la Bible et la carte ; geste horizontal (carrousel, onglets…) : la loupe n'apparaît pas */
     if (!sens) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; sens = Math.abs(dx) > Math.abs(dy) * .8 ? 'h' : 'v'; }
     if (sens === 'h') return fin();
     if (dy <= 0 || defile.scrollTop > 2) { if (dy < -10) fin(); else { el.classList.remove('on'); poser(0, 0); t0 = 0; } return; }

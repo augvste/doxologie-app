@@ -3135,3 +3135,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bib-sel.sort>*{transition:opacity .38s cubic-bezier(.4,0,.2,1),transform .38s cubic-bezier(.4,0,.2,1)!important;transition-delay:0s!important;opacity:0;transform:translateY(8px)}
 .bib-barre.sort>*{transition:opacity .34s cubic-bezier(.4,0,.2,1),transform .34s cubic-bezier(.4,0,.2,1);opacity:0;transform:translateY(-4px)}
 .verset.quitte{transition:background .38s ease,box-shadow .38s ease}
+
+/* Photo de profil (en haut à droite) plus grande */
+.ib.ib-profil,.ib.ib-profil-menu{width:48px;height:48px}
+.ib.ib-profil .ib-av,.ib.ib-profil-menu .ib-av{width:42px;height:42px}
+.ib.ib-profil .ib-av-l,.ib.ib-profil-menu .ib-av-l{font-size:20px}
+.ib.ib-profil .ib-av-vide svg,.ib.ib-profil-menu .ib-av-vide svg{width:32px;height:32px}
