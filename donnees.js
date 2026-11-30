@@ -322,7 +322,7 @@ const PRIERES = {
     ['Saint ange de Dieu, mon gardien, toi qui m’as été donné du ciel pour me protéger, je te prie avec ferveur :'],
     ['éclaire-moi aujourd’hui, garde-moi de tout mal, guide-moi vers le bien et conduis-moi sur le chemin du salut. Amen.']
   ] },
-  ephrem: { titre: 'Prière de saint Éphrem', sous: 'Surtout pendant le Carême', image: 'v/ephrem-mosaique.jpg', blocs: [
+  ephrem: { titre: 'Prière de saint Éphrem', sous: 'Surtout pendant le Carême', image: 'v/ephrem-manuscrit.jpg', blocs: [
     ['Seigneur et Maître de ma vie, ne m’abandonne pas à l’esprit d’oisiveté, de découragement, de domination et de vaines paroles.'],
     ['Accorde plutôt à ton serviteur un esprit de chasteté, d’humilité, de patience et d’amour.'],
     ['Oui, Seigneur et Roi, donne-moi de voir mes fautes et de ne pas juger mon frère, car tu es béni aux siècles des siècles. Amen.'],
@@ -333,7 +333,7 @@ const PRIERES = {
     ['Avec les saints, ô Christ, donne le repos à son âme, là où il n’y a ni douleur, ni tristesse, ni gémissement, mais la vie sans fin.'],
     ['Mémoire éternelle !']
   ] },
-  etude: { titre: 'Avant l’étude ou le travail', image: 'v/saints-copistes.webp', blocs: [
+  etude: { titre: 'Avant l’étude ou le travail', image: 'v/travail-nazareth.jpg', blocs: [
     ['Seigneur très bon, envoie-nous la grâce de ton Esprit Saint, qui donne l’intelligence et affermit nos forces,'],
     ['afin que, attentifs à ce que nous apprenons et à ce que nous faisons, nous grandissions pour ta gloire, pour la joie de nos proches et pour le bien de l’Église et de tous. Amen.']
   ] },
