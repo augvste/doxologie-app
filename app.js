@@ -17,7 +17,7 @@ const etat = {
   jour: AUJ, menu: false, pile: [],
   theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), bibAff: lire('bibAff', 'versets'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
   police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), langue1: lire('langue1', 'fr'), fondBible: lire('fondBible', 'auto'), continue: lire('continue', false),
-  surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []),
+  surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []), signets: lire('signets', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
   /* heures des notifications, au choix ; celles du matin et du soir règlent aussi la carte « À cette heure » (prière du matin / du soir) */
   heures: Object.assign({ matin: '06:00', soir: '18:00', fetes: '08:00' }, lire('heures', {})),
@@ -39,7 +39,7 @@ const I = {
   partage: sv('<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 11H6.5a1.5 1.5 0 00-1.5 1.5v6.5A1.5 1.5 0 006.5 20.5h11a1.5 1.5 0 001.5-1.5v-6.5a1.5 1.5 0 00-1.5-1.5h-2"/>', 22),
   envoyer: sv('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/>', 22),
   drapeau: sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 18),
-  signet: sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 22), crayon: sv('<path d="M4 20l1-4 11-11 3 3-11 11z"/><path d="M14 6l3 3"/>', 22),
+  signet: sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 22), signetPlein: sv('<path d="M7 3.5h10v17l-5-3.6-5 3.6z" fill="currentColor"/>', 22), crayon: sv('<path d="M4 20l1-4 11-11 3 3-11 11z"/><path d="M14 6l3 3"/>', 22),
   copier: sv('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>', 22),
   note: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.2 10.6V7.4L13.6 3.8H6.1A1.6 1.6 0 004.5 5.4v13.2a1.6 1.6 0 001.6 1.6h6.6"/><path d="M13.6 3.8v3.6h3.6"/><path d="M7.6 8.4h3.4M7.6 11.6h6.4M7.6 14.8h5"/><path d="M19.6 12.6l1.3 1.3-6 6-2.3.6.6-2.3z"/><path d="M18.3 13.9l1.3 1.3"/></svg>',
   notePlein: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.1 3.2h7.2v3.1c0 .9.7 1.6 1.6 1.6h3v3.3l-5.8 5.8-.9 3.6H6.1a2.2 2.2 0 01-2.2-2.2V5.4c0-1.2 1-2.2 2.2-2.2z"/><path fill="currentColor" d="M14.6 3.4l3.1 3.1h-2.6a.5.5 0 01-.5-.5z"/><path stroke="var(--carte)" stroke-width="1.6" stroke-linecap="round" fill="none" d="M7.4 8.6h3.6M7.4 11.8h6.2M7.4 15h4.2"/><path fill="currentColor" d="M20 11.9l1.6 1.6c.3.3.3.8 0 1.1l-6.3 6.3-3.1.8.8-3.1 6.3-6.3c.2-.3.6-.3.7-.4z"/></svg>',
@@ -88,6 +88,8 @@ const jourDonnees = () => D.JOURS[etat.jour] || D.JOURS[AUJ];
 const enMinutes = t => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const soir = () => { const d = new Date(), n = d.getHours() * 60 + d.getMinutes(), m = enMinutes(etat.heures.matin), s = enMinutes(etat.heures.soir);
   return m < s ? (n >= s || n < m) : (n >= s && n < m); };
+/* Bible : avec une langue liturgique affichée sous chaque verset, l'affichage « En continu » n'est pas possible */
+const paraBloque = () => etat.bilingue && !etat.latinSeul;
 const calLib = () => etat.calendrier === 'julien' ? 'Calendrier julien' : 'Calendrier révisé';
 /* orne = vrai : lettrine ornée (feuillage doré) pour toutes les lettres ; vies des saints */
 const lettrine = (l, orne) => (orne && /^[A-Z]$/.test(l)) || ['C', 'I', 'N'].includes(l) ? `<img class="lettrine orne" src="v/lettrine-orne-${l}.png" alt="${l}">` : ['N', 'C', 'T', 'L', 'J'].includes(l) ? `<img class="lettrine" src="v/lettrine-${l}.svg" alt="${l}">` : `<span class="lettrine-txt">${l}</span>`;
@@ -1082,7 +1084,7 @@ const LANGUES1 = { fr: 'Français', en: 'Anglais' };
 const APERCU = { fr: 'Au commencement était la Parole, et la Parole était avec Dieu.', en: 'In the beginning was the Word, and the Word was with God.' };
 if (etat.langue2 === 'en') { etat.langue2 = 'grc'; etat.langue1 = 'en'; ecrire('langue2', 'grc'); ecrire('langue1', 'en'); }
 PAGES.bible = { onglet: 'bible', rendre() {
-  const B = D.JEAN1, sel = etat.verset, para = etat.bibAff === 'para';
+  const B = D.JEAN1, sel = etat.verset, para = etat.bibAff === 'para' && !paraBloque(); /* langue liturgique sous chaque verset : verset par verset seulement */
   const L2 = B[etat.langue2] || B.la, nomL2 = LANGUES2[etat.langue2] || 'Latin';
   const anim = etat.selAnim; etat.selAnim = false; /* animation d'ouverture seulement quand on vient de choisir un verset */
   const nc = sel == null ? 0 : nbCom(sel);
@@ -1122,7 +1124,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
       <div class="bib-sel-outils">
         ${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" data-act="surl-${c}" aria-label="Surligner en ${c}" aria-pressed="${etat.surl['Jean 1, ' + (sel + 1)] === c}" style="background:${{ jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' }[c]}"></button>`).join('')}
         <span class="bib-sel-sep"></span>
-        <button class="ib" data-act="signet" aria-label="Ajouter un signet">${I.signet}</button><button class="ib${aNote ? ' a-note' : ''}" data-act="note" aria-label="${aNote ? 'Modifier la note' : 'Ajouter une note'}">${aNote ? I.notePlein : I.note}</button><button class="ib" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" data-act="partager" aria-label="Partager">${I.partage}</button>
+        ${(() => { const a = etat.signets.includes(sel); return `<button class="ib${a ? ' a-signet' : ''}" data-act="signet" aria-label="${a ? 'Retirer le signet' : 'Ajouter un signet'}" aria-pressed="${a}">${a ? I.signetPlein : I.signet}</button>`; })()}<button class="ib${aNote ? ' a-note' : ''}" data-act="note" aria-label="${aNote ? 'Modifier la note' : 'Ajouter une note'}">${aNote ? I.notePlein : I.note}</button><button class="ib" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" data-act="partager" aria-label="Partager">${I.partage}</button>
       </div></div>`}`;
 } };
 
@@ -1449,7 +1451,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
     <p class="rg-note">De septembre à la mi-janvier, l’usage grec passe à saint Luc après l’Exaltation de la Croix. Dans le doute, demandez à votre paroisse.</p>
 
     <p class="rg-h">Bible</p>
-    <div class="rg-g"><button class="rg-l" data-act="reglages-bible">${ic(I_ROUAGE)}<span class="rg-t">Réglages de la Bible<small>${etat.bibAff === 'para' ? 'En continu' : 'Verset par verset'} · ${LANGUES1[etat.langue1] || 'Français'}${etat.bilingue ? ' et ' + LANGUES2[etat.langue2].toLowerCase() : ''}${etat.continue ? ' · lecture continue' : ''}</small></span>${ch}</button></div>
+    <div class="rg-g"><button class="rg-l" data-act="reglages-bible">${ic(I_ROUAGE)}<span class="rg-t">Réglages de la Bible<small>${etat.bibAff === 'para' && !paraBloque() ? 'En continu' : 'Verset par verset'} · ${LANGUES1[etat.langue1] || 'Français'}${etat.bilingue ? ' et ' + LANGUES2[etat.langue2].toLowerCase() : ''}${etat.continue ? ' · lecture continue' : ''}</small></span>${ch}</button></div>
     <p class="rg-note">Aussi accessibles par la roulette, en haut de la Bible.</p>
 
     <p class="rg-h">Apparence</p>
@@ -2108,7 +2110,7 @@ function feuilleReglagesBible(seul) {
     <p class="eb gris" style="margin:14px 4px 12px">Taille du texte</p>
     <div style="border-radius:20px;background:var(--gris);padding:18px 16px;display:flex;align-items:center;gap:14px"><span style="font-family:var(--serif);font-size:15px;color:var(--doux)">A</span><input id="taille" type="range" min="14" max="26" step="1" value="${etat.police}" style="flex:1;accent-color:var(--titre)" aria-label="Taille du texte"><span style="font-family:var(--serif);font-size:28px;color:var(--titre)">A</span></div>
     <p id="apercu" style="margin:16px 6px 0;font-family:var(--serif);font-size:${etat.police + 3}px;line-height:1.6;color:var(--texte)">${APERCU[etat.langue1] || APERCU.fr}</p>
-    ${tit('Affichage')}${seg('aff', [['versets', 'Verset par verset'], ['para', 'En continu']], etat.bibAff)}
+    ${tit('Affichage')}<div class="rb-aff">${seg('aff', [['versets', 'Verset par verset'], ['para', 'En continu']], paraBloque() ? 'versets' : etat.bibAff).replace('<button data-v="para"', paraBloque() ? '<button data-v="para" disabled aria-disabled="true"' : '<button data-v="para"')}${paraBloque() ? '<p class="rg-note" style="margin:10px 6px 0">Avec une langue liturgique sous chaque verset, seul l’affichage verset par verset est possible.</p>' : ''}</div>
     ${tit('Fond de lecture')}
     <div class="fb-choix">${[['auto', 'Comme l’app'], ['blanc', 'Blanc'], ['creme', 'Crème'], ['sombre', 'Sombre'], ['noir', 'Noir']].map(([k, t]) => `<button data-fb="${k}" aria-pressed="${etat.fondBible === k}"><span class="fb-${k}">Aa</span><small>${t}</small></button>`).join('')}</div>
     ${tit('Langue du texte')}
@@ -2122,7 +2124,7 @@ function feuilleReglagesBible(seul) {
   if (seul) return html;
   feuille(html, f => {
       const r = $('#taille', f), ap = $('#apercu', f);
-      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 3) + 'px'; ecrire('police', etat.police); $$('.bib-texte,.bib-suite').forEach(v => v.style.fontSize = r.value + 'px'); };
+      r.oninput = () => { etat.police = +r.value; ap.style.fontSize = (+r.value + 3) + 'px'; ecrire('police', etat.police); $$('.bib-texte,.bib-suite').forEach(v => v.style.fontSize = (+r.value + 2) + 'px'); };
       $$('[data-fb]', f).forEach(b => b.onclick = () => { etat.fondBible = b.dataset.fb; ecrire('fondBible', etat.fondBible); $$('[data-fb]', f).forEach(x => x.setAttribute('aria-pressed', x === b)); document.documentElement.classList.add('fb-transition'); appliquerTheme(); setTimeout(() => document.documentElement.classList.remove('fb-transition'), 500); });
       $$('[data-rb]', f).forEach(s => $$('button', s).forEach(b => b.onclick = () => {
         const v = b.dataset.v, nom = s.dataset.rb;
@@ -2140,6 +2142,7 @@ function majReglagesBible() {
   const tmp = document.createElement('div'); tmp.innerHTML = feuilleReglagesBible(true);
   const n = tmp.querySelectorAll('.rb-g'); if (n.length < 2) return;
   const p = g[1].nextElementSibling, q = n[1].nextElementSibling; g[1].replaceWith(n[1]); if (p && q) p.textContent = q.textContent;
+  const a1 = $('#fe .rb-aff'), a2 = tmp.querySelector('.rb-aff'); if (a1 && a2) { a1.replaceWith(a2); $$('button', a2).forEach(b => b.onclick = () => { if (b.disabled) return; etat.bibAff = b.dataset.v; ecrire('bibAff', b.dataset.v); $$('button', a2).forEach(x => x.setAttribute('aria-pressed', x === b)); rendre(); }); }
 }
 /* Choisir un livre : liste classique, le livre touché déplie ses chapitres ; lectures récentes en bas */
 const RECENTES = [['Jean 1', 'jean', 1, 'En cours · verset 2'], ['Psaume 50', 'psautier', 50, 'Hier'], ['Matthieu 5', 'matthieu', 5, 'Il y a 3 jours'], ['Luc 2', 'luc', 2, 'La semaine dernière']];
@@ -2475,7 +2478,10 @@ function action(a, el) {
   if (a.startsWith('com-')) return feuilleCommentaires(+a.slice(4));
   if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');
   if (a.startsWith('surl-')) { const cle = 'Jean 1, ' + (etat.verset + 1), c = a.slice(5); if (etat.surl[cle] === c) delete etat.surl[cle]; else etat.surl[cle] = c; ecrire('surl', etat.surl); dire(etat.surl[cle] ? 'Verset surligné' : 'Surlignage retiré'); return rendre(); }
-  if (a === 'signet') return dire('Signet ajouté à ' + 'Jean 1, ' + (etat.verset + 1));
+  /* signet : le verset est ajouté (ou retiré) ; l'icône se remplit (noir en clair, blanc en sombre) */
+  if (a === 'signet') { const v = etat.verset, i = etat.signets.indexOf(v), ajout = i < 0; if (ajout) etat.signets.push(v); else etat.signets.splice(i, 1); ecrire('signets', etat.signets);
+    el.classList.toggle('a-signet', ajout); el.setAttribute('aria-pressed', ajout); el.setAttribute('aria-label', ajout ? 'Retirer le signet' : 'Ajouter un signet'); el.innerHTML = ajout ? I.signetPlein : I.signet;
+    return dire((ajout ? 'Signet ajouté à ' : 'Signet retiré de ') + 'Jean 1, ' + (v + 1)); }
   if (a === 'note') return feuilleNote();
   if (a === 'copier-verset') { const k = etat.verset; const t = `« ${D.JEAN1.fr[k]} » (Jean 1, ${k + 1})`; navigator.clipboard?.writeText(t).then(() => dire('Verset copié'), () => dire('Copie impossible ici')); return; }
   /* Paramètres */

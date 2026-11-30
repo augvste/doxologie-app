@@ -3045,3 +3045,5 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .rm-pop .radio.rm-mini .rm-txt{min-width:0;overflow:hidden}
 .rm-pop .radio.rm-mini .radio-titre{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
 .rm-pop .radio.rm-mini .radio-direct{background:none;border:0;padding:0;height:auto;box-shadow:none;color:var(--doux);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* réglages de la Bible : choix « En continu » verrouillé (langue liturgique sous chaque verset) */
+.rb-aff .seg button[disabled]{opacity:.35;pointer-events:none}
