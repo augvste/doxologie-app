@@ -1465,7 +1465,7 @@ PAGES.parametres = { haut: 'fermer', rendre() {
 
     <p class="rg-h">Général</p>
     <div class="rg-g">
-      ${lien('data-go="liste-paroisses"', 'eglise', 'Mon église', 'À choisir')}
+      ${lien('data-go="liste-paroisses"', 'eglise', 'Mon église', 'À choisir').replace(ic(ICO.eglise), '<span class="rg-i"><span class="ico-paroisse" style="width:18px;height:18px"></span></span>')}
       ${menu('langue', 'Langue', 'langue', [['fr', 'Français'], ['en', 'English']], etat.langue === 'en' ? 'en' : 'fr')}
     </div>
 
@@ -1998,6 +1998,12 @@ function feuilleJeune(j) {
     <button class="sig-envoyer" data-ferme>Fermer</button>`);
 }
 /* fermeture de la sélection : le panneau redescend, la barre et le surlignage s'effacent, puis la page se remet */
+/* Bible : un verset est sélectionné et on fait défiler le texte (plus de 50 px) : la sélection et ses menus se ferment */
+let versetY = null;
+defile.addEventListener('scroll', () => {
+  if (route.nom !== 'bible' || etat.verset == null || versetY == null || $('#fe')) return;
+  if (Math.abs(defile.scrollTop - versetY) > 50) { versetY = null; fermerVerset(); }
+}, { passive: true });
 function fermerVerset() {
   const p = $('#surcouche .bib-sel'), b = $('#defile .bib-barre.fixe'), v = $('#defile .verset.choisi');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) { etat.verset = null; return rendre(); }
@@ -2454,7 +2460,7 @@ function action(a, el) {
       z.classList.remove('vr-entre'); void z.offsetWidth; z.classList.add('vr-entre'); z.style.opacity = 1;
       setTimeout(() => { z.style.minHeight = ''; }, 900); }, 280); return; }
   /* Bible */
-  if (a.startsWith('verset-')) { const k = +a.slice(7); ecrire('lecture', k); if (etat.verset === k) return fermerVerset(); etat.selAnim = etat.verset == null; etat.verset = k; return rendre(); }
+  if (a.startsWith('verset-')) { const k = +a.slice(7); ecrire('lecture', k); if (etat.verset === k) return fermerVerset(); etat.selAnim = etat.verset == null; etat.verset = k; rendre(); requestAnimationFrame(() => { versetY = defile.scrollTop; }); return; }
   if (a === 'deselect') return fermerVerset();
   if (a.startsWith('aller-verset-')) { const k = +a.slice(13); fermerFeuille(true); etat.selAnim = true; etat.verset = k; aller('bible'); rendre(); setTimeout(() => { const v = $(`#defile .verset[data-act="verset-${k}"]`); if (v) defile.scrollTo({ top: defile.scrollTop + v.getBoundingClientRect().top - defile.getBoundingClientRect().top - 180, behavior: 'smooth' }); }, 80); return; }
   if (a === 'sauvegardes') return feuilleSauvegardes();
