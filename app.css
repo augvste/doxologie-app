@@ -3152,3 +3152,7 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .heros2 .pile-blocs>.bloc.on .corps{animation:hs-doux 1.8s cubic-bezier(.25,.1,.25,1) 1.7s backwards}
 .heros2-points i{transition:width .55s ease,background .55s ease}
 @media (prefers-reduced-motion:reduce){.heros2 .pile-blocs>.bloc.on .h-saint,.heros2 .pile-blocs>.bloc.on h1 em,.heros2 .pile-blocs>.bloc.on .corps{animation-name:hs-fade}}
+
+/* Bible : bouton Livres collé à « Jean 1 », le tout à gauche ; outils à droite */
+.bib-barre:not(.fixe){grid-template-columns:auto auto minmax(0,1fr);column-gap:8px}
+.bib-barre:not(.fixe)>.bib-ref-btn{justify-self:start}
