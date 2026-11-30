@@ -3156,3 +3156,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* Bible : bouton Livres collé à « Jean 1 », le tout à gauche ; outils à droite */
 .bib-barre:not(.fixe){grid-template-columns:auto auto minmax(0,1fr);column-gap:8px}
 .bib-barre:not(.fixe)>.bib-ref-btn{justify-self:start}
+
+/* Bible : l'icône Livres et « Jean 1 » dans une seule capsule */
+.bib-barre:not(.fixe){grid-template-columns:auto minmax(0,1fr)}
+.bib-barre:not(.fixe) .bib-ref-btn button.bib-livres{padding:0 6px 0 14px}
+.bib-barre:not(.fixe) .bib-ref-btn button.bib-livres svg{opacity:1}
+.bib-barre:not(.fixe) .bib-ref-btn button.bib-livres+button{padding:0 11px 0 6px}
