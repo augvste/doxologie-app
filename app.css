@@ -3216,3 +3216,11 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 
 /* Bible : texte et icônes des boutons du haut en noir (clair) / blanc (sombre) ; les capsules restent grises */
 .bib-barre:not(.fixe) .bib-ref-btn button:not(.bib-livres),.bib-barre:not(.fixe) .bib-droite button{color:var(--titre)}
+
+/* Bible sur iPhone : la barre « Jean 1 » ne descend plus sous la zone de l'heure (la barre du logo ne bouge pas non plus),
+   et le fond est plein derrière les boutons : le texte ne se voit plus entre eux en faisant défiler */
+@media (max-width:620px){.app:has(.haut[data-page="bible"]) .defile{padding-top:0}}
+.bib-barre:not(.fixe){background:linear-gradient(var(--fond) calc(100% - 12px),color-mix(in srgb,var(--fond) 0%,transparent));padding-bottom:16px;margin-bottom:-12px}
+
+/* Calendrier : nom de la fête du jour en police normale (sans italique), blanc en sombre, noir en clair */
+.cal-fete{font-family:var(--sans);font-style:normal;font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.01em;color:var(--titre);margin-top:6px}

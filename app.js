@@ -184,6 +184,8 @@ function flouFond() {
   {
     const fp = document.getElementById('fond-page'); if (!fp) return;
     const net = fp.querySelector('[data-fond]'), flou = fp.querySelector('.fond-flou'); if (!net || !flou) return;
+    /* plus de flou progressif : le fond garde le léger flou de l'arrivée sur la page, sans changer en faisant défiler */
+    flou.style.setProperty('--flou', 0); net.style.setProperty('--net', 1); fp.style.opacity = ''; return;
     const t = Math.max(0, Math.min(1, (defile.scrollTop - 140) / 320)), e = t * t * (3 - 2 * t);
     flou.style.setProperty('--flou', e);
     net.style.setProperty('--net', 1 - e * .6);
