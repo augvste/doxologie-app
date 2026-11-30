@@ -1350,10 +1350,11 @@ PAGES.prieres = { onglet: 'prieres', rendre() {
 PAGES.priere = { onglet: 'prieres', haut: 'retour', image: true, rendre(id) {
   const p = D.PRIERES[id] || D.PRIERES.initiales;
   /* un bloc : [texte, mention rouge (« 3 fois »), 'rubrique'] ; lettrine sur la première longue prière de chaque partie */
-  const partie = blocs => { let lettre = false; return blocs.map(b => {
+  /* lettrine : sur la première longue prière ; s'il n'y en a pas (prière courte), sur la première prière */
+  const partie = blocs => { const priere = blocs.filter(b => b[2] !== 'rubrique'), cible = priere.find(b => b[0].length > 80) || priere[0]; return blocs.map(b => {
     if (b[2] === 'rubrique') return `<p class="pr-rub">${esc(b[0])}</p>`;
     const note = b[1] ? ` <em class="pr-fois">${esc(b[1])}</em>` : '';
-    if (!lettre && b[0].length > 80) { lettre = true; return `<p class="pr-p pr-p1">${lettrine(b[0][0])}${esc(b[0].slice(1))}${note}</p>`; }
+    if (b === cible) { return `<p class="pr-p pr-p1">${lettrine(b[0][0])}${esc(b[0].slice(1))}${note}</p>`; }
     return `<p class="pr-p">${esc(b[0])}${note}</p>`; }).join(''); };
   const sep = (t) => `<div class="pr-sep" aria-hidden="true"><i></i>✣<i></i></div>${t ? `<h2 class="pr-h2">${esc(t)}</h2>` : ''}`;
   const sections = [];

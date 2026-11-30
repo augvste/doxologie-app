@@ -312,7 +312,7 @@ const PRIERES = {
   ] },
   jesus: { titre: 'Prière de Jésus', sous: 'La prière du cœur', image: 'v/ecritures-manuscrit.jpg', blocs: [
     ['Seigneur Jésus-Christ, Fils de Dieu, aie pitié de moi, pécheur.'],
-    ['On la répète lentement, à tout moment de la journée, en gardant l’attention dans le cœur : en marchant, au travail, avant de s’endormir.']
+    ['On la répète lentement, à tout moment de la journée, en gardant l’attention dans le cœur : en marchant, au travail, avant de s’endormir.', '', 'rubrique']
   ] },
   rejouisToi: { titre: 'Réjouis-toi, Mère de Dieu', image: 'v/il-est-digne.jpg', blocs: [
     ['Mère de Dieu et Vierge, réjouis-toi, Marie pleine de grâce, le Seigneur est avec toi.'],
@@ -326,7 +326,7 @@ const PRIERES = {
     ['Seigneur et Maître de ma vie, ne m’abandonne pas à l’esprit d’oisiveté, de découragement, de domination et de vaines paroles.'],
     ['Accorde plutôt à ton serviteur un esprit de chasteté, d’humilité, de patience et d’amour.'],
     ['Oui, Seigneur et Roi, donne-moi de voir mes fautes et de ne pas juger mon frère, car tu es béni aux siècles des siècles. Amen.'],
-    ['Après chacune des trois demandes, on fait une grande métanie (prosternation).']
+    ['Après chacune des trois demandes, on fait une grande métanie (prosternation).', '', 'rubrique']
   ] },
   defunts: { titre: 'Prière pour les défunts', image: 'v/defunts-calice.jpg', blocs: [
     ['Souviens-toi, Seigneur, de l’âme de ton serviteur (de ta servante) N., qui s’est endormi(e) dans l’espérance de la résurrection et de la vie éternelle.'],
