@@ -310,6 +310,33 @@ const PRIERES = {
     ['Garde-nous de tout mal, de tout danger et de toute mauvaise rencontre ; conduis-nous en paix et en bonne santé, et ramène-nous sains et saufs.'],
     ['Car tu es notre guide et notre gardien, et nous te rendons gloire, avec ton Père éternel et ton très saint, bon et vivifiant Esprit, maintenant et toujours, et aux siècles des siècles. Amen.']
   ] },
+  jesus: { titre: 'Prière de Jésus', sous: 'La prière du cœur', image: 'v/ecritures-manuscrit.jpg', blocs: [
+    ['Seigneur Jésus-Christ, Fils de Dieu, aie pitié de moi, pécheur.'],
+    ['On la répète lentement, à tout moment de la journée, en gardant l’attention dans le cœur : en marchant, au travail, avant de s’endormir.']
+  ] },
+  rejouisToi: { titre: 'Réjouis-toi, Mère de Dieu', image: 'v/il-est-digne.jpg', blocs: [
+    ['Mère de Dieu et Vierge, réjouis-toi, Marie pleine de grâce, le Seigneur est avec toi.'],
+    ['Tu es bénie entre les femmes, et le fruit de ton sein est béni, car tu as enfanté le Sauveur de nos âmes.']
+  ] },
+  ange: { titre: 'Prière à l’ange gardien', image: 'v/radio-ange.jpg', blocs: [
+    ['Saint ange de Dieu, mon gardien, toi qui m’as été donné du ciel pour me protéger, je te prie avec ferveur :'],
+    ['éclaire-moi aujourd’hui, garde-moi de tout mal, guide-moi vers le bien et conduis-moi sur le chemin du salut. Amen.']
+  ] },
+  ephrem: { titre: 'Prière de saint Éphrem', sous: 'Surtout pendant le Carême', image: 'v/cal-coupole.jpg', blocs: [
+    ['Seigneur et Maître de ma vie, ne m’abandonne pas à l’esprit d’oisiveté, de découragement, de domination et de vaines paroles.'],
+    ['Accorde plutôt à ton serviteur un esprit de chasteté, d’humilité, de patience et d’amour.'],
+    ['Oui, Seigneur et Roi, donne-moi de voir mes fautes et de ne pas juger mon frère, car tu es béni aux siècles des siècles. Amen.'],
+    ['Après chacune des trois demandes, on fait une grande métanie (prosternation).']
+  ] },
+  defunts: { titre: 'Prière pour les défunts', image: 'v/cal-coupole2.jpg', blocs: [
+    ['Souviens-toi, Seigneur, de l’âme de ton serviteur (de ta servante) N., qui s’est endormi(e) dans l’espérance de la résurrection et de la vie éternelle.'],
+    ['Avec les saints, ô Christ, donne le repos à son âme, là où il n’y a ni douleur, ni tristesse, ni gémissement, mais la vie sans fin.'],
+    ['Mémoire éternelle !']
+  ] },
+  etude: { titre: 'Avant l’étude ou le travail', image: 'v/saints-copistes.webp', blocs: [
+    ['Seigneur très bon, envoie-nous la grâce de ton Esprit Saint, qui donne l’intelligence et affermit nos forces,'],
+    ['afin que, attentifs à ce que nous apprenons et à ce que nous faisons, nous grandissions pour ta gloire, pour la joie de nos proches et pour le bien de l’Église et de tous. Amen.']
+  ] },
   symbole: { titre: 'Credo', sous: 'Symbole de la foi', image: 'v/credo-main.jpg', blocs: [
     ['Je crois en un seul Dieu, Père tout-puissant, créateur du ciel et de la terre, de toutes les choses visibles et invisibles ;'],
     ['et en un seul Seigneur, Jésus-Christ, le Fils unique de Dieu, né du Père avant tous les siècles, Lumière de Lumière, vrai Dieu de vrai Dieu, engendré, non créé, consubstantiel au Père, par qui tout a été fait ;'],
