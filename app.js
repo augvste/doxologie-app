@@ -1088,7 +1088,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const B = D.JEAN1, sel = etat.verset, para = etat.bibAff === 'para' && !paraBloque(); /* langue liturgique sous chaque verset : verset par verset seulement */
   const L2 = B[etat.langue2] || B.la, nomL2 = LANGUES2[etat.langue2] || 'Latin';
   const anim = etat.selAnim; etat.selAnim = false; /* animation d'ouverture seulement quand on vient de choisir un verset */
-  const nc = sel == null ? 0 : nbCom(sel);
+  const selL = selV(), nc = selL.reduce((n, k) => n + nbCom(k), 0);
   const barre = sel == null
     ? `
        <span style="flex:1"></span>
@@ -1099,7 +1099,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
          <button data-act="sauvegardes" aria-label="Signets">${sv('<path d="M7 3.8h10a.8.8 0 01.8.8v15.6l-5.8-4-5.8 4V4.6a.8.8 0 01.8-.8z"/>', 19)}</button>
          <button data-act="reglages-bible" aria-label="Réglages de la Bible">${I.rouage}</button>
        </div>`
-    : `<button class="btn-gris bib-ref" data-act="deselect"><span class="fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>Jean 1, ${sel + 1}</button>
+    : `<button class="btn-gris bib-ref" data-act="deselect"><span class="fermer">${sv('<path d="M6 6l12 12M18 6L6 18"/>', 16)}</span>${refV(selL)}</button>
        <span style="flex:1"></span>
        ${nc ? `<button class="btn-gris bib-com" data-act="commentaires"><span class="bib-com-av"><img src="v/m-cyrille.jpg" alt=""><img src="v/m-chrysostome.jpg" alt=""></span>Commentaires <span class="bib-com-n">${nc}</span>${sv('<path d="M9 5l7 7-7 7"/>', 14)}</button>`
            : `<span class="bib-com bib-com-vide">Pas de commentaire</span>`}`;
@@ -1109,7 +1109,7 @@ PAGES.bible = { onglet: 'bible', rendre() {
   const vs = B.fr.map((t, k) => {
     const cle = 'Jean 1, ' + (k + 1), c = etat.surl[cle];
     const texte = etat.latinSeul ? L2[k] : etat.langue1 === 'en' ? B.en[k] : t;
-    const v = `<span class="verset${sel === k ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.notes[cle] ? `<span class="v-note">${I.notePlein}</span>` : ''}${nbCom(k) ? icCom(k) : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la" lang="${etat.langue2}">${esc(L2[k])}</span>` : ''}</span>`;
+    const v = `<span class="verset${selL.includes(k) ? ' choisi' + (anim ? ' anim' : '') : ''}${c ? ' surl-' + c : ''}" data-act="verset-${k}"><sup>${k + 1}</sup>${esc(texte)}${etat.notes[cle] ? `<span class="v-note">${I.notePlein}</span>` : ''}${nbCom(k) ? icCom(k) : ''}${etat.bilingue && !etat.latinSeul ? `<span class="la" lang="${etat.langue2}">${esc(L2[k])}</span>` : ''}</span>`;
     if (!para) return v;
     const debut = k in SECTIONS, fin = k + 1 === B.fr.length || (k + 1) in SECTIONS;
     return (debut ? (k ? '<p class="bp">' : `<h3 class="bp-titre">${SECTIONS[0]}</h3><p class="bp">`) : '') + v + (fin ? '</p>' : ' ');
@@ -1122,11 +1122,11 @@ PAGES.bible = { onglet: 'bible', rendre() {
   <div class="pad bib-fin bib-fin0${etat.continue ? ' cache' : ''}"><p class="eb">Fin du chapitre 1</p><div class="bib-fin-b"><button data-go="chapitres-jean">${sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>', 17)}Chapitres de Jean</button><button data-go="livres">${sv('<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.3-3.6.9z"/>', 17)}Tous les livres</button></div></div>
   ${sel == null ? `<button data-fixe class="bib-fl" style="left:16px;opacity:.55" data-act="bientot" aria-label="Chapitre précédent">${I.gauche}</button><button data-fixe class="bib-fl" style="right:16px" data-act="chap-suivant" aria-label="Chapitre suivant">${I.droite}</button>`
   : `<div data-fixe class="bib-sel${anim ? ' anim' : ''}">
-      <div class="bib-sel-latin"><p class="bib-sur" style="margin:0 0 6px">${nomL2}</p><p lang="${etat.langue2}"><sup>${sel + 1}</sup>${esc(L2[sel])}</p></div>
+      <div class="bib-sel-latin"><p class="bib-sur" style="margin:0 0 6px">${nomL2}</p><p lang="${etat.langue2}">${selL.map(k => `<sup>${k + 1}</sup>${esc(L2[k])}`).join(' ')}</p></div>
       <div class="bib-sel-outils">
-        ${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" data-act="surl-${c}" aria-label="Surligner en ${c}" aria-pressed="${etat.surl['Jean 1, ' + (sel + 1)] === c}" style="background:${{ jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' }[c]}"></button>`).join('')}
+        ${['jaune', 'vert', 'rose', 'bleu'].map(c => `<button class="rond-couleur" data-act="surl-${c}" aria-label="Surligner en ${c}" aria-pressed="${selL.every(k => etat.surl['Jean 1, ' + (k + 1)] === c)}" style="background:${{ jaune: '#f5d660', vert: '#9fd6a8', rose: '#f0b3c6', bleu: '#a9c6f0' }[c]}"></button>`).join('')}
         <span class="bib-sel-sep"></span>
-        ${(() => { const a = etat.signets.includes(sel); return `<button class="ib${a ? ' a-signet' : ''}" data-act="signet" aria-label="${a ? 'Retirer le signet' : 'Ajouter un signet'}" aria-pressed="${a}">${a ? I.signetPlein : I.signet}</button>`; })()}<button class="ib${aNote ? ' a-note' : ''}" data-act="note" aria-label="${aNote ? 'Modifier la note' : 'Ajouter une note'}">${aNote ? I.notePlein : I.note}</button><button class="ib" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" data-act="partager" aria-label="Partager">${I.partage}</button>
+        ${(() => { const a = selL.every(k => etat.signets.includes(k)); return `<button class="ib${a ? ' a-signet' : ''}" data-act="signet" aria-label="${a ? 'Retirer le signet' : 'Ajouter un signet'}" aria-pressed="${a}">${a ? I.signetPlein : I.signet}</button>`; })()}<button class="ib${aNote ? ' a-note' : ''}" data-act="note" aria-label="${aNote ? 'Modifier la note' : 'Ajouter une note'}">${aNote ? I.notePlein : I.note}</button><button class="ib" data-act="copier-verset" aria-label="Copier">${I.copier}</button><button class="ib" data-act="partager" aria-label="Partager">${I.partage}</button>
       </div></div>`}`;
 } };
 
@@ -1778,6 +1778,9 @@ function fermerFeuille(anime) {
 /* ---------- compte (démo : rien n'est envoyé, le mot de passe n'est jamais gardé) ---------- */
 /* saints proposés comme patron : d'abord ceux dont on a l'icône (elle devient la photo de profil) */
 /* nombre de commentaires patristiques par verset (démo) */
+/* Bible : plusieurs versets peuvent être choisis (le premier touché + ceux ajoutés ensuite) */
+const selV = () => etat.verset == null ? [] : [...new Set([etat.verset, ...(etat.plus || [])])].sort((a, b) => a - b);
+const refV = l => { const g = []; l.forEach(k => { const d = g[g.length - 1]; if (d && k === d[1] + 1) d[1] = k; else g.push([k, k]); }); return 'Jean 1, ' + g.map(([a, b]) => a === b ? a + 1 : `${a + 1}-${b + 1}`).join(', '); };
 const nbCom = k => k === 0 ? 18 : [0, 3, 5, 0, 2, 4, 0, 1, 6, 0, 3, 2, 0, 7][k % 14];
 const SAINTS_PATRONS = () => {
   const l = [];
@@ -2227,16 +2230,15 @@ function feuilleChapitres(id) {
     f => f.classList.add('feuille-chap'));
 }
 function feuilleCommentaires(k) {
-  const v = k ?? etat.verset ?? 0, n = nbCom(v);
-  const coms = D.COMMENTAIRES.slice(0, Math.max(1, Math.min(n, D.COMMENTAIRES.length)));
-  feuille(`${teteFeuille('La Bible', 'Commentaires patristiques', '')}
-    <div class="cp-verset"><small>Jean 1, ${v + 1}</small><p>${esc(D.JEAN1.fr[v])}</p></div>
-    <p class="cp-n">${n} commentaire${n > 1 ? 's' : ''}</p>
-    ${coms.map((c, i) => `<article class="cp-carte">
+  const l = k != null ? [k] : (selV().length ? selV() : [0]), avec = l.filter(v => nbCom(v) > 0), n = l.reduce((t, v) => t + nbCom(v), 0);
+  const cartes = v => { const m = nbCom(v), N = D.COMMENTAIRES.length; return Array.from({ length: Math.min(m, N) }, (_, j) => { const i = (j + v) % N, c = D.COMMENTAIRES[i]; return `<article class="cp-carte">
       <div class="cp-tete"><img src="${c.image}" alt=""><span><b>${esc(c.auteur)}</b><small>${esc(c.oeuvre)}</small></span></div>
-      ${c.texte ? `<p class="cp-tx">${esc(c.texte)}</p><div class="cp-pied"><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`
-        : `<p class="cp-vide">Le texte de ce commentaire sera bientôt disponible.</p><div class="cp-pied"><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>`}
-    </article>`).join('')}`,
+      ${c.texte ? `<p class="cp-tx">${esc(c.texte)}</p>` : `<p class="cp-vide">Le texte de ce commentaire sera bientôt disponible.</p>`}<div class="cp-pied"><button class="cp-lien" data-act="com-plein-${v}-${i}">Commentaire complet ${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button></div>
+    </article>`; }).join(''); };
+  feuille(`${teteFeuille('La Bible', 'Commentaires patristiques', '')}
+    <div class="cp-verset"><small>${refV(l)}</small><p>${l.map(v => (l.length > 1 ? `<sup>${v + 1}</sup>` : '') + esc(D.JEAN1.fr[v])).join(' ')}</p></div>
+    <p class="cp-n">${n} commentaire${n > 1 ? 's' : ''}</p>
+    ${l.length > 1 ? avec.map(v => `<p class="cp-groupe">Verset ${v + 1}<span>${nbCom(v)}</span></p>${cartes(v)}`).join('') : cartes(l[0])}`,
     f => {
       f.classList.add('feuille-cp');
       $$('.cp-suite', f).forEach(b => b.onclick = () => { const p = b.closest('.cp-carte').querySelector('.cp-tx'), h0 = p.getBoundingClientRect().height, o = p.classList.toggle('ouvert'); deplierDoux(p, h0); b.textContent = o ? 'Réduire' : 'Lire la suite'; });
@@ -2462,9 +2464,15 @@ function action(a, el) {
       z.classList.remove('vr-entre'); void z.offsetWidth; z.classList.add('vr-entre'); z.style.opacity = 1;
       setTimeout(() => { z.style.minHeight = ''; }, 900); }, 280); return; }
   /* Bible */
-  if (a.startsWith('verset-')) { const k = +a.slice(7); ecrire('lecture', k); if (etat.verset === k) return fermerVerset(); etat.selAnim = etat.verset == null; etat.verset = k; rendre(); requestAnimationFrame(() => { versetY = defile.scrollTop; }); return; }
+  if (a.startsWith('verset-')) { const k = +a.slice(7); ecrire('lecture', k);
+    /* menu ouvert : toucher un autre verset l'ajoute à la sélection, toucher un verset choisi le retire */
+    if (etat.verset != null) { const l = selV();
+      if (l.includes(k)) { if (l.length === 1) return fermerVerset(); const r = l.filter(x => x !== k); etat.verset = r[0]; etat.plus = r.slice(1); }
+      else etat.plus = [...(etat.plus || []).filter(x => x !== etat.verset), k];
+      return rendre(); }
+    etat.selAnim = true; etat.plus = []; etat.verset = k; rendre(); requestAnimationFrame(() => { versetY = defile.scrollTop; }); return; }
   if (a === 'deselect') return fermerVerset();
-  if (a.startsWith('aller-verset-')) { const k = +a.slice(13); fermerFeuille(true); etat.selAnim = true; etat.verset = k; aller('bible'); rendre(); setTimeout(() => { const v = $(`#defile .verset[data-act="verset-${k}"]`); if (v) defile.scrollTo({ top: defile.scrollTop + v.getBoundingClientRect().top - defile.getBoundingClientRect().top - 180, behavior: 'smooth' }); }, 80); return; }
+  if (a.startsWith('aller-verset-')) { const k = +a.slice(13); fermerFeuille(true); etat.selAnim = true; etat.plus = []; etat.verset = k; aller('bible'); rendre(); setTimeout(() => { const v = $(`#defile .verset[data-act="verset-${k}"]`); if (v) defile.scrollTo({ top: defile.scrollTop + v.getBoundingClientRect().top - defile.getBoundingClientRect().top - 180, behavior: 'smooth' }); }, 80); return; }
   if (a === 'sauvegardes') return feuilleSauvegardes();
   if (a.startsWith('sauv-onglet-')) { etat.ongletSauv = a.slice(12); return majSauv(); }
   if (a.startsWith('sauv-')) { const f = a.slice(5); if (f === 'favoris') return dire('Favoris : bientôt'); etat.filtreSauv = f; return $('#fe .sv-liste') ? majSauv() : feuilleSauvegardes(); }
@@ -2485,13 +2493,13 @@ function action(a, el) {
   if (a.startsWith('com-plein-')) { const [v, i] = a.slice(10).split('-').map(Number); return feuilleCommentaire(v, i); }
   if (a.startsWith('com-')) return feuilleCommentaires(+a.slice(4));
   if (a === 'chap-suivant') return dire('Démo : seul Jean 1 est disponible');
-  if (a.startsWith('surl-')) { const cle = 'Jean 1, ' + (etat.verset + 1), c = a.slice(5); if (etat.surl[cle] === c) delete etat.surl[cle]; else etat.surl[cle] = c; ecrire('surl', etat.surl); dire(etat.surl[cle] ? 'Verset surligné' : 'Surlignage retiré'); return rendre(); }
+  if (a.startsWith('surl-')) { const l = selV(), c = a.slice(5), cles = l.map(k => 'Jean 1, ' + (k + 1)), tous = cles.every(x => etat.surl[x] === c); cles.forEach(x => { if (tous) delete etat.surl[x]; else etat.surl[x] = c; }); ecrire('surl', etat.surl); dire(tous ? 'Surlignage retiré' : l.length > 1 ? 'Versets surlignés' : 'Verset surligné'); return rendre(); }
   /* signet : le verset est ajouté (ou retiré) ; l'icône se remplit (noir en clair, blanc en sombre) */
-  if (a === 'signet') { const v = etat.verset, i = etat.signets.indexOf(v), ajout = i < 0; if (ajout) etat.signets.push(v); else etat.signets.splice(i, 1); ecrire('signets', etat.signets);
+  if (a === 'signet') { const l = selV(), ajout = !l.every(k => etat.signets.includes(k)); l.forEach(k => { const i = etat.signets.indexOf(k); if (ajout && i < 0) etat.signets.push(k); if (!ajout && i >= 0) etat.signets.splice(i, 1); }); ecrire('signets', etat.signets);
     el.classList.toggle('a-signet', ajout); el.setAttribute('aria-pressed', ajout); el.setAttribute('aria-label', ajout ? 'Retirer le signet' : 'Ajouter un signet'); el.innerHTML = ajout ? I.signetPlein : I.signet;
-    return dire((ajout ? 'Signet ajouté à ' : 'Signet retiré de ') + 'Jean 1, ' + (v + 1)); }
+    return dire((ajout ? 'Signet ajouté à ' : 'Signet retiré de ') + refV(l)); }
   if (a === 'note') return feuilleNote();
-  if (a === 'copier-verset') { const k = etat.verset; const t = `« ${D.JEAN1.fr[k]} » (Jean 1, ${k + 1})`; navigator.clipboard?.writeText(t).then(() => dire('Verset copié'), () => dire('Copie impossible ici')); return; }
+  if (a === 'copier-verset') { const l = selV(); const t = `« ${l.map(k => D.JEAN1.fr[k]).join(' ')} » (${refV(l)})`; navigator.clipboard?.writeText(t).then(() => dire(l.length > 1 ? 'Versets copiés' : 'Verset copié'), () => dire('Copie impossible ici')); return; }
   /* Paramètres */
   if (a.startsWith('notif-')) { const k = a.slice(6); etat.notifs[k] = !etat.notifs[k]; ecrire('notifs', etat.notifs); el.setAttribute('aria-checked', etat.notifs[k]); $(`[data-heure-de="${k}"]`)?.classList.toggle('eteint', !etat.notifs[k]); return; }
   if (a.startsWith('bibtaille-')) { const n = +a.slice(10); if (n >= 14 && n <= 26) { etat.police = n; ecrire('police', n); } return; }
