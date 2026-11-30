@@ -211,8 +211,7 @@ function calerBarreBible() {
   const y = (r.top + r.height / 2 - defile.getBoundingClientRect().top) / k - (parseFloat(getComputedStyle(defile).paddingTop) || 0);
   if (y > 20 && y < 200) document.documentElement.style.setProperty('--bib-haut', Math.round(y + 17) + 'px');
 }
-addEventListener('resize', () => requestAnimationFrame(calerBarreBible));
-document.fonts?.ready.then(() => setTimeout(calerBarreBible, 50));
+/* (mesure abandonnée : la position suit la zone de l'heure en CSS) */
 function barreHaut(cfg) {
   const logo = `<button class="logo" data-go="aujourdhui" aria-label="Doxologie, accueil"><img src="v/logo-couleur.svg" alt=""><span>Doxologie</span></button>`;
   let g = cfg.sansLogo ? '<span aria-hidden="true"></span>' : logo, d = '';
@@ -2655,7 +2654,7 @@ function rendre(nouvellePage) {
   if (nouvellePage) { fermerFeuille(); fermerRadioPop(); $$('.voile-modal').forEach(m => m.remove()); }
   app.classList.toggle('sombre-force', !!P.sombre);
   barreHaut(P); barreOnglets(P.onglet); $('#haut').dataset.page = route.nom;
-  if (route.nom === 'bible') requestAnimationFrame(calerBarreBible);
+
   defile.style.overflowY = P.plein ? 'hidden' : '';
   defile.style.paddingBottom = P.plein ? '0' : '';
   /* changement d'onglet sur la carte : pas de fondu de page, seule la pastille glisse */

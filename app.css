@@ -3236,3 +3236,8 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .app .haut:not(.sur-image) .ib.ib-profil{border-radius:50%;background:rgba(120,120,128,.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(0,0,0,.04);color:var(--titre)}
 :root[data-dx="sombre"] .app .haut:not(.sur-image) .ib.ib-profil{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.08)}
 .app .haut .ib.ib-profil{border-radius:50%}
+
+/* Bible : barre « Jean 1 » un peu plus bas (davantage sur iPhone, selon la zone de l'heure), et le texte aussi */
+:root{--bib-haut:calc(96px + env(safe-area-inset-top,0px) * .45)}
+.bib-barre:not(.fixe){padding-bottom:26px;margin-bottom:-12px}
+.bib-barre.fixe{padding-bottom:14px}
