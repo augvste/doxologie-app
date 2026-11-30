@@ -2996,4 +2996,4 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .egl-lien:first-child{margin-top:0}
 .egl-lien svg{flex:none;width:18px;height:18px;color:var(--doux)}
 .ep-ouvrir{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
-
+.fiche-ouvre{cursor:pointer}
