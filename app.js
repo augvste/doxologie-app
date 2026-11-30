@@ -2907,6 +2907,8 @@ if (!lire('tuto', false)) {
   const tic = () => { try { if (navigator.vibrate) navigator.vibrate(8); else sw.click(); } catch (e) {} };
   /* retour haptique quand on active ou désactive un réglage (interrupteurs, choix des sélecteurs, menus déroulants, heure) */
   document.addEventListener('click', e => { if (e.target.closest('.inter, [role="switch"], .seg button, .seg [role="radio"]')) tic(); }, true);
+  /* Bible, verset choisi : retour haptique pour copier, mettre en signet, écrire une note, partager */
+  document.addEventListener('click', e => { if (e.target.closest('[data-act="copier-verset"], [data-act="signet"], [data-act="note"], [data-act="partager"]')) tic(); }, true);
   document.addEventListener('change', e => { if (e.target.matches('select, input[type="time"]')) tic(); }, true);
   let el = null, x0 = 0, y0 = 0, t0 = 0, anim = null;
   const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
