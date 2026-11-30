@@ -2957,17 +2957,43 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* page d'un saint des Gaules : lettrine ornée au début du texte */
 .gv-p1 .lettrine.orne{margin-top:4px}
 
-/* ===== Barre du haut et menu du bas comme l'app native (repris des images App Store) ===== */
+/* ===== Barre du haut comme l'app native (repris des images App Store) ; le menu du bas reste comme avant (blanc, sans doré) ===== */
 .haut .logo img{width:34px;height:34px}
 .haut .logo span{font-size:27px}
 .haut .logo{margin-left:5px}
 .haut .ib svg,.haut .ib svg *{stroke-width:1.6px}
-.onglets{border-radius:28px}
-.onglets .lib{font-weight:500;font-size:9.8px;letter-spacing:0}
-.onglets .ico{width:25px;height:25px}
-.onglets button[aria-current="page"] .ico{background:#e2b23b}
-.onglets button[aria-current="page"] .lib,:root[data-dx="sombre"] .onglets button[aria-current="page"] .lib{font-weight:500}
-/* ouverture de l'app : le texte du premier saint attend que son image soit presque apparue (« Saint » ne précède plus le fond) */
-.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .h-saint{animation-delay:1.6s}
-.app.heros-ouverture .heros2 .pile-blocs>.bloc.on h1 em{animation-delay:1.9s}
-.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .corps{animation-delay:2.4s}
+/* ouverture de l'app : le texte du premier saint apparaît dès que son image a fini d'apparaître (fondu de 0,45 s + 1,4 s) (« Saint » ne précède plus le fond) */
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .h-saint{animation-delay:1.85s}
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on h1 em{animation-delay:2.15s}
+.app.heros-ouverture .heros2 .pile-blocs>.bloc.on .corps{animation-delay:2.65s}
+/* ---------- Page d'une église (depuis la carte ou la liste) ---------- */
+.egl{padding-bottom:150px}
+.egl-heros{position:relative;height:460px;overflow:hidden}
+.egl-heros img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;-webkit-mask-image:linear-gradient(#000 0,#000 52%,rgba(0,0,0,.7) 70%,rgba(0,0,0,.25) 86%,transparent);mask-image:linear-gradient(#000 0,#000 52%,rgba(0,0,0,.7) 70%,rgba(0,0,0,.25) 86%,transparent)}
+.egl-heros::before{content:"";position:absolute;inset:0 0 auto;height:110px;z-index:1;background:linear-gradient(rgba(0,0,0,.32),transparent)}
+.egl-tete{position:relative;z-index:2;margin-top:-92px}
+.egl-jur{margin:0;font:700 11.5px/1.55 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--doux)}
+.egl-jur span{font-weight:500;color:var(--pale)}
+.egl-nom{margin:10px 0 0;font:700 34px/1.08 var(--sans);letter-spacing:-.025em;color:var(--titre);text-wrap:balance}
+.egl-credit{margin:10px 0 0;font-size:13px;color:var(--pale)}
+.egl-info{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:16px;color:var(--doux)}
+.egl-info+.egl-info{margin-top:10px}
+.egl-info svg{flex:none;color:var(--doux)}
+.egl-moi{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px 0 18px;margin-top:22px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);color:var(--titre);font:600 16px/1 var(--sans);transition:background .25s,color .25s}
+.egl-moi.on{background:var(--titre);color:var(--fond);border-color:var(--titre)}
+.egl-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:20px}
+.egl-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:76px;border-radius:20px;border:1px solid var(--trait);background:var(--carte);color:var(--titre);text-decoration:none;font:600 13.5px/1 var(--sans)}
+.egl-act svg{width:22px;height:22px}
+.egl-act-off{opacity:.38}
+.egl-adr{margin:26px 0 0;font:500 20px/1.4 var(--serif);color:var(--titre)}
+.egl-h{margin:32px 0 10px;font:600 12.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--doux)}
+.egl-carte{border-radius:20px;background:var(--carte);border:1px solid var(--trait);overflow:hidden}
+:root[data-dx="clair"] .egl-carte{box-shadow:0 6px 18px -14px rgba(0,0,0,.25)}
+.egl-l{padding:14px 18px}
+.egl-l+.egl-l{border-top:1px solid var(--trait)}
+.egl-cl{display:block;font:500 18px/1.35 var(--serif);color:var(--titre)}
+.egl-lien{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:15.5px;color:var(--titre);text-decoration:none;word-break:break-word}
+.egl-lien:first-child{margin-top:0}
+.egl-lien svg{flex:none;width:18px;height:18px;color:var(--doux)}
+.ep-ouvrir{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
+

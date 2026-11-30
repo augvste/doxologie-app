@@ -66,9 +66,8 @@ const I = {
   egliseMini: `<g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 6V-1h10v7M-7 6h14M0-9v5M-1.8-7.2h3.6"/><path d="M0-4c-2.4 1.5-3.4 2.6-3.4 3.8h6.8C3.4-1.4 2.4-2.5 0-4z"/><path d="M-1.4 6V3.4a1.4 1.4 0 012.8 0V6"/></g>`
 };
 const ICONES_MENU = { aujourdhui: 'accueil', carte: 'carte', bible: 'bible', calendrier: 'calendrier', prieres: 'prieres' };
-/* menu du bas comme l'app native : icônes fines (église, épingle, Bible, calendrier, chapelet), les mêmes pour l'onglet actif (doré) */
-const ICO_MENU = {aujourdhui:'<path d="M12 2.6v4.2M10.2 4.4h3.6M7.6 11.2 12 7.4l4.4 3.8M8.6 10.6V20.4h6.8V10.6M10.8 20.4v-3.1a1.2 1.2 0 0 1 2.4 0v3.1M8.6 14.2H6.1v6.2M15.4 14.2h2.5v6.2M4.8 20.6h14.4"/>',carte:'<path d="M12 21.2s-6.6-6.2-6.6-11.2a6.6 6.6 0 0 1 13.2 0c0 5-6.6 11.2-6.6 11.2z"/><circle cx="12" cy="10" r="2.5"/>',bible:'<rect x="5.4" y="3" width="13.2" height="15.6" rx="1.6"/><path d="M5.4 18.6v1.2c0 .6.5 1.1 1.1 1.1h12.1M8 21v-2.4M12 7.6v5.6M9.2 10.4h5.6"/><g fill="#000" stroke="none"><circle cx="9.6" cy="8" r=".9"/><circle cx="14.4" cy="8" r=".9"/><circle cx="9.6" cy="12.8" r=".9"/><circle cx="14.4" cy="12.8" r=".9"/></g>',calendrier:'<rect x="4" y="5.4" width="16" height="15" rx="2.6"/><path d="M4 9.8h16M8.4 3.4v3.6M15.6 3.4v3.6M12 12.6v5M9.5 15.1h5"/>',prieres:'<g fill="#000" stroke="none"><circle cx="8.87" cy="11.70" r="1.35"/><circle cx="8.28" cy="8.33" r="1.35"/><circle cx="9.99" cy="5.37" r="1.35"/><circle cx="13.20" cy="4.20" r="1.35"/><circle cx="16.41" cy="5.37" r="1.35"/><circle cx="18.12" cy="8.33" r="1.35"/><circle cx="17.53" cy="11.70" r="1.35"/><circle cx="14.91" cy="13.90" r="1.35"/><circle cx="11.49" cy="13.90" r="1.35"/></g><path d="M9.6 12.8 7.6 15.6M7.4 15.4v5.8M5.6 17.4h3.6"/>'};
-const icoMenu = (id) => ICO_MENU[id] ? `'data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICO_MENU[id] + '</svg>')}'` : `v/icones/${ICONES_MENU[id]}.png?16`;
+/* menu du bas : icônes d'origine (pleines pour l'onglet actif, en contour sinon), sans doré — à garder tel quel */
+const icoMenu = (id, plein) => `v/icones/${ICONES_MENU[id]}${plein ? '' : '-contour'}.png?16`;
 const ONGLETS = [
   ['aujourdhui', 'Aujourd’hui', '<path class="rempli" d="M4 10.2 12 3.5l8 6.7V19a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path class="creux" d="M10 21v-4.4a2 2 0 014 0V21"/>'],
   ['carte', 'Carte', '<path class="rempli" d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" stroke="var(--fond)"/>'],
@@ -203,7 +202,7 @@ function photoProfil() {
 }
 function barreHaut(cfg) {
   const logo = `<button class="logo" data-go="aujourdhui" aria-label="Doxologie, accueil"><img src="v/logo-couleur.svg" alt=""><span>Doxologie</span></button>`;
-  let g = logo, d = '';
+  let g = cfg.sansLogo ? '<span aria-hidden="true"></span>' : logo, d = '';
   if (cfg.haut === 'retour') g = `<button class="ib verre retour" ${cfg.retourVers ? `data-go="${cfg.retourVers}"` : 'data-act="retour"'} aria-label="Retour">${I.gauche}</button>`;
   if (cfg.haut === 'fermer') d = `<button class="ib verre fermer-haut" data-act="retour" aria-label="Fermer">${I.croix}</button>`;
   else if (cfg.haut !== 'retour') {
@@ -256,7 +255,7 @@ function herosDefilement() {
 defile.addEventListener('scroll', () => { if (!herosRaf) herosRaf = requestAnimationFrame(herosDefilement); }, { passive: true });
 
 function barreOnglets(actif) {
-  onglets.innerHTML = ONGLETS.map(([id, lib]) => `<button data-go="${id}" aria-label="${lib}" title="${lib}" ${id === actif ? 'aria-current="page"' : ''}><span class="ico" style="--ico:url(${icoMenu(id, id === actif)})" aria-hidden="true"></span><span class="lib">${{ aujourdhui: 'Aujourd’hui', carte: 'Carte', bible: 'Bible', calendrier: 'Calendrier', prieres: 'Prières' }[id]}</span></button>`).join('');
+  onglets.innerHTML = ONGLETS.map(([id, lib]) => `<button data-go="${id}" aria-label="${lib}" title="${lib}" ${id === actif ? 'aria-current="page"' : ''}><span class="ico" style="--ico:url(${icoMenu(id, id === actif)})" aria-hidden="true"></span><span class="lib">${{ aujourdhui: 'Accueil', carte: 'Carte', bible: 'Bible', calendrier: 'Calendrier', prieres: 'Prières' }[id]}</span></button>`).join('');
 }
 
 /* ---------- pages ---------- */
@@ -783,6 +782,36 @@ function carteVideo(v, montrerCat) {
 }
 
 /* Vie d'un saint */
+/* Page d'une église (depuis la carte ou la liste) : photo, juridiction, nom, ville, calendrier et langues, « Mon église »,
+   quatre actions (itinéraire, appeler, écrire, site), adresse, clergé et coordonnées */
+PAGES.eglise = { onglet: 'carte', haut: 'fermer', sansLogo: true, image: true, rendre(i) {
+  const p = D.PAROISSES[+i] || D.PAROISSES[0], moi = etat.paroisse === p.nom;
+  const adr = p.adresse.split(' · ')[0], tel = p.tel || (p.clerge || []).find(c => c.tel)?.tel, mail = p.mail || (p.clerge || []).find(c => c.mail)?.mail;
+  const lienTel = t => 'tel:' + t.replace(/[^\d+]/g, '');
+  const act = (ic, lib, href) => href ? `<a class="egl-act" href="${href}" ${href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${ic}<span>${lib}</span></a>` : `<span class="egl-act egl-act-off" aria-disabled="true">${ic}<span>${lib}</span></span>`;
+  const ligne = (ic, t, href) => `<a class="egl-lien" href="${href}" ${href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${ic}<span>${esc(t)}</span></a>`;
+  return `<div class="egl">
+    <div class="egl-heros"><img src="${p.image}" alt=""></div>
+    <div class="egl-tete pad">
+      <p class="egl-jur">${esc(p.diocese || p.juridiction)}${p.diocese ? ` <span>${esc(p.juridiction.replace(/^Patriarcat (de |d’|œcuménique)?/, '') || p.juridiction)}</span>` : ''}</p>
+      <h1 class="egl-nom">${esc(p.nom)}</h1>
+      ${p.credit ? `<p class="egl-credit">Photo : ${esc(p.credit)}</p>` : ''}
+      <p class="egl-info">${sv('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', 20)}<span>${esc((p.ville || adr.split(' ').pop()).toUpperCase())}</span></p>
+      <p class="egl-info">${sv('<path d="M4 5h9M8.5 3v2M6 5c.8 3.2 3 5.6 6 7M11 5c-.6 3-3 6-6.5 7.5M13 20l3.5-8 3.5 8M14.2 17.5h4.6"/>', 20)}<span>${esc(p.calendrier)} · ${esc(p.langues)}</span></p>
+      <button class="egl-moi${moi ? ' on' : ''}" data-act="choisir-paroisse" data-nom="${esc(p.nom)}" aria-pressed="${moi}">${moi ? sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 20) + 'Mon église' : sv('<path d="M12 5v14M5 12h14"/>', 20) + 'Choisir comme mon église'}</button>
+      <div class="egl-acts">
+        ${act(I.nav, 'Itinéraire', 'https://maps.apple.com/?q=' + encodeURIComponent(adr))}
+        ${act(I.tel, 'Appeler', tel && lienTel(tel))}
+        ${act(I.mail, 'Écrire', mail && 'mailto:' + mail)}
+        ${act(I.globe, 'Site', p.site && 'https://' + p.site)}
+      </div>
+      <p class="egl-adr">${esc(adr)}</p>
+      ${p.clerge ? `<h2 class="egl-h">Clergé</h2><div class="egl-carte">${p.clerge.map(c => `<div class="egl-l"><span class="egl-cl">${esc(c.nom)}</span>${c.tel ? ligne(I.tel, c.tel, lienTel(c.tel)) : ''}${c.mail ? ligne(I.mail, c.mail, 'mailto:' + c.mail) : ''}</div>`).join('')}</div>` : ''}
+      ${tel || mail || p.site ? `<h2 class="egl-h">Coordonnées</h2><div class="egl-carte">${p.tel ? `<div class="egl-l">${ligne(I.tel, p.tel, lienTel(p.tel))}</div>` : ''}${p.mail ? `<div class="egl-l">${ligne(I.mail, p.mail, 'mailto:' + p.mail)}</div>` : ''}${p.site ? `<div class="egl-l">${ligne(I.globe, p.site, 'https://' + p.site)}</div>` : ''}</div>` : ''}
+      <div class="signaler" style="margin-top:34px"><button data-act="signaler">${I.drapeau}Signaler une erreur ou suggérer une photo</button></div>
+    </div>
+  </div>`;
+} };
 PAGES.saint = { onglet: 'aujourdhui', haut: 'retour', image: true, rendre(id) {
   const s = D.SAINTS[id] || D.SAINTS.alypios;
   const fav = etat.favoris.includes(id);
@@ -1438,7 +1467,7 @@ PAGES.liste = { onglet: 'carte', haut: 'retour', rendre(mode) {
     saints: ['En France', 'Saints', 'gaulois', 'Rechercher un saint, une ville', ['Siècle', 'Catégorie', 'Les plus connus'], '2067 saints · les plus connus d’abord'],
     reliques: ['En France', 'Reliques', 'à vénérer', 'Un saint, une relique, une ville', ['Nature', 'Région'], '243 reliques · les plus vénérées d’abord'] }[mode];
   let cartes = '';
-  if (mode === 'paroisses') cartes = [...D.PAROISSES].sort((x, y) => (y.nom === etat.paroisse) - (x.nom === etat.paroisse)).map(p => `<article class="fiche" data-cherche="${esc(p.nom + ' ' + p.adresse + ' ' + p.juridiction)}"><div class="fiche-img"><img src="${p.image}" alt=""><span class="badge-jur">${esc(p.juridiction)}</span></div><div style="padding:16px 16px 14px"><h3 style="margin:0;font-size:19px;font-weight:700;color:var(--titre);line-height:1.25">${esc(p.nom)}</h3><p style="margin:6px 0 12px;color:var(--doux);font-size:15px">${esc(p.adresse)}</p><div class="rangee" style="gap:6px"><span class="tag">${esc(p.langues)}</span><span class="tag">${esc(p.calendrier)} calendrier</span></div><div style="border-top:1px solid var(--trait);margin-top:14px;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px"><button class="choix-paroisse${etat.paroisse === p.nom ? ' on' : ''}" data-act="choisir-paroisse" data-nom="${esc(p.nom)}" aria-pressed="${etat.paroisse === p.nom}">${etat.paroisse === p.nom ? sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 15) + 'Ma paroisse' : 'Choisir'}</button><div class="par-btns"><button class="btn-gris" data-act="appeler">${I.tel}Appeler</button><button class="btn-gris" data-act="ecrire">${I.mail}E-mail</button><a class="btn-gris" href="https://maps.apple.com/?q=${encodeURIComponent(p.adresse.split(' · ')[0])}" target="_blank" rel="noopener">${I.nav}Itinéraire</a></div></div></div></article>`).join('');
+  if (mode === 'paroisses') cartes = [...D.PAROISSES].sort((x, y) => (y.nom === etat.paroisse) - (x.nom === etat.paroisse)).map(p => `<article class="fiche" data-cherche="${esc(p.nom + ' ' + p.adresse + ' ' + p.juridiction)}"><div class="fiche-img" data-go="eglise-${D.PAROISSES.indexOf(p)}" role="button" aria-label="Voir la page de l’église"><img src="${p.image}" alt=""><span class="badge-jur">${esc(p.juridiction)}</span></div><div style="padding:16px 16px 14px"><h3 data-go="eglise-${D.PAROISSES.indexOf(p)}" style="margin:0;font-size:19px;font-weight:700;color:var(--titre);line-height:1.25;cursor:pointer">${esc(p.nom)}</h3><p style="margin:6px 0 12px;color:var(--doux);font-size:15px">${esc(p.adresse)}</p><div class="rangee" style="gap:6px"><span class="tag">${esc(p.langues)}</span><span class="tag">${esc(p.calendrier)} calendrier</span></div><div style="border-top:1px solid var(--trait);margin-top:14px;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px"><button class="choix-paroisse${etat.paroisse === p.nom ? ' on' : ''}" data-act="choisir-paroisse" data-nom="${esc(p.nom)}" aria-pressed="${etat.paroisse === p.nom}">${etat.paroisse === p.nom ? sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 15) + 'Mon église' : 'Choisir'}</button><div class="par-btns"><button class="btn-gris" data-act="appeler">${I.tel}Appeler</button><button class="btn-gris" data-act="ecrire">${I.mail}E-mail</button><a class="btn-gris" href="https://maps.apple.com/?q=${encodeURIComponent(p.adresse.split(' · ')[0])}" target="_blank" rel="noopener">${I.nav}Itinéraire</a></div></div></div></article>`).join('');
   if (mode === 'saints') cartes = D.SAINTS_GAULOIS.map(s => `<button class="fiche-mini" data-act="bientot" data-cherche="${esc(s.nom + ' ' + s.lieu)}"><span class="vignette">${s.image ? `<img src="${s.image}" alt="">` : `<span class="lettre-fond" style="font-size:44px">${s.nom.replace(/^(Saint|Sainte|Ste?) /, '')[0]}</span>`}</span><span style="min-width:0"><span class="eb fm-date" style="display:block">${s.fete}</span><span class="t" style="display:block">${esc(s.nom)}</span><span class="s" style="display:block">${s.cat} · ${s.siecle}</span><span class="l">${sv('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', 16)}${s.lieu}</span><span class="lien-or fm-lire" style="margin-top:8px;display:flex">Lire la vie ${sv('<path d="M9 5l7 7-7 7"/>', 14)}</span></span></button>`).join('');
   if (mode === 'reliques') cartes = D.RELIQUES.map(r => `<button class="fiche-mini" data-act="bientot" data-cherche="${esc(r.nom + ' ' + r.objet + ' ' + r.lieu + ' ' + r.region)}"><span class="vignette"><img src="${r.image}" alt=""></span><span style="min-width:0"><span class="t" style="display:block">${esc(r.nom)}</span><span class="s" style="display:block">${esc(r.objet)}</span><span class="l" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sv('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', 16)}${esc(r.lieu)}</span></span></button>`).join('');
   return `<div style="padding-top:112px">
@@ -2445,7 +2474,7 @@ function action(a, el) {
   if (a === 'autour') { aller('carte-paroisses'); setTimeout(() => { window.dxZoomParis && window.dxZoomParis(); dessinerCarte('paroisses'); }, 60); return; }
   if (a === 'juridiction') return feuille(teteFeuille('Filtrer les paroisses', 'Juridiction', '') + `<button class="param-ligne" data-jur="" style="border-radius:16px"><b>Toutes les juridictions</b>${!etat.filtreJur ? '✓' : ''}</button>` + D.JURIDICTIONS.map(([n, c]) => `<button class="param-ligne" data-jur="${esc(n)}"><span style="display:flex;align-items:center;gap:12px"><i style="width:16px;height:16px;border-radius:50%;background:${c}"></i><b>${esc(n)}</b></span>${etat.filtreJur === n ? '✓' : ''}</button>`).join(''), f => $$('[data-jur]', f).forEach(b => b.onclick = () => { etat.filtreJur = b.dataset.jur || null; fermerFeuille(); rendre(); }));
   if (a === 'fiche-fermer') { epingleRelacher(); return ficheEpingle(''); }
-  if (a.startsWith('epingle-par-')) { const p = D.PAROISSES[+a.slice(12)]; return ficheEpingle(`<img src="${p.image}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><span style="flex:1;min-width:0"><b style="display:block;color:var(--titre);line-height:1.25">${esc(p.nom)}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(p.juridiction)}</span></span>`); }
+  if (a.startsWith('epingle-par-')) { const k = +a.slice(12), p = D.PAROISSES[k]; return ficheEpingle(`<button class="ep-ouvrir" data-go="eglise-${k}" aria-label="Voir la page de l’église"><img src="${p.image}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none"><span style="flex:1;min-width:0"><b style="display:block;color:var(--titre);line-height:1.25">${esc(p.nom)}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(p.juridiction)} · Voir la page</span></span></button>`); }
   if (a.startsWith('epingle-anon-')) return ficheEpingle(`<span style="flex:1"><b style="display:block;color:var(--titre)">Église orthodoxe</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(decodeURIComponent(a.slice(13)))} · position illustrative</span></span>`);
   if (a.startsWith('epingle-saint-')) { const s = POS_SAINTS[+a.slice(14)]; return ficheEpingle(`<span style="flex:1"><b style="display:block;color:var(--titre)">${esc(s[2])}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">Lieu lié à la vie du saint</span></span>`); }
   if (a.startsWith('epingle-rel-')) { const r = D.RELIQUES[+a.slice(12)]; return ficheEpingle(r ? `<img src="${r.image}" alt="" style="width:64px;height:64px;border-radius:14px;object-fit:cover"><span style="flex:1;min-width:0"><b style="display:block;color:var(--titre)">${esc(r.objet)}</b><span style="display:block;color:var(--doux);font-size:13.5px;margin-top:3px">${esc(r.lieu)}</span></span>` : `<span style="flex:1"><b style="color:var(--titre)">Reliques</b><span style="display:block;color:var(--doux);font-size:13.5px">Lieu de vénération</span></span>`); }

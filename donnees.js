@@ -355,9 +355,20 @@ const PRIERES = {
 };
 
 const PAROISSES = [
-  { nom: 'Cathédrale Saint Alexandre Nevsky', adresse: '12, rue Daru 75008 PARIS · PARIS', juridiction: 'Patriarcat de Moscou', couleur: '#a3171f', langues: 'Slavon', calendrier: 'Ancien', image: 'v/p-nevsky.jpg', pos: [48.8776, 2.3020] },
-  { nom: 'Cathédrale des Saints Archanges Michel, Gabriel et Raphaël', adresse: '9, rue Jean de Beauvais 75005 PARIS · PARIS', juridiction: 'Patriarcat de Roumanie', couleur: '#c98a12', langues: 'Roumain / Français', calendrier: 'Nouveau', image: 'v/p-archanges.jpg', pos: [48.8496, 2.3476] },
-  { nom: 'Cathédrale de la Sainte-Trinité', adresse: '1, quai Branly 75007 PARIS · PARIS', juridiction: 'Patriarcat de Moscou', couleur: '#a3171f', langues: 'Slavon / Francais / Moldave', calendrier: 'Ancien', image: 'v/p-trinite.jpg', pos: [48.8614, 2.3007] }
+  { nom: 'Cathédrale Saint Alexandre Nevsky', adresse: '12, rue Daru 75008 PARIS · PARIS', juridiction: 'Patriarcat de Moscou', couleur: '#a3171f', langues: 'Slavon', calendrier: 'Ancien', image: 'v/p-nevsky.jpg', pos: [48.8776, 2.3020],
+    ville: 'Paris', diocese: 'Archevêché des Églises de tradition russe en Europe occidentale', credit: 'Archevêché · archeveche.eu',
+    clerge: [
+      { nom: 'Métropolite Jean (Renneteau)' },
+      { nom: 'Archiprêtre André Svynarov', tel: '06 19 15 99 30', mail: 'svynarov@gmail.com' },
+      { nom: 'Prêtre Maciej Leszczynski', tel: '+33 7 60 38 70 50' },
+      { nom: 'Protodiacre Jean Drobot' },
+      { nom: 'Chantre - Protodiacre Alexandre Kedroff' },
+      { nom: 'Diacre Sérafim Dregwald', mail: 'dregwald@rambler.ru' },
+      { nom: 'Responsable laïc Alexandre Borissovitch Jevakhoff' }
+    ],
+    tel: '01 42 27 37 34', mail: 'secretariat.cathedrale.daru@gmail.com', site: 'cathedrale-orthodoxe.com' },
+  { nom: 'Cathédrale des Saints Archanges Michel, Gabriel et Raphaël', adresse: '9, rue Jean de Beauvais 75005 PARIS · PARIS', juridiction: 'Patriarcat de Roumanie', couleur: '#c98a12', langues: 'Roumain / Français', calendrier: 'Nouveau', image: 'v/p-archanges.jpg', pos: [48.8496, 2.3476], ville: 'Paris' },
+  { nom: 'Cathédrale de la Sainte-Trinité', adresse: '1, quai Branly 75007 PARIS · PARIS', juridiction: 'Patriarcat de Moscou', couleur: '#a3171f', langues: 'Slavon / Francais / Moldave', calendrier: 'Ancien', image: 'v/p-trinite.jpg', pos: [48.8614, 2.3007], ville: 'Paris' }
 ];
 const JURIDICTIONS = [
   ['Patriarcat de Moscou', '#a3171f'], ['Patriarcat de Roumanie', '#c98a12'], ['Patriarcat œcuménique', '#1f6fa8'],
