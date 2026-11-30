@@ -234,3 +234,16 @@ addEventListener('resize', ajuster); ajuster();
 <script src="anglais.js?v=626"></script>
 <script src="gaules-img.js?v=508"></script>
 <script src="app.js?v=646"></script>
+<script>
+/* mise à jour automatique : l'app ajoutée à l'écran d'accueil garde sa propre copie et ne se recharge pas d'elle-même.
+   À l'ouverture et à chaque retour dans l'app, on regarde la version en ligne ; si elle est plus récente, on recharge sans cache. */
+(function(){
+  const actuelle = (document.querySelector('script[src^="app.js"]').getAttribute('src').match(/v=(\d+)/) || [])[1];
+  const verifier = () => fetch(location.pathname + '?verif=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const enLigne = (t.match(/app\.js\?v=(\d+)/) || [])[1];
+    if (enLigne && actuelle && +enLigne > +actuelle) location.replace(location.pathname + '?maj=' + enLigne + location.hash);
+  }).catch(() => {});
+  setTimeout(verifier, 1500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifier(); });
+})();
+</script>
