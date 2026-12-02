@@ -314,8 +314,8 @@ function feteUtilisateur() {
   return { patron: p, fete: f, id };
 }
 const puceFete = () => { const f = feteUtilisateur(), ic = sv('<path d="M12 3.2l2.5 5.4 5.8.6-4.3 4 1.2 5.8L12 16.1 6.8 19l1.2-5.8-4.3-4 5.8-.6z"/>', 13);
-  if (!f) return `<button class="puce puce-fete" data-act="compte">${ic}<span class="puce-txt">Votre fête</span></button>`;
-  return `<button class="puce puce-fete" ${f.id ? `data-go="saint-${f.id}"` : `data-act="ma-fete"`} aria-label="Votre fête : ${esc(f.fete || 'à préciser')}, saint ${esc(f.patron)}">${ic}<span class="puce-txt">${f.fete ? 'Fête · ' + esc(f.fete) : 'Votre fête'}</span></button>`; };
+  if (!f) return `<button class="puce puce-fete" data-act="fete">${ic}<span class="puce-txt">Votre fête</span></button>`;
+  return `<button class="puce puce-fete" data-act="fete" aria-label="Votre fête : ${esc(f.fete || 'à préciser')}, saint ${esc(f.patron)}">${ic}<span class="puce-txt">${f.fete ? 'Fête · ' + esc(f.fete) : 'Votre fête'}</span></button>`; };
 function titreSaint(nom) {
   const m = nom.match(/^(Vénérable Père|Saint et Grand-Martyr|Sainte|Saint)\s+(.+)$/);
   const lg = t => t.length > 20 ? ' class="nom-tres-long"' : t.length > 15 ? ' class="nom-long"' : ''; /* noms complets (ville, titre) : un peu plus petits s'ils sont longs */
@@ -1983,6 +1983,28 @@ function bulleTon(j, el) {
     <figure class="cit-ton"><blockquote>${t.vers.map(v => `<span>${v}</span>`).join('')}</blockquote><figcaption>${t.source}, <i>${t.oeuvre}</i></figcaption></figure>
     <p class="cit-ton-txt">${t.texte}</p>`);
 }
+/* Votre fête : petite bulle (comme le Ton) avec la date de la fête du saint patron et le temps qu'il reste */
+function bulleFete(el) {
+  const f = feteUtilisateur();
+  if (!f) return bulle(el, `<p class="b-titre">Votre fête</p>
+    <p class="bf-txt">Choisissez votre saint patron : nous vous rappellerons le jour de sa fête et vous ferons découvrir sa vie.</p>
+    <button class="bf-btn" data-act="compte">Choisir mon saint patron</button>`);
+  const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const m = (f.fete || '').match(/(\d{1,2})(?:er)?\s+([a-zéû]+)/i), mi = m ? M.indexOf(m[2].toLowerCase()) : -1;
+  const auj = dateDe(AUJ); auj.setHours(0, 0, 0, 0);
+  let n = '', quand = '';
+  if (mi >= 0) {
+    const d = new Date(auj.getFullYear(), mi, +m[1]); if (d < auj) d.setFullYear(d.getFullYear() + 1);
+    const k = Math.round((d - auj) / 864e5);
+    n = k === 0 ? 'C’est aujourd’hui !' : k === 1 ? 'Demain' : 'Dans ' + k + ' jours';
+    quand = JSEM[d.getDay()] + ' ' + d.getDate() + (d.getDate() === 1 ? 'er' : '') + ' ' + M[mi] + ' ' + d.getFullYear();
+    quand = quand[0].toUpperCase() + quand.slice(1);
+  }
+  bulle(el, `<p class="b-titre">Votre fête <span>· saint ${esc(f.patron)}</span></p>
+    <p class="bf-date">${mi >= 0 ? esc(m[1] + (m[1] === '1' ? 'er' : '') + ' ' + M[mi]) : 'Date à préciser'}</p>
+    ${quand ? `<p class="bf-quand">${quand}</p><p class="bf-reste">${sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 15)}${n}</p>` : ''}
+    ${f.id ? `<button class="bf-btn" data-go="saint-${f.id}">Lire sa vie${sv('<path d="M5 12h14M13 6l6 6-6 6"/>', 15)}</button>` : ''}`);
+}
 function bulleJeune(j, el) {
   const r = D.JEUNE;
   const strict = j.jeuneNiveau === 'strict';
@@ -2407,6 +2429,7 @@ function action(a, el) {
   if (a === 'haut') return defile.scrollTo({ top: 0, behavior: 'smooth' });
   if (a === 'ton') return bulleTon(j, el);
   if (a === 'jeune') return bulleJeune(j, el);
+  if (a === 'fete') return bulleFete(el);
   if (a === 'jour-auj' || a === 'jour+1' || a === 'jour-1') {
     if (a === 'jour-auj') etat.jour = AUJ;
     else { const d = dateDe(etat.jour); d.setDate(d.getDate() + (a === 'jour+1' ? 1 : -1)); const iso = isoDe(d); if (!D.JOURS[iso]) return dire('Démo : seuls le 26 et le 27 novembre sont remplis'); etat.jour = iso; }

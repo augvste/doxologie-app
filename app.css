@@ -3273,3 +3273,9 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .a-hero .onb-barre{margin:4px 0 22px}
 .onb-page>*{flex-shrink:0}
 .onb-hero{height:205px}
+/* bulle « Votre fête » */
+.bf-date{margin:10px 0 0;font:700 26px/1.1 var(--sans);letter-spacing:-.02em;color:var(--titre)}
+.bf-quand{margin:3px 0 0;font-size:13.5px;color:var(--doux)}
+.bf-reste{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:6px 12px 6px 10px;border-radius:999px;background:var(--gris);font-size:13.5px;font-weight:600;color:var(--titre)}
+.bf-txt{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--texte)}
+.bf-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:14px;border-radius:999px;border:0;background:var(--titre);color:var(--fond);font:600 14.5px/1 var(--sans)}
