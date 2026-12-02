@@ -2962,12 +2962,13 @@ function onbOuvrir(html, cls, pret) {
 }
 function onbFermer(apres) { const o = $('#onb'); if (!o) return; o.classList.remove('on'); o.classList.add('sort'); setTimeout(() => { o.remove(); if (apres) apres(); }, 420); }
 
-/* Bienvenue : accueil + 5 étapes (confession, église, saint patron, calendrier, notifications) */
-const BV = { k: 0 };
+/* Bienvenue : accueil + 6 étapes (compte ou invité, confession, église, saint patron, calendrier, notifications) */
+const BV = { k: 0, mode: '' };
+const BV_N = 6;
 const PATRONS_PROPOSES = [['Séraphim de Sarov', 'Saint Séraphim de Sarov', 'Moine · fêté le 2 janvier', 'v/m-seraphim.jpg'], ['Nicolas de Myre', 'Saint Nicolas de Myre', 'Évêque · fêté le 6 décembre', ''], ['Geneviève', 'Sainte Geneviève de Paris', 'Vierge · fêtée le 3 janvier', 'v/g-genevieve.jpg'], ['Martin de Tours', 'Saint Martin de Tours', 'Évêque · fêté le 11 novembre', 'v/g-martin.jpg']];
 const patronActuel = () => (etat.compte && etat.compte.patron) || lire('patron', '');
-function bienvenue(k = 0) {
-  BV.k = k;
+function bienvenue(k = 0, mode = '') {
+  BV.k = k; BV.mode = mode;
   if (k === 0) return onbOuvrir(`<div class="onb-plein"><img class="onb-fond" src="v/nicon-mosaique.jpg" alt="">
     <div class="onb-bas onb-anim"><img class="onb-logo" src="v/logo-couleur.svg" alt="">
       <h1 class="onb-t1">Bienvenue<em>sur Doxologie</em></h1>
@@ -2975,38 +2976,75 @@ function bienvenue(k = 0) {
       <button class="onb-cta" data-onb="suite">Commencer${onbFl}</button>
       <button class="onb-lien" data-onb="fin">Plus tard</button></div></div>`, 'onb-bv');
   const opt = (v, t, st, val, img) => `<button class="onb-opt" data-onb-v="${esc(v)}" aria-pressed="${val === v}">${img === undefined ? '' : img ? `<img src="${img}" alt="">` : `<span class="onb-init">${esc(t.replace(/^(Saint|Sainte)\s+/, '')[0])}</span>`}<span><b>${esc(t)}</b>${st ? `<small>${esc(st)}</small>` : ''}</span><i class="onb-coche">${onbCoche}</i></button>`;
+  /* étape 1 : créer un compte, se connecter, ou continuer en invité */
+  const cpBoutons = `<div class="cp-boutons onb-cp">
+      <button class="cp-btn cp-apple" data-onb="cp-apple">${ICO_APPLE}<span>Continuer avec Apple</span></button>
+      <button class="cp-btn cp-google" data-onb="cp-google">${ICO_GOOGLE}<span>Continuer avec Google</span></button>
+      <button class="cp-btn cp-mail" data-onb="cp-email">${sv('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', 18)}<span>Continuer avec un e-mail</span></button></div>
+    <p class="cp-deja">Déjà un compte ? <button data-onb="cp-connexion">Se connecter</button></p>`;
+  const cx = mode === 'connexion';
+  const cpForm = `<form class="cp-form onb-form" novalidate>
+      ${cx ? '' : '<label class="cp-champ"><span>Prénom</span><input name="prenom" autocomplete="given-name" placeholder="Séraphim"></label>'}
+      <label class="cp-champ"><span>E-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="nom@exemple.fr"></label>
+      <label class="cp-champ"><span>Mot de passe</span><input name="mdp" type="password" autocomplete="${cx ? 'current-password' : 'new-password'}" placeholder="${cx ? '' : '8 caractères minimum'}"></label>
+      <p class="cp-erreur" hidden></p>
+      <button class="cp-btn cp-plein" type="submit"><span>${cx ? 'Se connecter' : 'Créer mon compte'}</span></button></form>
+    <p class="cp-legal">Démo : aucune donnée n’est envoyée, le mot de passe n’est pas gardé.</p>`;
+  const cpDeja = etat.compte ? `<div class="onb-connecte">${avatarCompte()}<span><b>${esc(etat.compte.prenom)}</b><small>${etat.compte.via === 'apple' ? 'Compte Apple' : etat.compte.via === 'google' ? 'Compte Google' : esc(etat.compte.email || 'Compte Doxologie')}</small></span><i class="onb-coche">${onbCoche}</i></div>` : '';
   const E = {
-    1: ['Votre', 'confession', 'Pour vous proposer les contenus les plus adaptés à votre chemin.',
+    1: mode ? [cx ? 'Bon' : 'Vos', cx ? 'retour' : 'informations', cx ? 'Retrouvez vos favoris, vos notes et vos réglages.' : 'Votre compte est gratuit. Il garde tout ce qui compte pour vous, d’un appareil à l’autre.', cpForm, '']
+      : etat.compte ? ['Votre', 'compte', 'Vous êtes connecté. Vos choix seront enregistrés sur votre compte.', cpDeja, '']
+      : ['Votre', 'compte', 'Gratuit. Gardez vos saints, vos versets, vos notes et vos réglages d’un appareil à l’autre.', cpBoutons, ''],
+    2: ['Votre', 'confession', 'Pour vous proposer les contenus les plus adaptés à votre chemin.',
       [['orthodoxe', 'Orthodoxe', 'Baptisé(e) dans l’Église orthodoxe'], ['catechumene', 'Catéchumène', 'En chemin vers le baptême'], ['observateur', 'Observateur', 'Je découvre l’orthodoxie']].map(([v, t, st]) => opt(v, t, st, lire('confession', ''))).join(''), ''],
-    2: ['Votre', 'église', 'Retrouvez ses offices, ses horaires et ses annonces.',
+    3: ['Votre', 'église', 'Retrouvez ses offices, ses horaires et ses annonces.',
       D.PAROISSES.map(p => opt(p.nom, p.nom, p.adresse.split(' · ')[0], etat.paroisse, p.image)).join(''), `<button class="onb-lien" data-onb-v="" data-onb-aucun>Je n’ai pas d’église</button>`],
-    3: ['Votre', 'saint patron', 'Nous vous rappellerons le jour de sa fête et vous ferons découvrir sa vie.',
+    4: ['Votre', 'saint patron', 'Nous vous rappellerons le jour de sa fête et vous ferons découvrir sa vie.',
       PATRONS_PROPOSES.map(([v, t, st, im]) => opt(v, t, st, patronActuel(), im)).join(''), `<button class="onb-lien" data-onb-v="" data-onb-aucun>Je n’en ai pas</button>`],
-    4: ['Votre', 'calendrier', 'Il fixe les dates des fêtes, des saints et des jeûnes.',
+    5: ['Votre', 'calendrier', 'Il fixe les dates des fêtes, des saints et des jeûnes.',
       [['revise', 'Julien révisé', 'Nouveau calendrier · Nativité le 25 décembre'], ['julien', 'Julien', 'Ancien calendrier · Nativité le 7 janvier']].map(([v, t, st]) => opt(v, t, st, etat.calendrier)).join(''),
       `<p class="onb-note">${sv(onbIco.info, 18)}<span>Pâques est fêtée le même jour dans les deux calendriers. Vous pourrez changer ce choix dans les Réglages.</span></p>`],
-    5: ['Vos', 'notifications', 'Un rappel discret pour le saint du jour, les lectures et les prières, à l’heure que vous choisissez.',
+    6: ['Vos', 'notifications', 'Un rappel discret pour le saint du jour, les lectures et les prières, à l’heure que vous choisissez.',
       `<div class="onb-notifs"><div class="onb-notif"><img src="v/logo-couleur.svg" alt=""><span><small>Doxologie · 6 h 00</small><b>Saint du jour</b>Découvrez la vie du saint fêté aujourd’hui.</span></div>
        <div class="onb-notif"><img src="v/logo-couleur.svg" alt=""><span><small>Doxologie · 18 h 00</small><b>Prières du soir</b>« Que ma prière monte devant toi comme l’encens »</span></div></div>`, '']
   }[k];
-  const dernier = k === 5;
+  const dernier = k === BV_N, invite = k === 1 && !mode && !etat.compte;
   onbOuvrir(`<div class="onb-page">
-    <div class="onb-tete">${k > 1 ? `<button class="onb-retour" data-onb="retour" aria-label="Retour">${sv('<path d="M15 5l-7 7 7 7"/>', 20)}</button>` : '<span></span>'}<span class="onb-etape">Étape ${k} sur 5</span><button class="onb-passer" data-onb="${dernier ? 'fin' : 'suite'}">Passer</button></div>
-    <div class="onb-barre"><i style="width:${(k - 1) * 20}%"></i></div>
+    <div class="onb-tete">${k > 1 || mode ? `<button class="onb-retour" data-onb="retour" aria-label="Retour">${sv('<path d="M15 5l-7 7 7 7"/>', 20)}</button>` : '<span></span>'}<span class="onb-etape">Étape ${k} sur ${BV_N}</span>${k === 1 ? '<span></span>' : `<button class="onb-passer" data-onb="${dernier ? 'fin' : 'suite'}">Passer</button>`}</div>
+    <div class="onb-barre"><i style="width:${(k - 1) * 100 / BV_N}%"></i></div>
     <div class="onb-anim onb-corps">
-      <h1 class="onb-t">${E[0]}<em>${E[1]}</em></h1>
+      <h1 class="onb-t">${E[0] ? E[0] + '<em>' + E[1] + '</em>' : E[1]}</h1>
       <p class="onb-p">${E[2]}</p>
       <div class="onb-choix">${E[3]}</div>${E[4]}
     </div>
-    <div class="onb-pied">${dernier ? `<button class="onb-cta" data-onb="notifs">Activer les notifications</button><button class="onb-lien" data-onb="fin">Plus tard</button>` : `<button class="onb-cta" data-onb="suite">Continuer${onbFl}</button>`}</div>
-  </div>`, 'onb-bv', o => { const b = $('.onb-barre i', o); if (b) setTimeout(() => b.style.width = k * 20 + '%', 120); });
+    <div class="onb-pied">${dernier ? `<button class="onb-cta" data-onb="notifs">Activer les notifications</button><button class="onb-lien" data-onb="fin">Plus tard</button>`
+      : invite ? `<button class="onb-cta onb-cta2" data-onb="invite">Continuer en invité</button><p class="onb-invite">Sans compte, vos réglages restent sur cet appareil. Vous pourrez en créer un à tout moment dans les Réglages.</p>`
+      : mode ? '' : `<button class="onb-cta" data-onb="suite">Continuer${onbFl}</button>`}</div>
+  </div>`, 'onb-bv', o => {
+    const b = $('.onb-barre i', o); if (b && !mode) setTimeout(() => b.style.width = k * 100 / BV_N + '%', 120);
+    const form = $('.onb-form', o);
+    if (form) form.onsubmit = e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(form)), err = $('.cp-erreur', o);
+      const faute = !cx && !d.prenom.trim() ? 'Indiquez votre prénom.' : !/^\S+@\S+\.\S+$/.test(d.email) ? 'Cette adresse e-mail ne semble pas valide.' : (d.mdp || '').length < (cx ? 1 : 8) ? (cx ? 'Indiquez votre mot de passe.' : 'Le mot de passe doit faire au moins 8 caractères.') : '';
+      if (faute) { err.textContent = faute; err.hidden = false; err.classList.remove('secoue'); void err.offsetWidth; err.classList.add('secoue'); return; }
+      const pr = cx ? (d.email.split('@')[0].split(/[._-]/)[0] || 'Ami') : d.prenom.trim();
+      bienvenueCompte({ prenom: pr[0].toUpperCase() + pr.slice(1), email: d.email.trim(), via: 'email' }, cx);
+    };
+  });
+}
+/* compte créé (ou retrouvé) pendant l'accueil : on garde le saint patron déjà choisi, puis on passe à l'étape suivante */
+function bienvenueCompte(c, connexion) {
+  etat.compte = { prenom: c.prenom, email: c.email, patron: lire('patron', ''), via: c.via }; ecrire('compte', etat.compte);
+  dire(connexion ? 'Bon retour, ' + c.prenom : 'Compte créé · bienvenue, ' + c.prenom);
+  bienvenue(2);
 }
 function bienvenueChoix(v) {
   const k = BV.k;
-  if (k === 1) ecrire('confession', v);
-  if (k === 2) { etat.paroisse = v || null; ecrire('paroisse', etat.paroisse); }
-  if (k === 3) { if (etat.compte) { etat.compte.patron = v; ecrire('compte', etat.compte); } else ecrire('patron', v); }
-  if (k === 4 && v) { etat.calendrier = v; ecrire('calendrier', v); }
+  if (k === 2) ecrire('confession', v);
+  if (k === 3) { etat.paroisse = v || null; ecrire('paroisse', etat.paroisse); }
+  if (k === 4) { if (etat.compte) { etat.compte.patron = v; ecrire('compte', etat.compte); } else ecrire('patron', v); }
+  if (k === 5 && v) { etat.calendrier = v; ecrire('calendrier', v); }
 }
 function bienvenueFin() {
   ecrire('bienvenue', true); ecrire('nouv', NOUV_VERSION);   /* nouvel utilisateur : les nouveautés n'ont pas lieu d'être */
@@ -3045,11 +3083,16 @@ function nouveautesFin() { ecrire('nouv', NOUV_VERSION); onbFermer(); }
 document.addEventListener('click', e => {
   const o = e.target.closest('#onb'); if (!o) return;
   const v = e.target.closest('[data-onb-v]');
-  if (v) { $$('[data-onb-v]', o).forEach(b => b.setAttribute('aria-pressed', b === v && !v.hasAttribute('data-onb-aucun'))); bienvenueChoix(v.dataset.onbV); if (v.hasAttribute('data-onb-aucun')) setTimeout(() => bienvenue(BV.k + 1 > 5 ? 5 : BV.k + 1), 180); return; }
+  if (v) { $$('[data-onb-v]', o).forEach(b => b.setAttribute('aria-pressed', b === v && !v.hasAttribute('data-onb-aucun'))); bienvenueChoix(v.dataset.onbV); if (v.hasAttribute('data-onb-aucun')) setTimeout(() => bienvenue(Math.min(BV_N, BV.k + 1)), 180); return; }
   const b = e.target.closest('[data-onb]'); if (!b) return;
   const a = b.dataset.onb;
-  if (a === 'suite') return BV.k >= 5 ? bienvenueFin() : bienvenue(BV.k + 1);
-  if (a === 'retour') return bienvenue(Math.max(1, BV.k - 1));
+  if (a === 'suite') return BV.k >= BV_N ? bienvenueFin() : bienvenue(BV.k + 1);
+  if (a === 'retour') return BV.mode ? bienvenue(1) : bienvenue(Math.max(1, BV.k - 1));
+  if (a === 'invite') return bienvenue(2);
+  if (a === 'cp-email') return bienvenue(1, 'email');
+  if (a === 'cp-connexion') return bienvenue(1, 'connexion');
+  /* Apple et Google : dans l'app réelle, la feuille du système ; ici on simule un compte */
+  if (a === 'cp-apple' || a === 'cp-google') return bienvenueCompte({ prenom: 'Séraphim', email: a === 'cp-apple' ? 'Masqué par Apple' : 'Compte Google', via: a.slice(3) });
   if (a === 'fin') return bienvenueFin();
   if (a === 'notifs') { ['matin', 'soir', 'fetes', 'annonces'].forEach(k => etat.notifs[k] = true); ecrire('notifs', etat.notifs); dire('Notifications activées'); return bienvenueFin(); }
   if (a === 'nv-fin') return nouveautesFin();

@@ -3251,3 +3251,14 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* Barre du haut : bouton des notifications à la même taille que le compte (48) */
 .haut .ib[data-act="notifs"]{width:48px;height:48px}
 .haut .ib[data-act="notifs"] svg{width:24px;height:24px}
+/* accueil « Bienvenue » : étape compte ou invité */
+.onb-cp{margin-top:0}
+.onb-cta2{background:transparent;color:var(--titre);box-shadow:inset 0 0 0 1px var(--trait2,var(--trait))}
+.onb-invite{margin:12px 8px 0;max-width:330px;text-align:center;font-size:13px;line-height:1.45;color:var(--doux)}
+.onb-form{margin-top:4px}
+.onb-connecte{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--gris)}
+.onb-connecte span{display:flex;flex-direction:column;gap:2px;flex:1}
+.onb-connecte b{font-size:17px;color:var(--titre)}
+.onb-connecte small{font-size:13.5px;color:var(--doux)}
+.onb-connecte .onb-coche{opacity:1;position:static}
+.onb-cp .cp-btn{border-radius:999px;height:54px}
