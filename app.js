@@ -2969,7 +2969,7 @@ const PATRONS_PROPOSES = [['Séraphim de Sarov', 'Saint Séraphim de Sarov', 'Mo
 const patronActuel = () => (etat.compte && etat.compte.patron) || lire('patron', '');
 function bienvenue(k = 0, mode = '') {
   BV.k = k; BV.mode = mode;
-  if (k === 0) return onbOuvrir(`<div class="onb-plein"><img class="onb-fond" src="v/nicon-mosaique.jpg" alt="">
+  if (k === 0) return onbOuvrir(`<div class="onb-plein"><img class="onb-fond" src="v/bienvenue-martin.jpg" alt="">
     <div class="onb-bas onb-anim"><img class="onb-logo" src="v/logo-couleur.svg" alt="">
       <h1 class="onb-t1">Bienvenue<em>sur Doxologie</em></h1>
       <p class="onb-p">Les saints du jour, les Écritures, les prières et nos vidéos : la foi orthodoxe au quotidien, en français.</p>
@@ -3005,8 +3005,8 @@ function bienvenue(k = 0, mode = '') {
       [['revise', 'Julien révisé', 'Nouveau calendrier · Nativité le 25 décembre'], ['julien', 'Julien', 'Ancien calendrier · Nativité le 7 janvier']].map(([v, t, st]) => opt(v, t, st, etat.calendrier)).join(''),
       `<p class="onb-note">${sv(onbIco.info, 18)}<span>Pâques est fêtée le même jour dans les deux calendriers. Vous pourrez changer ce choix dans les Réglages.</span></p>`],
     6: ['Vos', 'notifications', 'Un rappel discret pour le saint du jour, les lectures et les prières, à l’heure que vous choisissez.',
-      `<div class="onb-notifs"><div class="onb-notif"><img src="v/logo-couleur.svg" alt=""><span><small>Doxologie · 6 h 00</small><b>Saint du jour</b>Découvrez la vie du saint fêté aujourd’hui.</span></div>
-       <div class="onb-notif"><img src="v/logo-couleur.svg" alt=""><span><small>Doxologie · 18 h 00</small><b>Prières du soir</b>« Que ma prière monte devant toi comme l’encens »</span></div></div>`, '']
+      `<div class="onb-notifs"><div class="onb-notif"><img src="v/icones-app/icone-notif.png" alt=""><span><small>Doxologie · 6 h 00</small><b>Saint du jour</b>Découvrez la vie du saint fêté aujourd’hui.</span></div>
+       <div class="onb-notif"><img src="v/icones-app/icone-notif.png" alt=""><span><small>Doxologie · 18 h 00</small><b>Prières du soir</b>« Que ma prière monte devant toi comme l’encens »</span></div></div>`, '']
   }[k];
   const dernier = k === BV_N, invite = k === 1 && !mode && !etat.compte;
   onbOuvrir(`<div class="onb-page">
