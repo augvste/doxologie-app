@@ -252,7 +252,7 @@ function herosDefilement() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const y = defile.scrollTop, H = defile.clientHeight;
   /* image de fond des autres pages (vie d'un saint, lectures, hymnographie…) : même mouvement que sur le site */
-  const fond = document.querySelector('.heros > img, .heros-hymno > img, .pr-heros > img');
+  const fond = document.querySelector('.heros > img, .heros-hymno > img');
   if (fond) { const m = Math.min(1, Math.max(0, y / H)); fond.style.transform = `translate3d(0, ${22 * m}%, 0) scale(${1 + .14 * m})`; }
   const h = document.querySelector('.heros2'); if (!h) return;
   const t = (a, b) => Math.min(1, Math.max(0, (y - a * H) / ((b - a) * H)));
