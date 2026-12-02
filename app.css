@@ -3262,3 +3262,14 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .onb-connecte small{font-size:13.5px;color:var(--doux)}
 .onb-connecte .onb-coche{opacity:1;position:static}
 .onb-cp .cp-btn{border-radius:999px;height:54px}
+/* « Bienvenue » : image en tête de chaque étape */
+.onb-page.a-hero{position:relative;padding-top:0}
+.onb-hero{position:relative;flex:none;height:230px;margin:0 -22px;overflow:hidden}
+.onb-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.onb-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0) 38%,rgba(0,0,0,0) 55%,var(--fond))}
+.a-hero .onb-tete{position:absolute;z-index:2;top:max(50px,calc(env(safe-area-inset-top,0px) + 8px));left:22px;right:22px}
+.a-hero .onb-etape,.a-hero .onb-passer{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.a-hero .onb-retour{background:rgba(22,22,24,.45);color:#fff;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.a-hero .onb-barre{margin:4px 0 22px}
+.onb-page>*{flex-shrink:0}
+.onb-hero{height:205px}

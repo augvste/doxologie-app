@@ -3008,8 +3008,11 @@ function bienvenue(k = 0, mode = '') {
       `<div class="onb-notifs"><div class="onb-notif"><img src="v/icones-app/icone-notif.png" alt=""><span><small>Doxologie · 6 h 00</small><b>Saint du jour</b>Découvrez la vie du saint fêté aujourd’hui.</span></div>
        <div class="onb-notif"><img src="v/icones-app/icone-notif.png" alt=""><span><small>Doxologie · 18 h 00</small><b>Prières du soir</b>« Que ma prière monte devant toi comme l’encens »</span></div></div>`, '']
   }[k];
+  /* une image en tête de chaque étape, comme dans « Nouveautés » */
+  const HERO = { 1: ['v/nicon-mosaique.jpg', '50% 24%'], 2: ['v/fetes/theophanie.jpg', '50% 30%'], 3: ['v/p-nevsky.jpg', '50% 40%'], 4: ['v/irenee-grec.jpg', '50% 22%'], 5: ['v/cal-coupole2.jpg', '50% 45%'], 6: ['v/notre-pere.jpg', '50% 30%'] }[k];
   const dernier = k === BV_N, invite = k === 1 && !mode && !etat.compte;
-  onbOuvrir(`<div class="onb-page">
+  onbOuvrir(`<div class="onb-page a-hero">
+    <div class="onb-hero"><img src="${HERO[0]}" alt="" style="object-position:${HERO[1]}"></div>
     <div class="onb-tete">${k > 1 || mode ? `<button class="onb-retour" data-onb="retour" aria-label="Retour">${sv('<path d="M15 5l-7 7 7 7"/>', 20)}</button>` : '<span></span>'}<span class="onb-etape">Étape ${k} sur ${BV_N}</span>${k === 1 ? '<span></span>' : `<button class="onb-passer" data-onb="${dernier ? 'fin' : 'suite'}">Passer</button>`}</div>
     <div class="onb-barre"><i style="width:${(k - 1) * 100 / BV_N}%"></i></div>
     <div class="onb-anim onb-corps">
@@ -3053,7 +3056,7 @@ function bienvenueFin() {
 
 /* Nouveautés : 5 écrans qu'on fait glisser */
 const NOUV = [
-  { img: 'v/nicon-mosaique.jpg', pos: '50% 22%', eb: 'Nouvelle version', t1: 'Doxologie', t2: 'se renouvelle', p: 'Une application repensée pour prier, lire et suivre l’année liturgique, chaque jour.',
+  { img: 'v/bienvenue-martin.jpg?2', pos: '50% 3%', eb: 'Nouvelle version', t1: 'Doxologie', t2: 'se renouvelle', p: 'Une application repensée pour prier, lire et suivre l’année liturgique, chaque jour.',
     it: [['theme', 'Un nouveau visage', 'Plus claire, plus légère, avec les modes sombre et noir'], ['livre', 'La Bible repensée', 'Tous les livres, illustrés d’icônes'], ['saint', 'Les saints de nos terres', 'Leurs vies, leurs fêtes, leurs reliques']] },
   { img: 'v/jean-manuscrit.jpg', pos: '50% 40%', eb: 'Lire', t1: 'La Bible', t2: 'repensée', p: 'Tous les livres, classés comme dans l’Église et illustrés d’icônes, dans un nouveau design.',
     it: [['marque', 'Reprendre où vous en étiez', 'Le chapitre en cours, toujours en haut'], ['croix', 'Grec, slavon, latin', 'Sous chaque verset, à côté du français'], ['coeur', 'Signets, notes, surlignage', 'Gardez les versets qui vous parlent']] },
