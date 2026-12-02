@@ -2969,7 +2969,7 @@ const PATRONS_PROPOSES = [['Séraphim de Sarov', 'Saint Séraphim de Sarov', 'Mo
 const patronActuel = () => (etat.compte && etat.compte.patron) || lire('patron', '');
 function bienvenue(k = 0, mode = '') {
   BV.k = k; BV.mode = mode;
-  if (k === 0) return onbOuvrir(`<div class="onb-plein"><img class="onb-fond" src="v/bienvenue-martin.jpg" alt="">
+  if (k === 0) return onbOuvrir(`<div class="onb-plein"><img class="onb-fond" src="v/bienvenue-martin.jpg?2" alt="">
     <div class="onb-bas onb-anim"><img class="onb-logo" src="v/logo-couleur.svg" alt="">
       <h1 class="onb-t1">Bienvenue<em>sur Doxologie</em></h1>
       <p class="onb-p">Les saints du jour, les Écritures, les prières et nos vidéos : la foi orthodoxe au quotidien, en français.</p>
