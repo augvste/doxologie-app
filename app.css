@@ -3279,3 +3279,29 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 .bf-reste{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0;padding:6px 12px 6px 10px;border-radius:999px;background:var(--gris);font-size:13.5px;font-weight:600;color:var(--titre)}
 .bf-txt{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--texte)}
 .bf-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:14px;border-radius:999px;border:0;background:var(--titre);color:var(--fond);font:600 14.5px/1 var(--sans)}
+
+/* ---------- Notifications (cloche du menu du compte) : comme « Vos réglages », groupées par jour ---------- */
+.nf-outils{display:flex;align-items:center;justify-content:space-between;margin:22px 16px 0}
+.nf-prefs{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 13px;border-radius:999px;background:var(--carte);color:var(--titre);font:600 15px/1 var(--sans)}
+.nf-prefs svg{width:17px;height:17px}
+.nf-eff{height:40px;padding:0 6px;color:var(--doux);font:500 15px/1 var(--sans)}
+.nf .rg-l{align-items:flex-start;padding-top:13px;padding-bottom:13px}
+.nf-i{width:38px;height:38px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gris);color:var(--titre);overflow:hidden}
+.nf-img img{width:100%;height:100%;object-fit:cover}
+.nf-logo{background:none;border-radius:0}
+.nf-logo img{width:34px;height:34px}
+.nf .rg-l+.rg-l::before{left:66px}
+.nf-tt{display:flex;align-items:baseline;gap:10px}
+.nf-tt b{flex:1;min-width:0;font-weight:600;font-size:16px}
+.nf-tt time{flex:none;font-size:13px;color:var(--pale,var(--doux))}
+.nf .rg-t small{margin-top:3px;font-size:14px;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nf-nouv .nf-tt{padding-right:14px}
+.nf-pt{position:absolute;right:16px;top:20px;width:8px;height:8px;border-radius:50%;background:var(--rouge)}
+.nf-vide{display:flex;flex-direction:column;align-items:center;text-align:center;padding:70px 40px 0;animation:hs-doux .4s cubic-bezier(.4,0,.2,1) both}
+.nf-vide-i{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--carte);color:var(--doux);margin-bottom:18px}
+.nf-vide-i svg{width:30px;height:30px}
+.nf-vide-t{margin:0;font:700 19px/1.2 var(--sans);color:var(--titre)}
+.nf-vide-s{margin:8px 0 22px;font-size:14.5px;line-height:1.45;color:var(--doux)}
+/* Notifications : capsule « Préférences » grise dans les deux thèmes (comme les capsules de la Bible) */
+.nf-prefs{background:color-mix(in srgb,var(--titre) 8%,var(--fond))}
+.nf-vide-i{background:color-mix(in srgb,var(--titre) 8%,var(--fond))}

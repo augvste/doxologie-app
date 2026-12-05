@@ -17,6 +17,7 @@ const etat = {
   jour: AUJ, menu: false, pile: [],
   theme: lire('theme', 'auto'), calendrier: lire('calendrier', 'revise'), bibAff: lire('bibAff', 'versets'), semaine: lire('semaine', 'lundi'), usage: lire('usage', 'slave'),
   police: lire('police', 18), bilingue: lire('bilingue', false), latinSeul: lire('latinSeul', false), langue2: lire('langue2', 'grc'), langue1: lire('langue1', 'fr'), fondBible: lire('fondBible', 'auto'), continue: lire('continue', false),
+  nfVidees: lire('nfVidees', false), nfLues: lire('nfLues', []),
   surl: lire('surl', {}), notes: lire('notes', {}), favoris: lire('favoris', []), signets: lire('signets', []),
   notifs: lire('notifs', { matin: true, lectures: true, soir: true, jeunes: true, fetes: true, patron: true, annonces: true }),
   /* heures des notifications, au choix ; celles du matin et du soir règlent aussi la carte « À cette heure » (prière du matin / du soir) */
@@ -1505,6 +1506,43 @@ PAGES.parametres = { haut: 'fermer', rendre() {
 /* Listes de la carte */
 const MODES = { paroisses: ['Églises', 319], saints: ['Saints', 2067], reliques: ['Reliques', 243] };
 const segCarte = (mode, sombreActif) => `<div class="seg seg-carte" style="border:0;${sombreActif ? 'background:var(--carte);box-shadow:var(--ombre)' : ''}">${Object.entries(MODES).map(([k, [l, n]]) => `<button data-act="mode-${k}" aria-pressed="${k === mode}" style="${k === mode ? '' : 'color:var(--doux)'}">${l} <em>${n.toLocaleString('fr-FR')}</em></button>`).join('')}</div>`;
+/* ---------- Notifications (cloche du menu du compte) : les derniers rappels et annonces, groupés par jour ---------- */
+const NOTIFS_DEMO = () => {
+  const s = D.SAINTS[(D.JOURS[AUJ] || {}).une] || D.SAINTS.alypios, v = ((window.VIDEOS || {}).hero || [])[0];
+  return [
+    ['Aujourd’hui', [
+      { id: 'saint', img: s.medaillon || s.image, t: 'Saint du jour', h: '7:30', x: s.nom, go: 'saint-' + ((D.JOURS[AUJ] || {}).une || 'alypios') },
+      { id: 'lectures', ic: 'lecture', t: 'Lectures du jour', h: '7:30', x: 'L’Apôtre et l’Évangile de ce jeudi', go: 'lecture-apotre' }]],
+    ['Hier', [
+      { id: 'soir', ic: 'lune', t: 'Prière du soir', h: '21:00', x: 'Seigneur, accorde-nous de passer cette nuit sans péché.', go: 'prieres' },
+      { id: 'jeune', ic: 'poisson', t: 'Jeûne de la Nativité', h: '7:30', x: 'Aujourd’hui, vin et huile sont permis.', go: 'calendrier' }]],
+    ['Cette semaine', [
+      ...(v ? [{ id: 'video', ic: 'video', t: 'Nouvelle vidéo', h: 'lun.', x: v.t, go: 'videos' }] : []),
+      { id: 'annonce', logo: true, t: 'Doxologie', h: 'dim.', x: 'La nouvelle version de l’app est arrivée : Bible, carte des églises et prières en un clic.', go: 'aujourdhui' }]]
+  ];
+};
+PAGES.notifications = { haut: 'fermer', rendre() {
+  const ICO = {
+    lecture: '<path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+    lune: '<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+    poisson: '<path d="M21.5 12c-1.8-3.4-4.6-5.4-8-5.4S7.4 8.6 6.2 12c1.2 3.4 3.9 5.4 7.3 5.4s6.2-2 8-5.4z"/><path d="M6.2 12L2.5 8v8z"/><circle cx="16.8" cy="11" r="1" fill="currentColor" stroke="none"/>',
+    video: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M10.5 9.5v5l4.2-2.5z" fill="currentColor"/>'
+  };
+  const pastille = n => n.img ? `<span class="nf-i nf-img"><img src="${n.img}" alt=""></span>` : n.logo ? `<span class="nf-i nf-logo"><img src="v/logo-couleur.svg" alt=""></span>` : `<span class="nf-i">${sv(ICO[n.ic], 18)}</span>`;
+  const ligne = (n, nouv) => { const lue = !nouv || etat.nfLues.includes(n.id);
+    return `<button class="rg-l nf-l${lue ? '' : ' nf-nouv'}" data-go="${n.go}" data-nf="${n.id}">${pastille(n)}<span class="rg-t"><span class="nf-tt"><b>${esc(n.t)}</b><time>${n.h}</time></span><small>${esc(n.x)}</small></span>${lue ? '' : '<i class="nf-pt" aria-label="Non lue"></i>'}</button>`; };
+  const groupes = etat.nfVidees ? [] : NOTIFS_DEMO();
+  return `<div class="rg nf">
+    <h2 class="titre2 rg-titre2"><span class="l1">Vos</span><span class="l2">notifications</span></h2>
+    ${groupes.length ? `<div class="nf-outils"><button class="nf-prefs" data-act="nf-prefs">${sv(I_ROUAGE, 17)}Préférences</button><button class="nf-eff" data-act="nf-effacer">Tout effacer</button></div>` : ''}
+    ${groupes.length ? `<div class="nf-liste">${groupes.map(([titre, l]) => `<p class="rg-h">${titre}</p><div class="rg-g">${l.map(n => ligne(n, titre === 'Aujourd’hui')).join('')}</div>`).join('')}
+    <p class="rg-note">Choisissez les rappels et leurs heures dans les préférences.</p></div>`
+    : `<div class="nf-vide"><span class="nf-vide-i">${I.cloche}</span><p class="nf-vide-t">Aucune notification</p><p class="nf-vide-s">Les rappels du saint du jour, des lectures et des prières, et les annonces de Doxologie apparaîtront ici.</p><button class="nf-prefs" data-act="nf-prefs">${sv(I_ROUAGE, 17)}Choisir mes rappels</button></div>`}
+  </div>`;
+} };
+/* toucher une notification : elle passe en « lue » (le point disparaît), puis la page visée s'ouvre */
+document.addEventListener('click', e => { const b = e.target.closest('[data-nf]'); if (!b) return; const id = b.dataset.nf;
+  if (!etat.nfLues.includes(id)) { etat.nfLues.push(id); ecrire('nfLues', etat.nfLues); } }, true);
 PAGES.liste = { onglet: 'carte', haut: 'retour', rendre(mode) {
   mode = MODES[mode] ? mode : 'paroisses';
   const t = { paroisses: ['Autour de vous', 'Églises', 'orthodoxes', 'Rechercher une ville, une église', ['Juridiction', 'Langue', 'Calendrier'], '319 églises en France · les cathédrales d’abord'],
@@ -2425,7 +2463,12 @@ function action(a, el) {
     etat.menu = !etat.menu; return barreHaut(PAGES[route.nom]);
   }
   if (a === 'recherche') { etat.menu = false; barreHaut(PAGES[route.nom]); return feuilleRecherche(); }
-  if (a === 'notifs') return aller('parametres');
+  if (a === 'notifs') return aller('notifications');
+  /* page Notifications : préférences (réglages, à la rubrique Notifications), tout effacer, marquer comme lue */
+  if (a === 'nf-prefs') { aller('parametres'); setTimeout(() => { const h = [...document.querySelectorAll('#defile .rg-h')].find(x => x.textContent === 'Notifications'); if (h) defile.scrollTo({ top: defile.scrollTop + h.getBoundingClientRect().top - 130, behavior: 'smooth' }); }, 750); return; }
+  if (a === 'nf-effacer') { const l = $('#defile .nf-liste'); etat.nfVidees = true; ecrire('nfVidees', true);
+    if (!l || matchMedia('(prefers-reduced-motion: reduce)').matches) return rendre();
+    l.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(6px)' }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => rendre(); return; }
   if (a === 'haut') return defile.scrollTo({ top: 0, behavior: 'smooth' });
   if (a === 'ton') return bulleTon(j, el);
   if (a === 'jeune') return bulleJeune(j, el);
