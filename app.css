@@ -3305,3 +3305,6 @@ details>summary{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-
 /* Notifications : capsule « Préférences » grise dans les deux thèmes (comme les capsules de la Bible) */
 .nf-prefs{background:color-mix(in srgb,var(--titre) 8%,var(--fond))}
 .nf-vide-i{background:color-mix(in srgb,var(--titre) 8%,var(--fond))}
+/* héros de l'accueil : « Saint » dans la même famille que le nom (Cormorant, petites capitales espacées) au lieu d'Inter gras ; ombre plus marquée pour mieux ressortir sur l'icône */
+.heros2 .bloc:not(.bloc-bible) h1 .h-saint{font-family:"cormorant-sc",var(--ital);font-weight:500;font-size:24px;letter-spacing:.16em;line-height:1;margin-bottom:2px;color:#fff}
+.heros2 .bloc:not(.bloc-bible) h1,.heros2 .bloc:not(.bloc-bible) h1 em{text-shadow:0 2px 20px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.25)}
